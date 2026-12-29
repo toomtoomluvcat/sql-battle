@@ -1,0 +1,20 @@
+/* Every item, in two real browsers. The server for this test starts players with extra gold and no waiting. */
+import { pair, launch, player, ok, finish, write, code, title, answers, URL_, SHOTS } from "./lib.mjs";
+const b = await launch(), a = await player(b, "A"), c = await player(b, "B");
+await a.goto(URL_); await pair(a, c);
+const use = (p, n) => p.locator(`.slot[aria-label^="${n}"]`).click(), type = async s => { await c.click(".cm-content"); await c.keyboard.type(s, { delay: 15 }); }, on = async n => { await c.waitForSelector(`.curse-${n}`); }, off = () => c.waitForSelector(".curse-none", { timeout: 14000 });
+await c.waitForTimeout(300);
+await use(a, "Slime"); await on("slime"); await write(c, "abc"); await c.waitForTimeout(500); await type("xyz"); const early = await code(c); await c.waitForTimeout(700); ok("slime delays typing but keeps its order", !early.includes("xyz") && (await code(c)).endsWith("xyz"), JSON.stringify([early, await code(c)])); await c.keyboard.press("Backspace"); await c.waitForTimeout(600); ok("backspace is delayed too", (await code(c)).endsWith("xy"));
+await use(c, "Holy Water"); await off(); ok("holy water removes the curse", true);
+await write(c, "SELECT a\nFROM b\nWHERE c\nORDER BY d"); await c.waitForTimeout(1500); await use(a, "Goblin"); await c.waitForSelector(".toast:has-text('Pickpocket')"); await c.waitForTimeout(200); const n = (await code(c)).split("\n").length; await c.click(".cm-content"); await c.keyboard.press("Control+z"); ok("pickpocket takes one line, undo can't return it", n === 3 && (await code(c)).split("\n").length <= 3, String(n));
+await write(c, ""); await use(a, "Mirror"); await on("mirror"); await type("abc"); ok("mirror types back to front", (await code(c)).startsWith("cba"), await code(c)); await off();
+await use(a, "Fog"); await c.waitForSelector(".fogged"); await c.click(".ph >> text=Expected"); ok("fog hides expected and example", await c.locator(".fogged").count() === 2); await c.waitForTimeout(200); await c.screenshot({ path: SHOTS + "/fog.png" });
+await use(a, "Kraken"); await on("ink"); const blots = await c.locator(".blot").count(); await c.waitForTimeout(200); await c.screenshot({ path: SHOTS + "/ink.png" }); await c.locator(".blot").last().click(); ok("ink can be wiped", blots === 7 && await c.locator(".blot").count() === 6); await use(c, "Holy Water"); await off(); ok("holy water lifts the fog", await c.locator(".fogged").count() === 0);
+await use(a, "Bard"); await on("topsy"); await type("up"); await c.waitForTimeout(150); await c.screenshot({ path: SHOTS + "/topsy.png" }); ok("typing works upside down", (await code(c)).includes("up")); await use(c, "Holy Water"); await off();
+await use(a, "Frost"); await on("frost"); ok("frost locks Run", await c.isDisabled("#run")); await c.keyboard.press("Control+Enter"); await use(c, "Holy Water"); await off();
+await use(a, "Pixie"); await on("shrink"); ok("pixie dust shrinks code", await c.evaluate(() => getComputedStyle(document.querySelector(".cm-scroller")).fontSize) === "6px"); await use(c, "Holy Water"); await off();
+await use(c, "Shieldbearer"); await c.waitForSelector(".state:has-text('Shield')"); await use(a, "Slime"); await c.waitForSelector(".toast:has-text('blocked')"); ok("shield blocks", await c.locator(".curse-none").count() === 1);
+await use(c, "Oracle"); await c.waitForSelector(".hint"); ok("oracle gives a hint", true);
+await use(c, "Bishop"); await c.waitForSelector("text=next miss is free"); await write(c, "SELECT 1"); await c.click("#run"); await c.waitForSelector(".out h3:has-text('Wrong')"); ok("blessing makes a miss free", (await c.textContent(".out h3")).trim() === "Wrong result");
+await use(c, "Hero"); await c.waitForSelector("text=+10%"); await write(c, answers[await title(c)]); await c.waitForTimeout(700); await c.click("#run"); await c.waitForSelector(".out h3:has-text('Correct')"); const d = +(await c.textContent(".out h3")).match(/\d+/)[0]; ok("courage adds 10%", d > 250 && d <= 270, String(d));
+ok("no page errors", !a.errs.length && !c.errs.length, JSON.stringify([...a.errs, ...c.errs])); await finish(b);

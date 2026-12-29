@@ -1,0 +1,16 @@
+@use "tokens" as *;
+.veil { position: fixed; inset: 0; background: rgba($ink, .72); display: grid; place-items: center; padding: 20px; z-index: 40; overflow: auto; }
+.modal { width: min(600px, 100%); padding: 0; animation: open .24s steps(4); header { background: $ink; color: $gold; padding: 16px 18px; } .body { padding: 18px; display: grid; gap: 14px; } ul { margin: 0; padding-left: 22px; } li { margin: 5px 0; } }
+.wares { display: grid; gap: 10px; max-height: 44vh; overflow: auto; > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; } .sprite { width: 40px; height: 40px; } }
+.toasts { position: fixed; left: 16px; bottom: 90px; display: grid; gap: 14px; z-index: 45; width: min(360px, calc(100% - 32px)); pointer-events: none; }
+.toast { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; animation: slide .3s steps(5); overflow-wrap: anywhere; .sprite { width: 48px; height: 48px; } &.foe { background: $blue; color: #fff; } &.me { background: $gold; } }
+.toasts.slim { left: 50%; bottom: auto; top: 48px; transform: translateX(-50%); width: min(430px, calc(100% - 32px)); .toast { grid-template-columns: 36px minmax(0, 1fr); padding: 5px 10px; min-height: 58px; font-size: 20px; line-height: 1.1; animation: open .2s steps(3); } .sprite { width: 36px; height: 36px; } }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; i { position: absolute; width: 8px; height: 8px; margin: -4px; } }
+.lost { position: fixed; top: 0; inset-inline: 0; background: $red; color: #fff; text-align: center; padding: 6px; z-index: 50; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+body:has(.hud.raid) .toasts.slim { top: 62px; }
+.app > main.battle { flex: none; } .battle > .lc { min-height: 0; }
+body:has(.lobby) .toasts { bottom: auto; top: 16px; left: 50%; transform: translateX(-50%); }
+.duel.trio { align-items: stretch; }
+.toasts.slim { top: 52px; .toast { min-height: 44px; padding: 3px 10px; font-size: 18px; grid-template-columns: 28px minmax(0, 1fr); } .sprite { width: 28px; height: 28px; } }
+@media (min-width: 900px) { body:has(.hud.raid) .toasts.slim { left: 47%; transform: none; width: min(380px, 27%); } }

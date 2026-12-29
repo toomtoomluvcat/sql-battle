@@ -1,0 +1,6 @@
+$ink: #2a120c; $brown: #5a2416; $clay: #d97757; $light: #f3a27a; $cream: #ffeed9; $sand: #ffd9b0; $gold: #ffd166; $blue: #2c56c4; $red: #a5182a; $rust: #8a3a22;
+$big: "Press Start 2P", monospace; $ui: "VT323", ui-monospace, monospace; $code: "JetBrains Mono", ui-monospace, monospace;
+@mixin edge($extra...) { box-shadow: 0 -4px $ink, 0 4px $ink, 4px 0 $ink, -4px 0 $ink, $extra; }
+@mixin frame { box-shadow: 0 -4px $ink, 0 4px $ink, 4px 0 $ink, -4px 0 $ink; margin: 4px; }
+@mixin outline($w: 4px, $drop: 0) { text-shadow: $w 0 $ink, -$w 0 $ink, 0 $w $ink, 0 (-$w) $ink, $w $w $ink, -$w $w $ink, $w (-$w) $ink, -$w (-$w) $ink, 0 $drop $ink; }
+@mixin narrow { @media (max-width: 899px) { @content; } }

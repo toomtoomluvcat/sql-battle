@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.pg
+.env
+*.log
+next-env.d.ts
+tsconfig.tsbuildinfo
+backend/sql-battle
+backend/sql-battle.linux
+backend/sql-battle.new

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL Battle mockup</title>
+<meta name="claude:search" content="A clickable mockup of an 8-bit, orange, two-player SQL duel game. Pick a difficulty, wait in a room, then race a simulated opponent through five SQL questions in a LeetCode-style split layout with live scores, penalties for missed runs and alerts when the opponent clears a question. Menus and pop-ups work with the arrow keys. Similar to a retro arcade LeetCode battle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&family=Press+Start+2P&display=swap">
+<style>
+:root{--ink:#2a120c;--brown:#5a2416;--clay:#d97757;--light:#f3a27a;--cream:#ffeed9;--sand:#ffd9b0;--gold:#ffd166;--blue:#2c56c4;--red:#a5182a;
+--big:"Press Start 2P",monospace;--ui:"VT323",ui-monospace,monospace;--code:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--clay);color:var(--ink);color-scheme:light;font:22px/1.3 var(--ui);overflow-x:clip;display:flex;flex-direction:column}
+#app{flex:1;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--big);font-weight:400;line-height:1.35}
+[hidden]{display:none!important}
+.screen{flex:1;display:flex;flex-direction:column}
+.foot{flex:1 0 190px;width:100%;height:190px}#s-difficulty .wrap,#s-lobby .wrap,#s-results .wrap{flex:none}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,44px) 20px;flex:1}
+/* stepped pixel border */
+.box{background:var(--cream);margin:4px;box-shadow:0 -4px var(--ink),0 4px var(--ink),4px 0 var(--ink),-4px 0 var(--ink);padding:18px}
+button{font:400 23px/1.1 var(--ui);color:var(--ink);cursor:pointer;border:0;border-radius:0}
+.btn{min-height:44px;padding:8px 18px;margin:4px;background:var(--gold);box-shadow:0 -4px var(--ink),0 4px var(--ink),4px 0 var(--ink),-4px 0 var(--ink),inset 0 -5px #e09b2d,inset 0 4px #ffe9a8}
+.btn.alt{background:var(--cream);box-shadow:0 -4px var(--ink),0 4px var(--ink),4px 0 var(--ink),-4px 0 var(--ink),inset 0 -5px #e6bd92,inset 0 4px #fff}
+.btn:active,.btn.down{transform:translateY(4px);box-shadow:0 -4px var(--ink),0 4px var(--ink),4px 0 var(--ink),-4px 0 var(--ink),inset 0 5px rgba(90,36,22,.35)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.tier:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* menus: the ▶ cursor follows focus */
+.menu{display:grid;gap:4px}
+.menu button{background:none;text-align:left;min-height:46px;padding:6px 14px 6px 40px;position:relative;font-size:25px}
+.menu button:focus{outline:0;background:var(--ink);color:var(--gold)}
+.menu button:focus::before{content:"";position:absolute;left:14px;top:50%;width:4px;height:4px;margin-top:-10px;color:var(--gold);
+box-shadow:0 0,0 4px,0 8px,0 12px,0 16px,4px 4px,4px 8px,4px 12px,8px 8px;background:currentColor;animation:nudge .6s steps(2) infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.keys{font-size:20px}
+kbd{font:700 14px var(--code);background:var(--cream);padding:2px 7px;box-shadow:0 3px var(--ink);border:2px solid var(--ink)}
+/* title */
+#title{position:relative;min-height:720px;align-items:center;padding:clamp(28px,6vh,64px) 20px 270px;gap:26px}
+canvas{image-rendering:pixelated;display:block}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#title>*:not(canvas){position:relative}
+#title h1{font-size:clamp(36px,9vw,92px);color:var(--cream);text-align:center;line-height:1.15;text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),0 12px var(--ink)}
+#title .box{width:min(380px,100%);padding:12px}
+#title p{font-size:25px;text-align:center;max-width:36ch}
+/* difficulty */
+.pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:28px}
+.tiers{display:grid;gap:16px;align-content:start}
+.tier{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:var(--light);padding:14px;margin:4px;box-shadow:0 -4px var(--ink),0 4px var(--ink),4px 0 var(--ink),-4px 0 var(--ink)}
+.tier b{font:400 17px/1.4 var(--big);display:block}
+.tier span{font-weight:400}
+.tier[aria-checked=true]{background:var(--ink);color:var(--gold)}
+.tier canvas{width:64px;height:64px}
+.qlist{list-style:none;margin:14px 0 20px;padding:0}
+.qlist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:4px dotted var(--sand)}
+.qlist span{color:#8a3a22}
+h2{font-size:clamp(20px,3vw,32px)}
+h3{font:400 15px/1.5 var(--big)}
+/* lobby */
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:center;margin:28px 0}
+.duel .box{text-align:center;padding:26px 12px}
+.duel canvas{width:128px;height:128px;margin:0 auto 14px}
+.duel .vs{font:400 clamp(20px,4vw,44px) var(--big);color:var(--cream);text-shadow:0 5px var(--ink)}
+.ghost{filter:brightness(0);opacity:.35}
+#code{font:400 clamp(24px,5vw,44px) var(--big);background:var(--ink);color:var(--gold);padding:14px 18px;display:inline-block}
+#count{position:fixed;inset:0;display:grid;place-items:center;background:var(--clay);font:400 clamp(56px,18vw,200px) var(--big);color:var(--cream);text-shadow:0 14px var(--ink);z-index:30}
+/* battle */
+.hud{background:var(--brown);color:var(--cream);position:relative}
+#arena{width:100%;height:150px}
+.hud .in{position:absolute;inset:0;max-width:1240px;margin:0 auto;padding:12px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;color:var(--ink)}
+.side{display:grid;gap:4px;align-content:start;justify-items:start}
+.side.p2{justify-items:end;text-align:right}
+.side b{font-size:25px;line-height:1.1}
+.score{font:400 clamp(20px,4vw,34px)/1.2 var(--big);color:var(--cream);text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink)}
+.pips{display:flex;gap:5px}.pips i{width:18px;height:18px;border:4px solid var(--ink);background:var(--light)}
+.pips i.on{background:var(--gold)}.p2 .pips i.on{background:var(--blue)}
+.state{font-size:20px;background:var(--cream);padding:0 6px}
+#clock{font:400 clamp(16px,3vw,24px) var(--big);background:var(--ink);color:var(--gold);padding:10px 12px;align-self:start}
+.pop{animation:pop .5s steps(4)}
+@keyframes pop{30%{transform:scale(1.35)}}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 14px}
+.bar .end{justify-content:flex-end;flex-wrap:nowrap}
+.tabs,#tabs{display:flex;gap:6px}#tabs{overflow-x:auto}
+.tab,.step{background:var(--light);min-height:44px;min-width:48px;padding:4px 10px;box-shadow:inset 0 0 0 4px var(--ink);flex:none}
+.step{background:var(--cream)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--gold)}
+.tab.done{background:var(--gold)}.tab.done[aria-selected=true]{background:var(--ink);box-shadow:inset 0 0 0 4px var(--gold)}
+.bar .tab:focus-visible,.step:focus-visible,.ph button:focus-visible{outline:4px solid #fff;outline-offset:-8px}
+.lc{--c:46%;display:grid;grid-template-columns:var(--c) 16px minmax(0,1fr);flex:1;min-height:0;padding:0 14px 12px}
+.right{--r:56%;display:grid;grid-template-rows:var(--r) 16px minmax(0,1fr);min-height:0}
+.pane{background:var(--cream);margin:4px;box-shadow:0 -4px var(--ink),0 4px var(--ink),4px 0 var(--ink),-4px 0 var(--ink);display:flex;flex-direction:column;min-height:0}
+.ph{display:flex;background:var(--sand);border-bottom:4px solid var(--ink);flex:none;align-items:center;overflow-x:auto}
+.ph button,.ph span{background:none;min-height:44px;padding:8px 14px;flex:none}
+.ph button[aria-selected=true]{background:var(--cream);box-shadow:inset 0 -5px var(--clay)}.ph small{margin-left:auto;padding:0 14px;font-size:20px}
+.pb{padding:16px;overflow:auto;flex:1;min-height:0;scrollbar-color:var(--clay) var(--sand)}
+.dark .ph{background:var(--brown);color:var(--gold)}.dark{background:var(--ink)}
+.pf{display:flex;justify-content:space-between;color:#e0b494;padding:4px 14px;font-size:20px;flex:none}
+.split{touch-action:none;display:grid;place-items:center}.split.v{cursor:col-resize}.split.h{cursor:row-resize}
+.split::before{content:"";background:var(--ink)}.split.v::before{width:4px;height:36px}.split.h::before{height:4px;width:36px}
+.split:hover::before,.split:focus-visible::before{background:#fff}.split:focus-visible{outline:4px solid #fff;outline-offset:-4px}
+.tags{gap:8px;margin:12px 0}.tags span{background:var(--sand);padding:1px 10px}.tags span:first-child{background:var(--ink);color:var(--gold)}
+.ask{font-size:25px;margin:10px 0 14px}h4{font:400 24px var(--ui);font-weight:700;margin:20px 0 6px}
+.tbl{margin-top:8px}.tbl b{font:700 16px var(--code)}.tbl p{font:15px/1.6 var(--code)}.tbl+.tbl{margin-top:18px}
+.empty{height:100%;display:grid;place-items:center;text-align:center;color:#8a3a22}
+.ed{position:relative;flex:1;min-height:120px}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:16px/1.6 var(--code);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;width:100%;height:100%;border:0;tab-size:2}
+.ed pre{color:var(--cream);pointer-events:none}.ed textarea{background:none;color:transparent;caret-color:var(--gold);resize:none;outline:0}
+.ed textarea::selection{background:rgba(217,119,87,.55)}
+.ed:focus-within{outline:4px solid var(--gold);outline-offset:-4px}
+.k{color:var(--gold)}.s{color:#ffb08a}.n{color:#a9c1ff}
+.out.bad{background:#ffd3c4}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font:15px/1.5 var(--code);width:100%}
+th,td{text-align:left;padding:5px 12px 5px 0;border-bottom:3px dotted var(--sand)}
+.num{text-align:right;padding-right:0;padding-left:8px}
+.shake{animation:shake .35s steps(5)}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(min-width:900px){#s-battle{height:calc(100dvh - 56px);min-height:600px;flex:none}#arena{height:132px!important}}
+@media(max-width:899px){.lc,.right{display:flex;flex-direction:column;gap:12px}.split{display:none}.ed{min-height:230px;flex:none}.pb{max-height:none}.pane{flex:none}.keys{display:none}
+.bar{grid-template-columns:minmax(0,1fr) auto}.bar .tabs{grid-column:1/-1}.bar .end{justify-content:flex-end}#run{justify-self:start}}
+/* results */
+.final{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:26px 0}
+.final .box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.final canvas{width:96px;height:96px}
+.final strong{display:block;font:400 clamp(24px,5vw,48px) var(--big)}
+.final .win{background:var(--gold)}
+/* overlays */
+#veil{position:fixed;inset:0;background:rgba(42,18,12,.72);display:grid;place-items:center;padding:20px;z-index:40;overflow:auto}
+.modal{width:min(560px,100%);padding:0;animation:open .24s steps(4)}
+@keyframes open{from{transform:scaleY(.1)}}
+.modal header{background:var(--ink);color:var(--gold);padding:16px 18px}
+.modal .body{padding:18px;display:grid;gap:14px}
+.modal ul{margin:0;padding-left:22px}.modal li{margin:5px 0}
+input{font:700 24px var(--code);text-transform:uppercase;letter-spacing:.2em;width:100%;padding:10px 14px;border:4px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+#toasts{position:fixed;left:16px;bottom:76px;display:grid;gap:14px;z-index:45;width:min(340px,calc(100% - 32px));pointer-events:none}
+.toast{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:12px;animation:slide .3s steps(5)}
+.toast canvas{width:48px;height:48px}.toast.foe{background:var(--blue);color:#fff}.toast.me{background:var(--gold)}
+@keyframes slide{from{transform:translateX(-110%)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#fx i{position:absolute;width:8px;height:8px;margin:-4px}
+/* mockup strip */
+#demo{position:sticky;bottom:0;background:var(--ink);color:var(--cream);display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 14px;z-index:20;font-size:20px}
+#demo>*{flex:none}#demo button{background:none;color:var(--sand);min-height:44px;padding:4px 10px;font-size:20px}
+#demo button:hover,#demo button:focus-visible{background:var(--brown);outline:0;color:var(--gold)}
+#demo hr{width:4px;height:24px;border:0;background:var(--brown);margin:0 6px}
+@media(max-width:760px){.pick,.final{grid-template-columns:minmax(0,1fr)}.duel{gap:8px}.duel canvas{width:80px;height:80px}
+.side b{font-size:22px}.pips i{width:14px;height:14px}.hud .in{padding:10px 12px;gap:6px}.state{font-size:18px}#arena{height:204px}#title{padding-bottom:230px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen" id="s-title"><div class="screen" id="title">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <h1>SQL<br>BATTLE</h1>
+  <p>Two players. Five queries. The fastest correct answer takes the points.</p>
+  <div class="box menu" id="mainmenu">
+    <button data-first data-do="go:difficulty">Start a battle</button>
+    <button data-do="join">Join with a code</button>
+    <button data-do="rules">How scoring works</button>
+    <button data-do="sound" class="snd">Sound: on</button>
+  </div>
+</div></section>
+
+<section class="screen" id="s-difficulty" hidden><div class="wrap">
+  <h2>Choose your difficulty</h2>
+  <div class="pick">
+    <div class="tiers" role="radiogroup" aria-label="Difficulty" id="tiers"></div>
+    <div class="box">
+      <h3 id="tname"></h3><p id="tdesc" style="margin-top:8px"></p>
+      <ul class="qlist" id="tq"></ul>
+      <div class="row"><button class="btn" data-do="create">Create room</button><button class="btn alt" data-do="go:title">Back</button></div>
+    </div>
+  </div>
+</div><canvas class="foot" aria-hidden="true"></canvas></section>
+
+<section class="screen" id="s-lobby" hidden><div class="wrap">
+  <div class="row" style="justify-content:space-between"><div><h2>Waiting room</h2><p id="ltier" style="margin-top:10px"></p></div>
+  <div class="row"><span id="code">K7QX</span><button class="btn alt" data-do="copy">Copy code</button></div></div>
+  <div class="duel">
+    <div class="box"><canvas data-sprite="cat"></canvas><h3>YOU</h3><p id="meready">Not ready</p></div>
+    <div class="vs">VS</div>
+    <div class="box"><canvas data-sprite="bot" id="foeimg" class="ghost"></canvas><h3 id="foename">???</h3><p id="foeready">Waiting for a player</p></div>
+  </div>
+  <div class="row"><button class="btn" id="ready" data-first data-do="ready" disabled>Ready</button><button class="btn alt" data-do="rules">How scoring works</button><button class="btn alt" data-do="go:title">Leave room</button></div>
+</div><canvas class="foot" aria-hidden="true"></canvas></section>
+
+<section class="screen" id="s-battle" hidden>
+  <div class="hud"><canvas id="arena" aria-hidden="true"></canvas><div class="in">
+    <div class="side p1"><b>You</b><span class="score" id="sc0">0</span><span class="pips" id="pp0"></span></div>
+    <div id="clock" role="timer">10:00</div>
+    <div class="side p2"><b>MIKA</b><span class="score" id="sc1">0</span><span class="pips" id="pp1"></span><span class="state" id="fstate"></span></div>
+  </div></div>
+  <div class="bar">
+    <div class="tabs"><button class="step" data-do="prev" aria-label="Previous question">&lt;</button><div role="tablist" id="tabs" aria-label="Questions"></div><button class="step" data-do="nextq" aria-label="Next question">&gt;</button></div>
+    <button class="btn" id="run" data-do="run">Run query</button>
+    <div class="row end"><span class="keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span><button class="btn alt" data-do="pause">Menu</button></div>
+  </div>
+  <div class="lc" id="lc">
+    <div class="pane" id="left"><div class="ph" role="tablist" aria-label="Question details"><button role="tab" data-v="desc">Description</button><button role="tab" data-v="data">Data</button><button role="tab" data-v="runs">Runs</button></div>
+      <div class="pb" id="desc"><div class="row" style="justify-content:space-between"><h3 id="qt"></h3><b id="qdone"></b></div><div class="row tags" id="qg"></div><p class="ask" id="qx"></p><p id="qw"></p><h4>Tables</h4><div id="qs"></div><h4>Example output</h4><div class="scroll" id="qe"></div></div>
+      <div class="pb" id="data" hidden></div><div class="pb" id="runs" hidden></div></div>
+    <div class="split v" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize question panel" data-s="c"></div>
+    <div class="right" id="right">
+      <div class="pane dark"><div class="ph"><span>Code</span><small>MySQL</small></div>
+        <div class="ed" id="ed"><pre id="hl" aria-hidden="true"></pre><textarea id="sql" spellcheck="false" autocapitalize="off" aria-label="Your SQL query"></textarea></div>
+        <div class="pf"><span>Mockup: only the sample answer passes. Esc leaves the editor.</span><span id="pos">Ln 1, Col 1</span></div></div>
+      <div class="split h" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize code panel" data-s="r"></div>
+      <div class="pane"><div class="ph" role="tablist" aria-label="Output"><button role="tab" data-o="exp">Expected</button><button role="tab" data-o="out">Result</button></div>
+        <div class="pb" id="exp" hidden></div><div class="pb out" id="out" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-results" hidden><div class="wrap">
+  <h2 id="rt"></h2><div class="final" id="rf"></div>
+  <div class="box scroll"><table id="rb"></table></div>
+  <div class="row" style="margin-top:22px"><button class="btn" data-first data-do="rematch">Rematch</button><button class="btn alt" data-do="go:difficulty">Change difficulty</button><button class="btn alt" data-do="go:title">Main menu</button></div>
+</div><canvas class="foot" aria-hidden="true"></canvas></section>
+</div>
+
+<nav id="demo" aria-label="Mockup controls"><span>Mockup controls</span><hr>
+<button data-do="go:title">Title</button><button data-do="go:difficulty">Difficulty</button><button data-do="go:lobby">Lobby</button><button data-do="go:battle">Battle</button><button data-do="go:results">Results</button>
+<span id="bdemo" class="row" style="flex-wrap:nowrap;gap:6px"><hr><button data-do="fill">Fill correct answer</button><button data-do="miss">Fill wrong answer</button><button data-do="foepass">Opponent clears one</button><button data-do="end">End match</button></span></nav>
+<div id="toasts" role="status"></div>
+<div id="veil" hidden></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script src="questions.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), all=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const TIERS=[['Easy','Filter, sort and limit one table.'],['Medium','Join tables and group rows.'],['Hard','Subqueries, CASE and CTEs.'],['Boss','Window functions and tricky logic.']];
+const MAX=[200,300,400,500,600], LEN=600, MISS=50, TYPO=10, FIRST=50;
+let tier=1, screen='title', match=null, sound=true, timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+
+/* ---------- sprites: left half, mirrored ---------- */
+const PAL={k:'#2a120c',b:'#ffeed9',p:'#f08a6c',r:'#a5182a',g:'#ffd166',w:'#fff',u:'#2c56c4',l:'#7fa2ff',s:'#1b3785',o:'#d97757',d:'#8a3a22'};
+const ART={
+cat:['..kk....','.kobk...','.kobbkkk','.kbbbbob','kbbbbbob','kbbbbbbb','kbbkkbbb','kbbkwbbp','kbppbbbk','.kbbbbbb','..kkkkkk','..krrrrr','.kbkrrrg','.kbkbbbb','..kkbbkk','...kkkk.'],
+bot:['.......k','......kg','.......k','..kkkkkk','.kllllll','.kukkkkk','kkukggkk','kuukggkk','kkukkkkk','.kuuuukg','..kkkkkk','..kuuuss','.kukuusg','.kkkuuuu','...kuuk.','...kkkk.'],
+t0:['........','........','......kk','.....kgg','....kggg','...kgggg','...kgggg','..kggggg','..kggkgg','..kggkgg','..kggggg','...kgggk','....kggg','.....kkk','........','........'],
+t1:['........','.......k','......kw','......kw','......kw','......kw','......kw','......kw','......kw','......kw','...kkkkk','...kgggg','...kkkkk','......kd','......kd','......kk'],
+t2:['.....kkk','....kooo','...koooo','...kowwo','..kowwoo','..koooww','..koooww','.kkkkkkk','.kbbbbbb','..kbbbkb','..kbbbkb','..kbbbbb','...kbbbb','....kkkk','........','........'],
+t3:['........','...kkkkk','..kwwwww','.kwwwwww','.kwwwwww','.kwkkkww','.kwkrkww','.kwkkkww','.kwwwwwk','..kwwwww','...kwkwk','...kwkwk','....kkkk','........','........','........']};
+function sprite(c,name,x,y,s,flash){ART[name].forEach((r,j)=>[...r,...[...r].reverse()].forEach((ch,i)=>{if(ch!=='.'){c.fillStyle=flash?'#fff':PAL[ch];c.fillRect(x+i*s,y+j*s,s,s)}}))}
+function paint(root=document){all('canvas[data-sprite]',root).forEach(c=>{c.width=c.height=16;sprite(c.getContext('2d'),c.dataset.sprite,0,0,1)})}
+
+/* ---------- pixel scene ---------- */
+const shots=[], hit=[0,0];
+function scene(cv,px,sp,ground,t){
+  const W=Math.ceil(cv.clientWidth/px),H=Math.ceil(cv.clientHeight/px); if(!W||!H)return;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const c=cv.getContext('2d'),R=(f,x,y,w,h)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const gy=H-ground, bands=['#d97757','#e08362','#e98f6c','#f29d76','#f9ad82','#ffc194'];
+  bands.forEach((b,i)=>{const y=i*gy/6;R(b,0,y,W,gy/6+1);if(i)for(let x=0;x<W;x+=4)R(b,x,y-2,2,2)});
+  const r=Math.min(gy*.5,W*.2,58),cx=W/2;
+  for(let y=-r;y<=0;y+=2){const w=Math.sqrt(r*r-y*y);if(y>-r*.45&&Math.round(-y/2)%5<1)continue;R(y<-r*.55?'#ffeed9':'#ffd166',cx-w,gy+y-3,w*2,2)}
+  const hill=(col,base,amp,f)=>{for(let x=0;x<W;x+=2){const h=base+amp*Math.sin(x*f)+amp*.6*Math.sin(x*f*2.3+1);R(col,x,gy-Math.round(h/2)*2,2,h+2)}};
+  hill('#c9603f',ground*.7,ground*.3,.035);
+  /* database towers */
+  [[.1,1.5],[.22,.95],[.79,1.1],[.91,1.7]].forEach(([fx,k])=>{const w=22,h=Math.round(ground*k),x=Math.round(W*fx-w/2);R('#8a3a22',x,gy-h,w,h);R('#6d2b1a',x+w-6,gy-h,6,h);R('#b35236',x+2,gy-h-2,w-4,2);for(let y=gy-h+5;y<gy-3;y+=8){R('#5a2416',x,y,w,2);R(((t*2|0)+y)%3?'#ffd166':'#5a2416',x+4,y+3,2,2)}});
+  R('#5a2416',0,gy,W,ground);R('#2a120c',0,gy,W,2);R('#8a3a22',0,gy+2,W,3);
+  for(let y=gy+8;y<H;y+=8)for(let x=((y-gy)/8%2)*8;x<W;x+=16)R('#6d2b1a',x,y,8,4);
+  const off=Math.min(W*.3,sp>1?120:150),bob=calm.matches?0:(t*3|0)%2,ax=cx-off-8*sp,bx=cx+off-8*sp,y=gy-16*sp+3;
+  if(cv.className!=='foot')R('#2a120c',ax+sp,gy+1,14*sp,2),R('#2a120c',bx+sp,gy+1,14*sp,2);
+  if(cv.className==='foot')return;sprite(c,'cat',Math.round(ax),y-bob,sp,hit[0]>t);sprite(c,'bot',Math.round(bx),y-1+bob,sp,hit[1]>t);
+  for(let i=shots.length;i--;){const s=shots[i],k=(t-s.t)/.5;if(k>1){hit[1-s.from]=t+.25;shots.splice(i,1);continue}
+    const a=s.from?bx:ax+14*sp,b=s.from?ax+14*sp:bx,x=a+(b-a)*k,yy=y+8*sp;R('#2a120c',x-5,yy-3,10,6);R(s.from?'#7fa2ff':'#ffd166',x-3,yy-2,6,4);R('#fff',x-1,yy-1,2,2)}
+}
+const now=()=>performance.now()/1000;
+let last=0;
+function frame(ms){if(ms-last>45){last=ms;if(screen==='title')scene($('sky'),4,$('sky').clientWidth<600?1.5|0||1:2,Math.round(($('sky').clientWidth<600?100:120)/4),ms/1000);if(screen==='battle'){const n=$('arena').clientWidth<760;scene($('arena'),3,n?1:2,n?12:9,ms/1000)}const f=$('s-'+screen).querySelector('.foot');if(f)scene(f,4,2,22,ms/1000)}requestAnimationFrame(frame)}
+
+/* ---------- sound and click effect ---------- */
+let ac;
+function beep(notes,type='square'){if(!sound)return;try{ac??=new AudioContext();ac.resume();notes.forEach(([f,d],i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}catch{}}
+function burst(x,y,n=12,cols=['#ffeed9','#ffd166','#2a120c','#fff']){
+  for(let i=0;i<n;i++){const e=document.createElement('i'),a=i/n*6.283,d=calm.matches?0:26+(i%3)*16;e.style.cssText=`left:${x}px;top:${y}px;background:${cols[i%cols.length]}`;$('fx').append(e);
+    e.animate([{transform:'translate(0,0)'},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:1,offset:.7},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+18}px)`,opacity:0}],{duration:420,easing:'steps(7)'}).onfinish=()=>e.remove()}}
+addEventListener('pointerdown',e=>{burst(e.clientX,e.clientY);beep([[520,.04],[780,.05]])},true);
+
+/* ---------- modal ---------- */
+let back=null,closeFn=null;
+function modal(title,body,opts,onclose){
+  if($('veil').hidden)back=document.activeElement;
+  closeFn=onclose;
+  $('veil').innerHTML=`<div class="box modal" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h3 id="mt">${esc(title)}</h3></header><div class="body">${body}<div class="menu">${opts.map(o=>`<button>${esc(o[0])}</button>`).join('')}</div></div></div>`;
+  $('veil').hidden=false;$('app').inert=$('demo').inert=true;
+  all('.menu button',$('veil')).forEach((b,i)=>b.onclick=()=>{const keep=opts[i][1]?.()===false;if(!keep)close()});
+  ($('veil').querySelector('input')||$('veil').querySelector('button')).focus();beep([[330,.05],[440,.05],[660,.07]]);
+}
+function close(run){if($('veil').hidden)return;$('veil').hidden=true;$('veil').innerHTML='';$('app').inert=$('demo').inert=false;const f=closeFn;closeFn=null;if(run)f?.();if(back?.isConnected&&back.offsetParent)back.focus();}
+const rules=()=>modal('How scoring works',`<ul><li>Questions are worth 200, 300, 400, 500 and 600 points.</li><li>Value drops every second, down to 40% at the final bell.</li><li>First player to clear a question gets +${FIRST}.</li><li>A wrong result costs ${MISS}. A syntax error costs ${TYPO}.</li><li>Misses can push your score below 0. If scores tie, fewer misses wins.</li></ul>`,[['Got it']]);
+const join=()=>modal('Join with a code','<label for="jc">Room code from your opponent</label><input id="jc" maxlength="4" autocomplete="off" placeholder="K7QX"><p id="je" role="alert"></p>',[['Join room',()=>{const v=$('jc').value.trim();if(v.length!==4){$('je').textContent='Enter all 4 characters of the code.';$('jc').focus();return false}close();$('code').textContent=v.toUpperCase();go('lobby')}],['Cancel']]);
+const pause=()=>modal('Battle menu','<p>The clock keeps running while this is open.</p>',[['Keep fighting'],['How scoring works',()=>{rules();return false}],['Sound on or off',()=>{toggle();return false}],['Forfeit match',()=>{modal('Forfeit this match?','<p>MIKA wins and you lose your points.</p>',[['Keep fighting'],['Forfeit',()=>{close();match.quit=true;finish()}]]);return false}]]);
+function toggle(){sound=!sound;all('.snd').forEach(b=>b.textContent='Sound: '+(sound?'on':'off'));toast('cat','Sound '+(sound?'on':'off'),'','me');beep([[660,.06]])}
+function toast(art,a,b,cls){const e=document.createElement('div');e.className='box toast '+cls;e.innerHTML=`<canvas data-sprite="${art}"></canvas><div><b>${esc(a)}</b><br>${esc(b)}</div>`;$('toasts').append(e);paint(e);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>e.remove(),4200)}
+
+/* ---------- arrow keys: move to the nearest control in that direction ---------- */
+const DIR={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+addEventListener('keydown',e=>{
+  const open=!$('veil').hidden,a=document.activeElement;
+  if(e.key==='Escape'){if(open)close(true);else if(a===$('sql'))$('run').focus();else if(screen==='battle')pause();else if(screen!=='title')go('title');return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&screen==='battle'&&!open){e.preventDefault();run();return}
+  if(open&&e.key==='Tab'){const f=all('button,input',$('veil')),i=f.indexOf(a);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();return}
+  if(open&&a.tagName==='INPUT'&&e.key==='Enter'){$('veil').querySelector('.menu button').click();return}
+  const d=DIR[e.key];if(!d||e.ctrlKey||e.altKey||e.metaKey||a===$('sql')||(a.tagName==='INPUT'&&d[0]))return;
+  const scope=open?$('veil'):$('demo').contains(a)?$('demo'):$('s-'+screen);
+  const list=all('button:not(:disabled),input,textarea',scope).filter(x=>x.offsetParent);
+  if(!list.length)return;e.preventDefault();
+  if(!scope.contains(a)){(scope.querySelector('[data-first]:not(:disabled)')||list[0]).focus();return}
+  const m=a.closest('.menu');let to;
+  if(m&&d[1]){const l=all('button,input',open?$('veil'):m);to=l[(l.indexOf(a)+d[1]+l.length)%l.length]}
+  else{const p=a.getBoundingClientRect();let best=1e9;for(const x of list){if(x===a)continue;const q=x.getBoundingClientRect(),
+    f=d[0]?(d[0]>0?q.left-p.right:p.left-q.right):(d[1]>0?q.top-p.bottom:p.top-q.bottom);if(f<-6)continue;
+    const s=d[0]?Math.max(0,q.top-p.bottom,p.top-q.bottom):Math.max(0,q.left-p.right,p.left-q.right),c=Math.abs(d[0]?q.top-p.top:q.left-p.left),v=Math.max(f,0)+s*4+c*.2;if(v<best){best=v;to=x}}}
+  if(to){to.focus();to.scrollIntoView({block:'nearest',inline:'nearest'});if(to.role==='radio')to.click();beep([[300,.03]])}
+});
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.menu button');if(b&&document.activeElement?.tagName!=='INPUT')b.focus()});
+
+/* ---------- screens ---------- */
+function go(s){
+  timers.forEach(clearTimeout);timers=[];if(match)match.over=true;$('count')?.remove();
+  screen=s;all('section').forEach(x=>x.hidden=x.id!=='s-'+s);$('bdemo').hidden=s!=='battle';scrollTo(0,0);
+  try{history.replaceState(null,'','#'+s)}catch{}
+  ({difficulty:drawTiers,lobby,battle:start,results:()=>{if(!match?.done)sample();results()}})[s]?.();
+  if(s!=='battle')$('s-'+s).querySelector('[data-first]:not(:disabled),[aria-checked=true]')?.focus({preventScroll:true});
+}
+const qs=()=>QUESTIONS.slice(tier*5,tier*5+5);
+function drawTiers(){
+  $('tiers').innerHTML=TIERS.map((t,i)=>`<button class="tier" role="radio" aria-checked="${i===tier}" data-t="${i}"><canvas data-sprite="t${i}"></canvas><span><b>${t[0]}</b>${t[1]}</span></button>`).join('');paint($('tiers'));tierInfo()}
+function tierInfo(){all('.tier').forEach((b,i)=>b.setAttribute('aria-checked',i===tier));$('tname').textContent=TIERS[tier][0]+' set';$('tdesc').textContent='Five questions, ten minutes.';$('tq').innerHTML=qs().map(q=>`<li><b>${esc(q.t)}</b><span>${esc(q.skill)}</span></li>`).join('')}
+$('tiers').onclick=e=>{const b=e.target.closest('.tier');if(b){tier=+b.dataset.t;tierInfo()}};
+function lobby(){
+  $('ltier').textContent=TIERS[tier][0]+' set, five questions, ten minutes';$('meready').textContent='Not ready';$('foename').textContent='???';$('foeready').textContent='Waiting for a player';$('foeimg').className='ghost';$('ready').disabled=true;
+  later(()=>{$('foename').textContent='MIKA';$('foeready').textContent='Ready';$('foeimg').className='';$('ready').disabled=false;toast('bot','MIKA joined the room','Press Ready to start','foe');beep([[440,.08],[660,.1]]);if($('veil').hidden)$('ready').focus()},1800)}
+function ready(){$('ready').disabled=true;$('meready').textContent='Ready';const c=document.createElement('div');c.id='count';document.body.append(c);
+  ['3','2','1','FIGHT'].forEach((n,i)=>later(()=>{c.textContent=n;if(n==='FIGHT')c.style.fontSize='clamp(40px,13vw,150px)';beep([[i<3?330:880,.16]])},i*750));later(()=>go('battle'),3000)}
+
+/* ---------- match ---------- */
+const side=()=>({score:0,miss:0,lost:0,got:Array(5).fill(0)});
+const fresh=()=>({t0:now(),p:[side(),side()],q:0,text:Array(5).fill(''),out:Array(5).fill(''),bad:Array(5).fill(false),first:Array(5).fill(-1),runs:Array.from({length:5},()=>[]),over:false});
+const left=()=>Math.max(0,LEN-(now()-match.t0));
+const worth=(q,sec)=>Math.round(MAX[q]*(1-.6*Math.min(1,sec/LEN)));
+function award(who,q,sec){const s=match.p[who];let v=worth(q,sec);if(match.first[q]<0){match.first[q]=who;v+=FIRST}s.got[q]=v;s.score+=v;return v}
+function lose(who,n){const s=match.p[who];s.score-=n;s.lost+=n;s.miss++;return n}
+function start(){match=fresh();draw();$('sql').focus({preventScroll:true});foeLoop();tick(match)}
+function foeLoop(){const m=match;later(()=>{if(m.over)return;const q=m.p[1].got.indexOf(0);if(q<0)return;if(Math.random()<.3){const d=lose(1,MISS);toast('bot',`MIKA missed Q${q+1}`,`-${d} points`,'foe');bump(1)}else foePass();foeLoop()},24000+Math.random()*16000)}
+function foePass(){const q=match.p[1].got.indexOf(0);if(q<0)return;const v=award(1,q,LEN-left());shots.push({from:1,t:now()});toast('bot',`MIKA cleared Q${q+1}`,`+${v} points${match.first[q]===1?', first to clear':''}`,'foe');beep([[520,.09],[390,.09],[260,.14]]);bump(1);check()}
+function check(){const m=match;if(m.p[0].got.every(Boolean)){if(m.p[1].got.every(Boolean))later(finish,1500);else toast('cat','All five cleared','Waiting for MIKA to finish','me')}}
+function finish(){match.over=match.done=true;$('veil').hidden||close();go('results');beep([[523,.1],[659,.1],[784,.1],[1046,.2]])}
+function tick(m){if(m.over)return;const s=Math.ceil(left());$('clock').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');if(s<=0)return finish();val();setTimeout(tick,250,m)}
+function val(){const g=match.p[0].got[match.q];$('qw').innerHTML=g?`<b>Cleared for ${g} points</b>`:`Worth <b>${worth(match.q,LEN-left())} points</b> right now`}
+function bump(i){head();const e=$('sc'+i);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+function head(){match.p.forEach((s,i)=>{$('sc'+i).textContent=s.score;$('pp'+i).innerHTML=s.got.map(g=>`<i class="${g?'on':''}"></i>`).join('');$('pp'+i).setAttribute('aria-label',s.got.filter(Boolean).length+' of 5 cleared')});
+  const q=match.p[1].got.indexOf(0);$('fstate').textContent=q<0?'All cleared':'Working on Q'+(q+1);
+  all('.tab').forEach((b,i)=>{b.classList.toggle('done',!!match.p[0].got[i]);b.setAttribute('aria-selected',i===match.q)})}
+function draw(){
+  const q=qs()[match.q];
+  if(!all('.tab').length||$('tabs').dataset.t!=tier){$('tabs').dataset.t=tier;$('tabs').innerHTML=qs().map((x,i)=>`<button class="tab" role="tab" data-q="${i}" aria-label="Question ${i+1}, ${esc(x.t)}">Q${i+1}</button>`).join('')}
+  $('qt').textContent=match.q+1+'. '+q.t;$('qx').textContent=q.text;$('qg').innerHTML=`<span>${TIERS[tier][0]}</span><span>${esc(q.skill)}</span><span>${MAX[match.q]} max</span>`;
+  $('qs').innerHTML=q.tables.map(t=>`<div class="tbl"><b>${t}</b><p>${SCHEMA[t].map(c=>`${c[0]} <span style="color:#8a3a22">${c[1]==='INT'?'int':'text'}</span>`).join(', ')}</p></div>`).join('');
+  $('qe').innerHTML=grid(q.cols,q.rows.slice(0,3))+(q.rows.length>3?`<p style="margin-top:6px">${q.rows.length-3} more ${q.rows.length===4?'row':'rows'} in Expected</p>`:'');
+  $('data').innerHTML=q.tables.map(t=>`<div class="tbl"><b>${t}</b><div class="scroll">${grid(SCHEMA[t].map(c=>c[0]),DATA[t])}</div></div>`).join('');
+  $('exp').innerHTML=`<div class="scroll">${grid(q.cols,q.rows)}</div>`;view('desc');side2(match.out[match.q]?'res':'exp');
+  $('sql').value=match.text[match.q];hl();out();head();val()}
+const grid=(c,rows)=>`<table><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${v===null?'NULL':esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+const pick=(ids,k,v)=>{ids.forEach(i=>$(i).hidden=i!==v);all(`[data-${k}]`).forEach(b=>b.setAttribute('aria-selected',b.dataset[k]===v))};
+const view=v=>pick(['desc','data','runs'],'v',v), side2=v=>pick(['exp','out'],'o',v==='res'?'out':v);
+const clock=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function out(){const g=match.p[0].got[match.q],l=match.runs[match.q];$('out').className='pb out'+(match.bad[match.q]?' bad':'');$('out').innerHTML=match.out[match.q]||'<div class="empty">Run your query to see the result</div>';$('qdone').textContent=g?'Cleared':'';
+  $('runs').innerHTML=l.length?`<table><tr><th>Time</th><th>Result</th><th class="num">Points</th></tr>${l.map(x=>`<tr><td>${clock(x[0])}</td><td>${x[1]}</td><td class="num">${x[2]}</td></tr>`).join('')}</table>`:'<div class="empty">No runs yet for this question</div>'}
+$('left').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)view(v)});
+$('right').addEventListener('click',e=>{const v=e.target.closest('[data-o]')?.dataset.o;if(v)side2(v==='out'?'res':v)});
+/* draggable dividers, also with arrow keys when focused */
+const size=(k,v)=>(k==='c'?$('lc'):$('right')).style.setProperty('--'+k,Math.max(25,Math.min(72,v))+'%');
+const cur=k=>parseFloat(getComputedStyle(k==='c'?$('lc'):$('right')).getPropertyValue('--'+k));
+all('.split').forEach(d=>{const k=d.dataset.s;
+  d.onpointerdown=e=>{d.setPointerCapture(e.pointerId);d.onpointermove=m=>{const b=(k==='c'?$('lc'):$('right')).getBoundingClientRect();size(k,k==='c'?(m.clientX-b.left)/b.width*100:(m.clientY-b.top)/b.height*100)}};
+  d.onpointerup=d.onpointercancel=()=>d.onpointermove=null;
+  d.onkeydown=e=>{const n={ArrowLeft:-3,ArrowUp:-3,ArrowRight:3,ArrowDown:3}[e.key];if(n){e.preventDefault();e.stopPropagation();size(k,cur(k)+n)}}});
+const pos=()=>{const l=$('sql').value.slice(0,$('sql').selectionStart).split('\n');$('pos').textContent=`Ln ${l.length}, Col ${l.at(-1).length+1}`};
+document.addEventListener('selectionchange',()=>screen==='battle'&&pos());for(const n of ['keyup','click','input'])$('sql').addEventListener(n,pos);
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){match.q=+b.dataset.q;draw()}};
+const KW=/('[^']*'?)|\b(\d+)\b|\b(select|from|where|and|or|not|in|is|null|join|left|right|inner|on|group|order|by|having|limit|as|case|when|then|else|end|with|exists|distinct|over|partition|desc|asc|count|sum|avg|max|min|lag|dense_rank|row_number|between|like)\b/gi;
+function hl(){let o='',i=0;const v=$('sql').value;for(const m of v.matchAll(KW)){o+=esc(v.slice(i,m.index))+`<span class="${m[1]?'s':m[2]?'n':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}$('hl').innerHTML=o+esc(v.slice(i))+'\n'||'';if(!v)$('hl').innerHTML='<span style="color:#c99a80">Write your query here</span>'}
+$('sql').oninput=()=>{match.text[match.q]=$('sql').value;hl()};
+$('sql').onscroll=()=>{$('hl').scrollTop=$('sql').scrollTop};
+const norm=s=>s.toLowerCase().replace(/;\s*$/,'').replace(/\s+/g,' ').replace(/\s*([(),=<>])\s*/g,'$1').trim();
+function run(){
+  const m=match,i=m.q,q=qs()[i],v=$('sql').value;if(m.over)return;
+  if(m.p[0].got[i]){toast('cat',`Q${i+1} is already cleared`,'Pick another question','me');return}
+  if(!v.trim()){toast('cat','Write a query first','Empty runs cost nothing','me');return}
+  if(norm(v)===norm(q.sql)){
+    const pts=award(0,i,LEN-left());m.runs[i].unshift([LEN-left(),'Correct','+'+pts]);m.bad[i]=false;const next=m.p[0].got.indexOf(0);
+    m.out[i]=`<h3>Correct, +${pts}</h3><div class="scroll" style="margin:10px 0">${grid(q.cols,q.rows)}</div>${next>=0?`<button class="btn" id="next">Next question</button>`:''}`;
+    out();side2('res');bump(0);val();shots.push({from:0,t:now()});beep([[523,.07],[659,.07],[784,.07],[1046,.14]]);
+    const r=$('ed').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30);
+    toast('cat',`You cleared Q${i+1}`,`+${pts} points${m.first[i]===0?', first to clear':''}`,'me');
+    if($('next')){$('next').onclick=()=>{m.q=next;draw();$('sql').focus()};$('next').focus({preventScroll:true})}check();
+  }else{
+    const typo=!/^\s*(select|with)\b/i.test(v)||!/\bfrom\b/i.test(v)||v.split('(').length!==v.split(')').length,d=lose(0,typo?TYPO:MISS);m.runs[i].unshift([LEN-left(),typo?'Syntax error':'Wrong result','-'+d]);
+    m.bad[i]=true;m.out[i]=typo?`<h3>Syntax error, -${d}</h3><p style="margin-top:8px">MySQL couldn't read this query. Check that it starts with SELECT or WITH, has a FROM, and closes every bracket.</p>`:`<h3>Wrong result, -${d}</h3><p style="margin-top:8px">This doesn't match the sample answer, the only one this mockup accepts. The real game will compare rows. Check the filter, the sort order and the column names: ${q.cols.join(', ')}.</p>`;
+    out();side2('res');bump(0);beep([[180,.1],[120,.18]],'sawtooth');$('ed').classList.remove('shake');void $('ed').offsetWidth;$('ed').classList.add('shake')}
+}
+function fill(s){$('sql').value=match.text[match.q]=s;hl();$('run').focus()}
+function sample(){match=fresh();const A=[[0,38],[1,95],[2,190],[3,322],[4,470]],B=[[0,51],[1,82],[2,214],[3,398]];
+  const ev=[...A.map(x=>[0,...x]),...B.map(x=>[1,...x])].sort((a,b)=>a[2]-b[2]);ev.forEach(([w,q,s],i)=>{award(w,q,s);if(i===2)lose(0,MISS);if(i===5){lose(1,MISS);lose(1,MISS)}});match.over=match.done=true}
+function results(){
+  const [a,b]=match.p;if(match.quit&&a.score>0){a.lost+=a.score;a.score=0}
+  const w=match.quit?1:a.score!==b.score?+(b.score>a.score):a.miss!==b.miss?+(b.miss<a.miss):-1;
+  $('rt').textContent=w<0?'Dead heat':w?'MIKA wins this one':'You win the battle';
+  $('rf').innerHTML=[['cat','You',a],['bot','MIKA',b]].map(([s,n,p],i)=>`<div class="box ${w===i?'win':''}"><canvas data-sprite="${s}"></canvas><div>${n}<strong>${p.score}</strong>${p.got.filter(Boolean).length} of 5 cleared, ${p.miss} ${p.miss===1?'miss':'misses'}</div></div>`).join('');paint($('rf'));
+  $('rb').innerHTML=`<tr><th>Question</th><th class="num">You</th><th class="num">MIKA</th></tr>`+qs().map((q,i)=>`<tr><td>${esc(q.t)}</td>${[a,b].map((p,k)=>`<td class="num">${p.got[i]?'+'+p.got[i]:'0'}${match.first[i]===k?' first':''}</td>`).join('')}</tr>`).join('')+`<tr><td>${match.quit?'Misses and forfeit':'Misses'}</td><td class="num">-${a.lost}</td><td class="num">-${b.lost}</td></tr>`}
+
+/* ---------- actions ---------- */
+const ACT={rules,join,pause,run,ready,sound:toggle,create:()=>{$('code').textContent=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');go('lobby')},
+  copy:()=>navigator.clipboard?.writeText($('code').textContent).then(()=>toast('cat','Code copied','Send it to your opponent','me'),()=>toast('cat','Copy was blocked','Read the code out instead','me')),
+  rematch:()=>go('lobby'),prev:()=>{match.q=(match.q+4)%5;draw()},nextq:()=>{match.q=(match.q+1)%5;draw()},fill:()=>fill(qs()[match.q].sql),miss:()=>fill(`SELECT *\nFROM ${qs()[match.q].tables[0]};`),foepass:foePass,end:()=>finish()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(e.detail===0){const r=b.getBoundingClientRect();if(r.width){burst(r.left+r.width/2,r.top+r.height/2);beep([[520,.04],[780,.05]])}}
+  const d=b.dataset.do;if(!d)return;d.startsWith('go:')?go(d.slice(3)):ACT[d]?.()});
+paint();const h=location.hash.slice(1);go(['difficulty','lobby','battle','results'].includes(h)?h:'title');requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

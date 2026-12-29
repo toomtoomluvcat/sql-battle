@@ -1,0 +1,27 @@
+"use client";
+import { useEffect } from "react";
+import { Provider } from "react-redux";
+import { U, store, useApp, useGo } from "@/store";
+import { connect } from "@/lib/socket";
+import { setSound } from "@/lib/fx";
+import { bindNav } from "@/lib/nav";
+import { Battle } from "./Battle";
+import { Sprite } from "./Bits";
+import { Lobby, Title } from "./Menus";
+import { Practice } from "./Practice";
+import { Setup } from "./Setup";
+import { Modals } from "./Modals";
+import { RaidResults, Results } from "./Results";
+function Shell() {
+  const go = useGo(), phase = useApp(s => s.game.match?.phase), raid = useApp(s => s.game.match?.mode === "raid"), { screen, toasts, sound, modal } = useApp(s => s.ui), online = useApp(s => s.game.online);
+  useEffect(() => {
+    connect(); const off = bindNav(), code = new URLSearchParams(location.search).get("room");
+    if (code) { history.replaceState(null, "", "/"); let has = null; try { has = sessionStorage.getItem("seat"); } catch { /* private mode */ } if (!has) go(U.set({ code: code.slice(0, 4).toUpperCase(), screen: "setup", flow: "join", step: "name" })); }
+    return off;
+  }, [go]);
+  useEffect(() => { setSound(sound); }, [sound]);
+  return <><div className="app" inert={modal !== null}>{phase === "battle" || phase === "rest" ? <Battle /> : phase === "done" ? (raid ? <RaidResults /> : <Results />) : phase ? <Lobby /> : screen === "setup" ? <Setup /> : screen === "practice" ? <Practice /> : <Title />}</div>
+    {phase && !online && <div className="lost" role="alert">Connection lost. Reconnecting</div>}
+    <div className={"toasts" + (phase === "battle" ? " slim" : "")} role="status">{(phase === "battle" ? toasts.slice(-1) : toasts).map(t => <div key={t.id} className={"box toast " + t.tone}><Sprite id={t.art} /><div><b>{t.title}</b>{t.text && <><br />{t.text}</>}</div></div>)}</div><Modals /></>;
+}
+export default function Game() { return <Provider store={store}><Shell /><div id="fx" aria-hidden="true" /></Provider>; }

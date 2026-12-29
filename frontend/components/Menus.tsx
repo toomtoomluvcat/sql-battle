@@ -1,0 +1,37 @@
+"use client";
+import { useEffect, useState, type CSSProperties } from "react";
+import { U, useApp, useGo } from "@/store";
+import { LEVELS } from "@/lib/types";
+import { RULES, bossTip } from "@/lib/tips";
+import { THEMES } from "@/lib/themes";
+import { say, send } from "@/lib/socket";
+import { SFX, shots } from "@/lib/fx";
+import { Sprite, Tip, useNow } from "./Bits";
+import { Classes, Heroes } from "./Pickers";
+import { Scene } from "./Scene";
+export function Title() {
+  const go = useGo(), { sound, avatar } = useApp(s => s.ui), online = useApp(s => s.game.online);
+  useEffect(() => { shots.length = 0; document.querySelector<HTMLElement>("[data-first]")?.focus(); }, []);
+  return <main className="title"><Scene className="sky" ground={30} fighters={[avatar, "goblin"]} />
+    <h1>SQL<br />BATTLE</h1><p>King Mogul's goblins march at dawn. Answer the call, one query at a time.</p>
+    <div className="box menu"><button data-first onClick={() => go(U.set({ screen: "setup", flow: "create", step: "name" }))}>Start a battle</button><button onClick={() => go(U.set({ modal: "join" }))}>Join with a code</button><button onClick={() => go(U.set({ screen: "practice", slug: "" }))}>Practice</button><button onClick={() => go(U.set({ modal: "rules" }))}>How scoring works</button><button onClick={() => go(U.set({ sound: !sound }))}>Sound: {sound ? "on" : "off"}</button></div>
+    {!online && <p className="net" role="status">Connecting to the server</p>}</main>;
+}
+export function Lobby() {
+  const go = useGo(), m = useApp(s => s.game.match)!, avatar = useApp(s => s.ui.avatar), now = useNow(), { bosses, classes } = useApp(s => s.game), raid = m.mode === "raid", me = m.players[m.seat], n = Math.ceil((m.startAt - 500 - now) / 1000), [copied, setCopied] = useState(false);
+  const link = typeof location === "undefined" ? "" : `${location.origin}/?room=${m.code}`, host = m.host === m.seat, others = m.players.filter((_, i) => i !== m.seat), alone = !others.length, waiting = others.filter(p => !p.ready || !p.online), theme = raid ? "cave" : "castle";
+  useEffect(() => { if (m.phase === "count") { if (n > 3) return; if (n > 0) SFX.tick(); else SFX.go(); } }, [m.phase, n]);
+  useEffect(() => { document.querySelector<HTMLElement>("main [aria-checked=true]")?.focus(); }, []);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); } catch { const t = document.createElement("textarea"); t.value = link; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); if (!ok) return say(avatar, "Copy was blocked", `Send the code ${m.code} instead`, "me"); }
+    setCopied(true); setTimeout(() => setCopied(false), 2000);
+  };
+  return <main className="page lobby" style={{ "--field": THEMES[theme].field } as CSSProperties}><div className="wrap"><div className="row between"><div><h2>{raid ? "Raid camp" : "Waiting room"}</h2><p className="lead">{LEVELS.find(l => l[0] === m.level)?.[1]} level, {raid ? "five bosses, up to three heroes" : "five quests, ten minutes"}</p></div><div className="row"><span className="code">{m.code}</span><button className="btn alt" onClick={copy}>{copied ? "Copied" : "Copy link"}</button></div></div>
+    <div className={raid ? "duel trio" : "duel"}>{(raid ? [0, 1, 2] : [m.seat, 1 - m.seat]).map((s, i) => { const p = m.players[s]; return <div className="box" key={i}><Sprite id={p?.avatar ?? "hero"} className={p ? "" : "ghost"} /><h3>{p?.name ?? "???"}</h3>{p && raid && <p><b>{classes.find(c => c.id === p.class)?.name}</b></p>}<p>{!p ? "Open spot" : !p.online ? "Reconnecting" : p.ready ? "Locked in" : m.host === s ? "Host, choosing" : "Choosing"}</p></div>; })}{!raid && <div className="vs">VS</div>}</div>
+    <h3 className="gap">{me.ready ? "Your character is locked in" : raid ? "Choose your class" : "Choose your character"}</h3>
+    {raid ? <Classes value={me.class} locked={me.ready} pick={c => send("pick", { class: c })} /> : <div className="box gapless"><Heroes value={me.avatar} locked={me.ready} pick={a => { go(U.set({ avatar: a })); send("pick", { avatar: a }); }} /></div>}
+    <div className="row gap">{host ? <button className="btn" id="ready" data-first disabled={waiting.length > 0} onClick={() => send("start")}>{waiting.length ? `Waiting for ${waiting.map(p => p.name).join(" and ")}` : alone ? "Start alone" : "Start battle"}</button> : <button className="btn" id="ready" data-first disabled={me.ready} onClick={() => send("ready")}>{me.ready ? "Waiting for the host" : "Ready"}</button>}
+      <button className="btn alt" onClick={() => go(U.set({ modal: "rules" }))}>{RULES[m.mode].title}</button><button className="btn alt" onClick={() => go(U.set({ modal: "leave" }))}>Leave room</button></div>
+    <p className="lead">{host ? (alone ? "Share the code to invite friends, or start on your own." : "You are the host. Starting locks your character too.") : "Ready locks your character. The host starts the battle."}</p></div><Scene className="foot" theme={theme} />
+    {m.phase === "count" && <div className="count" role="status"><div>{n > 3 ? <b>Get ready</b> : n > 0 ? n : "FIGHT"}<Tip mode={m.mode} extra={raid && bosses[0] ? [bossTip(bosses[0].name, m.raid.pace, bosses[0].hit)] : []} /></div></div>}</main>;
+}
