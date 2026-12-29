@@ -4,7 +4,7 @@ import { G, U, store, useApp, useGo } from "@/store";
 import { send } from "@/lib/socket";
 import { THEMES, placeOf } from "@/lib/themes";
 import type { Quest } from "@/lib/types";
-import { Grid, Rows, Tables } from "./Battle";
+import { Brief, Grid, Rows, Tables, Why } from "./Battle";
 import { Editor } from "./Editor";
 import { Scene } from "./Scene";
 import { useSplits } from "./splits";
@@ -33,8 +33,7 @@ function Solve({ quest }: { quest: Quest }) {
       <button className="btn" id="run" onClick={run}>Run query</button><div className="row end"><span className="keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span></div></div>
     <div className="lc" ref={lc} style={{ "--c": cols + "%" } as CSSProperties}>
       <section className="pane"><div className="ph" role="tablist" aria-label="Quest details">{([["desc", "Description"], ["data", "Data"]] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)}>{t}</button>)}</div>
-        <div className="pb">{view === "data" ? <Rows quest={quest} /> : <><div className="row between"><h3>{i + 1}. {quest.title}</h3><b>{solved.includes(quest.slug) ? "Solved" : ""}</b></div><p className="ask">{quest.task}</p>
-          <div className="row tags"><span>{NAMES[quest.level]}</span><span>{quest.skill}</span></div><Tables quest={quest} /><h4>Example output</h4><Grid t={quest.expected} max={3} />
+        <div className="pb">{view === "data" ? <Rows quest={quest} /> : <><div className="row between"><h3>{i + 1}. {quest.title}</h3><b>{solved.includes(quest.slug) ? "Solved" : ""}</b></div>          <div className="row tags"><span>{NAMES[quest.level]}</span><span>{quest.skill}</span></div><Brief quest={quest} /><Tables quest={quest} /><h4>Example output</h4><Grid t={quest.expected} max={3} /><Why quest={quest} />
           <div className="row helps">{!tip.hint && <button className="btn alt" onClick={() => send("hint", { slug: quest.slug })}>Show hint</button>}{!tip.solution && <button className="btn alt" onClick={() => send("solution", { slug: quest.slug })}>Show answer</button>}</div>
           {tip.hint && <p className="hint"><b>Hint:</b> {tip.hint}</p>}{tip.solution && <pre className="hint">{tip.solution}</pre>}</>}</div></section>
       <div {...split("c")} />

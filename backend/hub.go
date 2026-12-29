@@ -401,7 +401,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}()
-	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "now": ms(time.Now())})
+	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "now": ms(time.Now()), "ping": true})
 	tokens, last := 40.0, time.Now()
 	for {
 		_, b, err := ws.Read(ctx)
@@ -417,6 +417,10 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		var m inbound
 		if json.Unmarshal(b, &m) != nil {
 			break
+		}
+		if m.T == "ping" { // lets the browser notice a dead link quickly
+			c.send(map[string]any{"t": "pong"})
+			continue
 		}
 		h.handle(c, m)
 	}

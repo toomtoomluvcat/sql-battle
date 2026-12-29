@@ -8,6 +8,9 @@ import (
 // The quest book must never carry an answer: only the "solution" message may.
 func TestQuestViewHidesAnswer(t *testing.T) {
 	for _, q := range quests {
+		if q.Story == "" || q.About == "" || q.Example == "" {
+			t.Fatal(q.Slug, "needs a story, an explanation and an example")
+		}
 		v := questView(q, 0, nil)
 		for k, x := range v {
 			if s, ok := x.(string); ok && strings.Contains(s, q.SQL) {

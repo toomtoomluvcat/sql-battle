@@ -15,7 +15,9 @@ type Quest struct {
 	NPC     string   `json:"npc"`
 	Skill   string   `json:"skill"`
 	Story   string   `json:"story"`
+	About   string   `json:"about"` // what the data means
 	Task    string   `json:"task"`
+	Example string   `json:"example"` // why the example output looks as it does
 	Tables  []string `json:"tables"`
 	Ordered bool     `json:"ordered"`
 	SQL     string   `json:"sql"`

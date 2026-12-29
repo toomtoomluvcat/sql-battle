@@ -13,7 +13,7 @@ func questView(q Quest, worth int, j *Judge) map[string]any {
 	for _, n := range q.Tables {
 		t[n] = map[string]any{"cols": schema[n], "rows": world[n]}
 	}
-	m := map[string]any{"slug": q.Slug, "level": q.Level, "title": q.Title, "npc": q.NPC, "skill": q.Skill, "story": q.Story, "task": q.Task, "ordered": q.Ordered, "tables": t, "order": q.Tables, "worth": worth}
+	m := map[string]any{"slug": q.Slug, "level": q.Level, "title": q.Title, "npc": q.NPC, "skill": q.Skill, "story": q.Story, "about": q.About, "task": q.Task, "example": q.Example, "ordered": q.Ordered, "tables": t, "order": q.Tables, "worth": worth}
 	if j != nil {
 		m["expected"] = j.want[q.Slug][0]
 	}

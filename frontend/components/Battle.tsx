@@ -15,6 +15,11 @@ export function Grid({ t, max }: { t: Table; max?: number }) {
   const rows = max ? t.rows.slice(0, max) : t.rows;
   return <div className="scroll"><table><thead><tr>{t.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={v === null ? "null" : ""}>{v === null ? "NULL" : String(v)}</td>)}</tr>)}</tbody></table>{t.more && <p>Only the first 200 rows are shown.</p>}</div>;
 }
+/** Names in `backticks` are table or column names. */
+const marked = (s: string) => s.split("`").map((t, i) => i % 2 ? <code key={i}>{t}</code> : t);
+/** The quest text, in reading order: the story, what the data means, then the question. */
+export const Brief = ({ quest }: { quest: Quest }) => <div className="brief"><p>{quest.story}</p><p>{marked(quest.about)}</p><p className="ask">{quest.task}</p></div>;
+export const Why = ({ quest }: { quest: Quest }) => <p className="why"><b>Explanation:</b> {marked(quest.example)}</p>;
 export function Tables({ quest }: { quest: Quest }) {
   return <><h4>Tables</h4>{quest.order.map(t => <div className="tbl" key={t}><b>{t}</b><p>{quest.tables[t].cols.map(([c, ty], i) => <span key={c}>{i > 0 && ", "}{c} <i>{ty}</i></span>)}</p></div>)}</>;
 }
@@ -72,11 +77,11 @@ export function Battle() {
       <div className="row end"><span className="keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span><button className="btn alt" onClick={() => go(U.set({ modal: "pause" }))}>Menu</button></div></div>
     <div className="lc" ref={lc} style={{ "--c": cols + "%" } as CSSProperties}>
       <section className="pane"><div className="ph" role="tablist" aria-label="Quest details">{([["desc", "Description"], ["data", "Data"], ["runs", "Runs"], ["logs", "Logs"]] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)}>{t}</button>)}</div>
-        <div className="pb">{view === "desc" ? <><div className="row between"><h3>{raid ? "" : `${q + 1}. `}{quest.title}</h3><b>{got ? "Cleared" : ""}</b></div><p className="ask">{quest.task}</p>
-          <div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span><p>{raid ? <><b>{Math.round((quest.level === "medium" ? 150 : 100) * (me.class === "warrior" ? 1.4 : 1))}</b> damage</> : got ? <b>+{got} points</b> : <><b>{worth}</b> points now{m.me.courage && ", +10% for courage"}{m.me.blessed && ", next miss is free"}</>}</p></div>
+        <div className="pb">{view === "desc" ? <><div className="row between"><h3>{raid ? "" : `${q + 1}. `}{quest.title}</h3><b>{got ? "Cleared" : ""}</b></div><div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span><p>{raid ? <><b>{Math.round((quest.level === "medium" ? 150 : 100) * (me.class === "warrior" ? 1.4 : 1))}</b> damage</> : got ? <b>+{got} points</b> : <><b>{worth}</b> points now{m.me.courage && ", +10% for courage"}{m.me.blessed && ", next miss is free"}</>}</p></div>
+          <Brief quest={quest} />
           {m.me.hints[q] && <p className="hint"><b>The oracle whispers:</b> {m.me.hints[q]}</p>}
           <Tables quest={quest} />
-          <h4>Example output</h4>{fog ? fogBox : <Grid t={quest.expected} max={3} />}</> :
+          <h4>Example output</h4>{fog ? fogBox : <><Grid t={quest.expected} max={3} /><Why quest={quest} /></>}</> :
           view === "data" ? <Rows quest={quest} /> :
           view === "logs" ? <Logs /> :
           log.length ? <table><thead><tr><th>Time</th><th>Result</th>{!raid && <th className="num">Points</th>}</tr></thead><tbody>{log.map((r, i) => <tr key={i}><td>{clock(r.at)}</td><td>{({ correct: "Correct", wrong: "Wrong result", error: "Error" } as Record<string, string>)[r.kind]}</td>{!raid && <td className="num">{r.delta > 0 ? "+" : ""}{r.delta}</td>}</tr>)}</tbody></table> : <div className="empty">No runs yet for this quest</div>}</div></section>
