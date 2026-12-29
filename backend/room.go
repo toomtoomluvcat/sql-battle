@@ -78,6 +78,7 @@ type Room struct {
 	reason            string
 	round             int
 	raid              Raid
+	story             StoryRun
 	log               []map[string]any // battle events, resent when a player reconnects
 	touched, lastTick time.Time
 	judge             *Judge
@@ -88,7 +89,7 @@ func newRoom(code, mode, level string, j *Judge, save func(*Room)) *Room {
 	return &Room{Code: code, Mode: mode, Level: level, Phase: "lobby", used: map[string]bool{}, judge: j, save: save, touched: time.Now()}
 }
 func (r *Room) size() int {
-	if r.Mode == "raid" {
+	if r.solo() {
 		return raidSize
 	}
 	return 2
@@ -137,6 +138,10 @@ func (r *Room) draw() {
 }
 func (r *Room) begin(now time.Time) {
 	r.clearLog()
+	if r.Mode == "story" {
+		r.beginStory(now)
+		return
+	}
 	if r.Mode == "raid" {
 		r.beginRaid(now)
 		return
@@ -158,6 +163,12 @@ func worth(q int, elapsed time.Duration) int {
 
 // settle applies a judged run. at is when the run arrived, so slow judging never costs points.
 func (r *Room) settle(p *Player, q int, v Verdict, at time.Time) {
+	if r.Mode == "story" {
+		if r.Phase == "battle" {
+			r.settleStory(p, v, at)
+		}
+		return
+	}
 	if r.Mode == "raid" {
 		if r.Phase == "battle" && !p.down() {
 			r.settleRaid(p, v, at)
@@ -287,6 +298,10 @@ func (r *Room) tick(now time.Time) {
 		r.tickRaid(now)
 		duel = ""
 	}
+	if r.Mode == "story" {
+		r.tickStory(now)
+		duel = ""
+	}
 	switch duel {
 	case "count":
 		if !now.Before(r.startAt) {
@@ -323,12 +338,18 @@ func (r *Room) tick(now time.Time) {
 	}
 	r.broadcast(now)
 }
-func (r *Room) playing() bool { return r.Phase == "battle" || r.Phase == "count" || r.Phase == "rest" }
+func (r *Room) playing() bool {
+	return r.Phase == "battle" || r.Phase == "count" || r.Phase == "rest" || r.Phase == "story"
+}
 
 // quit ends a duel. In a raid the others fight on, and the boss keeps its HP.
 func (r *Room) quit(p *Player) {
 	if r.Mode == "duel" {
 		r.forfeit(p)
+		return
+	}
+	if r.Mode == "story" {
+		r.quitStory(p)
 		return
 	}
 	p.hero.hp, p.hero.maxHP = 0, 0
@@ -365,6 +386,7 @@ func (r *Room) broadcast(now time.Time) {
 			"score": p.score, "misses": p.misses, "lost": p.lost, "got": p.got, "q": p.q, "lines": p.lines, "curse": curse, "curseUntil": ms(p.curseUntil),
 			"hp": p.hero.hp, "maxHp": p.hero.maxHP, "armor": p.hero.shield, "damage": p.hero.damage, "healed": p.hero.healed, "clears": p.hero.clears, "fogUntil": ms(p.fogUntil), "shield": now.Before(p.shieldUntil), "graceUntil": ms(p.graceUntil)}
 	}
+	tale := r.storyView(now)
 	for i, p := range r.players {
 		if p.conn == nil {
 			continue
@@ -383,7 +405,7 @@ func (r *Room) broadcast(now time.Time) {
 		}
 		p.conn.send(map[string]any{"t": "state", "code": r.Code, "mode": r.Mode, "level": r.Level, "phase": r.Phase, "round": r.round, "now": ms(now), "startAt": ms(r.startAt), "peaceUntil": ms(r.startAt.Add(peace)), "endAt": ms(r.endAt),
 			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "restUntil": ms(r.raid.restUntil), "won": r.raid.won},
-			"winner": r.winner, "reason": r.reason, "size": r.size(),
+			"story": tale, "winner": r.winner, "reason": r.reason, "size": r.size(),
 			"me": map[string]any{"gold": int(p.gold), "cool": cool, "nextUse": ms(p.nextUse), "blessed": p.blessed, "courage": p.courage, "shieldUntil": ms(p.shieldUntil), "hints": hints, "busy": p.busy}})
 	}
 }
@@ -418,7 +440,7 @@ func (r *Room) clearLog() {
 }
 func (r *Room) questMsg(p *Player) map[string]any {
 	list, set, round := []map[string]any{}, r.quests, r.round
-	if r.Mode == "raid" {
+	if r.solo() {
 		set, round = []Quest{p.hero.quest}, p.hero.questNo
 	}
 	for i, q := range set {
@@ -458,7 +480,7 @@ func (r *Room) run(p *Player, q int, sql string) string {
 	at := time.Now()
 	r.mu.Lock()
 	switch {
-	case r.Phase != "battle" || q < 0 || (r.Mode == "duel" && q >= len(r.quests)) || (r.Mode == "raid" && q != 0):
+	case r.Phase != "battle" || q < 0 || (r.Mode == "duel" && q >= len(r.quests)) || (r.solo() && q != 0):
 		r.mu.Unlock()
 		return "The battle isn't running."
 	case r.Mode == "raid" && p.down():

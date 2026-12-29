@@ -18,8 +18,8 @@ export function Grid({ t, max }: { t: Table; max?: number }) {
 /** Names in `backticks` are table or column names. */
 const marked = (s: string) => s.split("`").map((t, i) => i % 2 ? <code key={i}>{t}</code> : t);
 /** The quest text, in reading order: the story, what the data means, then the question. */
-export const Brief = ({ quest }: { quest: Quest }) => <div className="brief"><p>{quest.story}</p><p>{marked(quest.about)}</p><p className="ask">{quest.task}</p></div>;
-export const Why = ({ quest }: { quest: Quest }) => <p className="why"><b>Explanation:</b> {marked(quest.example)}</p>;
+export const Brief = ({ quest }: { quest: Quest }) => <div className="brief"><p>{quest.story}</p>{quest.about && <p>{marked(quest.about)}</p>}<p className="ask">{quest.task}</p></div>;
+export const Why = ({ quest }: { quest: Quest }) => quest.example ? <p className="why"><b>Explanation:</b> {marked(quest.example)}</p> : null;
 export function Tables({ quest }: { quest: Quest }) {
   return <><h4>Tables</h4>{quest.order.map(t => <div className="tbl" key={t}><b>{t}</b><p>{quest.tables[t].cols.map(([c, ty], i) => <span key={c}>{i > 0 && ", "}{c} <i>{ty}</i></span>)}</p></div>)}</>;
 }

@@ -3,12 +3,12 @@ import { useEffect, useLayoutEffect, type CSSProperties } from "react";
 import { U, stepBack, stepsOf, useApp, useGo, type Step } from "@/store";
 import { cancelPending, send } from "@/lib/socket";
 import { THEMES } from "@/lib/themes";
-import { LEVELS, RAID_LEVELS } from "@/lib/types";
+import { LEVELS, RAID_LEVELS, STORY_LEVELS, type Mode } from "@/lib/types";
 import { Tiers } from "./Pickers";
 import { Scene } from "./Scene";
-const HEAD: Record<Step, [string, string, string]> = { name: ["What is your name?", "Your friends will see it above your hero.", "castle"], game: ["Choose your game", "Both can be played alone or with friends.", "hall"], level: ["Choose the difficulty", "Next you pick a character in the waiting room.", "market"] };
+const HEAD: Record<Step, [string, string, string]> = { name: ["What is your name?", "Your friends will see it above your hero.", "castle"], game: ["Choose your game", "Every one of them can be played alone or with friends.", "hall"], level: ["Choose the difficulty", "Next you pick a character in the waiting room.", "market"] };
 export function Setup() {
-  const go = useGo(), u = useApp(s => s.ui), online = useApp(s => s.game.online), steps = stepsOf(u), i = steps.indexOf(u.step), last = i === steps.length - 1, [title, lead, place] = HEAD[u.step], theme = u.step === "level" && u.mode === "raid" ? "cave" : place;
+  const go = useGo(), u = useApp(s => s.ui), online = useApp(s => s.game.online), tale = useApp(s => s.game.tale), steps = stepsOf(u), i = steps.indexOf(u.step), last = i === steps.length - 1, [title, lead, place] = HEAD[u.step], theme = u.step === "level" && u.mode === "raid" ? "cave" : u.step === "level" && u.mode === "story" ? "road" : place;
   useLayoutEffect(() => { document.querySelector<HTMLElement>("#name, main [aria-checked=true]")?.focus(); }, [u.step]);
   useEffect(() => cancelPending, []);
   const next = () => {
@@ -21,7 +21,7 @@ export function Setup() {
     <ol className="dots" aria-label={`Step ${i + 1} of ${steps.length}`}>{steps.map((s, k) => <li key={s} className={k <= i ? "on" : ""} />)}</ol>
     <h2>{title}</h2><p className="lead">{lead}</p>
     <div className="gap">{u.step === "name" ? <form className="box" onSubmit={e => { e.preventDefault(); next(); }}><label htmlFor="name">Name</label><input id="name" maxLength={14} autoComplete="off" placeholder="Adventurer" value={u.name} onChange={e => go(U.set({ name: e.target.value }))} /></form>
-      : u.step === "game" ? <Tiers label="Game" value={u.mode} next={next} pick={m => go(U.set({ mode: m as "duel" | "raid" }))} list={[{ id: "duel", art: "goblin", name: "Duel", text: "Race a friend through five quests, with gold, items and curses. Or run it alone against the clock." }, { id: "raid", art: "ember", name: "Boss raid", text: "One to three players fight five bosses. Every quest you clear is a strike." }]} />
-      : <Tiers label="Difficulty" value={u.level} next={next} pick={level => go(U.set({ level }))} list={(u.mode === "raid" ? RAID_LEVELS : LEVELS).map(([id, name, text], k) => ({ id, name, text, art: ["thief", "hero", "warrior"][k] }))} />}</div>
+      : u.step === "game" ? <Tiers label="Game" value={u.mode} next={next} pick={m => go(U.set({ mode: m as Mode }))} list={[{ id: "duel", art: "goblin", name: "Duel", text: "Race a friend through five quests, with gold, items and curses. Or run it alone against the clock." }, { id: "raid", art: "ember", name: "Boss raid", text: "One to three players fight five bosses. Every quest you clear is a strike." }, ...(tale ? [{ id: "story", art: "narrator", name: "Story", text: "One to three players walk into a tale that changes every time. Vote on the road, meet strangers, roll the dice, and live with the ending." }] : [])]} />
+      : <Tiers label="Difficulty" value={u.level} next={next} pick={level => go(U.set({ level }))} list={(u.mode === "raid" ? RAID_LEVELS : u.mode === "story" ? STORY_LEVELS : LEVELS).map(([id, name, text], k) => ({ id, name, text, art: ["thief", "hero", "warrior"][k] }))} />}</div>
     <div className="row gap"><button className="btn" id="next" disabled={u.pending} onClick={next}>{u.pending ? (online ? "Opening room" : "Connecting to the server") : !last ? "Next" : u.flow === "join" ? `Join room ${u.code}` : "Create room"}</button><button className="btn alt" onClick={stepBack}>Back</button></div></div><Scene className="foot" theme={theme} /></main>;
 }

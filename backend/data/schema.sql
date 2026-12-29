@@ -4,3 +4,7 @@ CREATE TABLE items    (id int PRIMARY KEY, name text NOT NULL, kind text NOT NUL
 CREATE TABLE bags     (hero_id int NOT NULL, item_id int NOT NULL, qty int NOT NULL);
 CREATE TABLE monsters (id int PRIMARY KEY, name text NOT NULL, species text NOT NULL, hp int NOT NULL, lair text NOT NULL, bounty int NOT NULL);
 CREATE TABLE battles  (id int PRIMARY KEY, hero_id int NOT NULL, monster_id int NOT NULL, won boolean NOT NULL, damage int NOT NULL, day int NOT NULL);
+CREATE TABLE folk      (id int PRIMARY KEY, name text NOT NULL, race text NOT NULL, job text NOT NULL, town text NOT NULL, coins int NOT NULL, wanted boolean NOT NULL);
+CREATE TABLE ships     (id int PRIMARY KEY, name text NOT NULL, harbor text NOT NULL, cargo text NOT NULL, crew int NOT NULL, lost_day int);
+CREATE TABLE contracts (id int PRIMARY KEY, folk_id int NOT NULL, demon text NOT NULL, price int NOT NULL, day int NOT NULL, paid boolean NOT NULL);
+CREATE TABLE golems    (id int PRIMARY KEY, name text NOT NULL, maker_id int NOT NULL, material text NOT NULL, weight int NOT NULL, awake boolean NOT NULL);

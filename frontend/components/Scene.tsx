@@ -3,6 +3,19 @@ import { useEffect, useRef } from "react";
 import { ART, draw, type Ctx } from "@/lib/sprites";
 import { calm, hitAt, shots } from "@/lib/fx";
 import { THEMES } from "@/lib/themes";
+type Rect = (f: string, x: number, y: number, w: number, h: number) => void;
+/** Sky, sun, hills, props and ground. pan (0 to 1) scrolls a double-width world past the camera, for walking. */
+export function paintPlace(c: Ctx, R: Rect, W: number, H: number, ground: number, theme: string, t: number, pan = -1) {
+  const gy = H - ground, th = THEMES[theme] ?? THEMES.castle, still = calm() ? 0 : t, [base, edge, tile] = th.ground, wide = pan < 0 ? W : W * 2, off = pan < 0 ? 0 : Math.round(W * pan);
+  th.sky.forEach((b, i) => { const y = i * gy / 6; R(b, 0, y, W, gy / 6 + 1); if (i) for (let x = 0; x < W; x += 4) R(b, x, y - 2, 2, 2); });
+  const cx = W / 2;
+  if (th.sun) { const r = Math.min(gy * .5, W * .2, 58); for (let y = -r; y <= 0; y += 2) { if (y > -r * .45 && Math.round(-y / 2) % 5 < 1) continue; const w = Math.sqrt(r * r - y * y); R(th.sun[y < -r * .55 ? 0 : 1], cx - w, gy + y - 3, w * 2, 2); } }
+  if (th.hill) for (let x = 0; x < W; x += 2) { const u = x + off * .4, h = ground * .7 + ground * .3 * (Math.sin(u * .035) + .6 * Math.sin(u * .08 + 1)); R(th.hill, x, gy - Math.round(h / 2) * 2, 2, h + 2); }
+  c.save(); c.translate(-off, 0); th.deco(R, wide, gy, ground, still, c);
+  R(base, 0, gy, wide, ground); R("#2a120c", 0, gy, wide, 2); R(edge, 0, gy + 2, wide, 3);
+  for (let y = gy + 8; y < H; y += 8) for (let x = ((y - gy) / 8 % 2) * 8; x < wide; x += 16) R(tile, x, y, 8, 4);
+  c.restore();
+}
 /** The pixel landscape. With fighters it is the arena, without them it is a backdrop. */
 export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, theme = "castle", className = "" }: { theme?: string; boss?: string; px?: number; sprite?: number; ground?: number; fighters?: string[]; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), who = fighters.join();
@@ -13,14 +26,7 @@ export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, th
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       const c = cv.getContext("2d") as Ctx, R = (f: string, x: number, y: number, w: number, h: number) => { c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
       const sp = W < 170 ? 1 : sprite, gy = H - ground;
-      const th = THEMES[theme] ?? THEMES.castle, still = calm() ? 0 : t, [base, edge, tile] = th.ground;
-      th.sky.forEach((b, i) => { const y = i * gy / 6; R(b, 0, y, W, gy / 6 + 1); if (i) for (let x = 0; x < W; x += 4) R(b, x, y - 2, 2, 2); });
-      const cx = W / 2;
-      if (th.sun) { const r = Math.min(gy * .5, W * .2, 58); for (let y = -r; y <= 0; y += 2) { if (y > -r * .45 && Math.round(-y / 2) % 5 < 1) continue; const w = Math.sqrt(r * r - y * y); R(th.sun[y < -r * .55 ? 0 : 1], cx - w, gy + y - 3, w * 2, 2); } }
-      if (th.hill) for (let x = 0; x < W; x += 2) { const h = ground * .7 + ground * .3 * (Math.sin(x * .035) + .6 * Math.sin(x * .08 + 1)); R(th.hill, x, gy - Math.round(h / 2) * 2, 2, h + 2); }
-      th.deco(R, W, gy, ground, still, c);
-      R(base, 0, gy, W, ground); R("#2a120c", 0, gy, W, 2); R(edge, 0, gy + 2, W, 3);
-      for (let y = gy + 8; y < H; y += 8) for (let x = ((y - gy) / 8 % 2) * 8; x < W; x += 16) R(tile, x, y, 8, 4);
+      paintPlace(c, R, W, H, ground, theme, t); const cx = W / 2;
       const f = who ? who.split(",") : []; if (!f.length) return;
       const off = Math.min(W * .3, 120), bob = calm() ? 0 : (t * 3 | 0) % 2, y = gy - 16 * sp + 3, bs = sp + 1;
       const xs: Record<number, number> = {}; f.forEach((_, i) => { xs[i] = Math.round(boss ? W * .32 + i * 17 * sp * (W < 170 ? .95 : 1.05) - 8 * sp : cx + (i ? off : -off) - 8 * sp); }); if (boss) xs[9] = Math.round(W * .8 - 8 * bs);

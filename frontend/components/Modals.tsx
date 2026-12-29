@@ -4,6 +4,7 @@ import { U, useApp, useGo } from "@/store";
 import { send } from "@/lib/socket";
 import { SFX } from "@/lib/fx";
 import { RULES } from "@/lib/tips";
+import type { Mode } from "@/lib/types";
 import { Sprite } from "./Bits";
 type Opt = [string, (() => void | boolean)?];
 function Modal({ title, children, opts }: { title: string; children?: ReactNode; opts: Opt[] }) {
@@ -18,7 +19,7 @@ function Modal({ title, children, opts }: { title: string; children?: ReactNode;
     <div className="body">{children}<div className="menu">{opts.map(([t, f]) => <button key={t} onClick={() => { if (f?.() !== false) go(U.set({ modal: null })); }}>{t}</button>)}</div></div>
   </div></div>;
 }
-function Rules({ of }: { of: "duel" | "raid" }) { return <ul>{RULES[of].lines.map(l => <li key={l}>{l}</li>)}</ul>; }
+function Rules({ of }: { of: Mode }) { return <ul>{RULES[of].lines.map(l => <li key={l}>{l}</li>)}</ul>; }
 function Join() {
   const go = useGo(), code = useApp(s => s.ui.code), [err, setErr] = useState("");
   const next = () => { if (code.trim().length !== 4) { setErr("Enter all 4 characters of the code."); return false; } go(U.set({ modal: null, screen: "setup", flow: "join", step: "name" })); };
@@ -31,13 +32,13 @@ function Merchant() {
     <div className="wares">{items.map(i => <div key={i.id}><Sprite id={i.id} /><p><b>{i.name}</b>, {i.cost} gold<br />{i.desc}</p></div>)}</div></Modal>;
 }
 export function Modals() {
-  const kind = useApp(s => s.ui.modal), sound = useApp(s => s.ui.sound), go = useGo(), mode = useApp(s => s.game.match?.mode ?? s.ui.mode), raid = mode === "raid", swap = (modal: "rules" | "merchant" | "forfeit") => () => { go(U.set({ modal })); return false; };
+  const kind = useApp(s => s.ui.modal), sound = useApp(s => s.ui.sound), go = useGo(), mode = useApp(s => s.game.match?.mode ?? s.ui.mode), raid = mode !== "duel", tale = mode === "story", swap = (modal: "rules" | "merchant" | "forfeit") => () => { go(U.set({ modal })); return false; };
   switch (kind) {
     case "rules": return <Modal key="r" title={RULES[mode].title} opts={[["Got it"]]}><Rules of={mode} /></Modal>;
     case "join": return <Join key="j" />;
     case "merchant": return <Merchant key="m" />;
-    case "pause": return <Modal key="p" title="Battle menu" opts={[["Keep fighting"], [RULES[mode].title, swap("rules")], ...(raid ? [] : [["What the items do", swap("merchant")] as Opt]), [`Sound: ${sound ? "on" : "off"}`, () => { go(U.set({ sound: !sound })); return false; }], [raid ? "Leave the raid" : "Forfeit match", swap("forfeit")]]}><p>The clock keeps running while this is open.</p></Modal>;
-    case "forfeit": return <Modal key="f" title={raid ? "Leave the raid?" : "Forfeit this match?"} opts={[["Keep fighting"], [raid ? "Leave" : "Forfeit", () => { send(raid ? "leave" : "forfeit"); }]]}><p>{raid ? "Your friends fight on without you." : "Your rival wins right away."}</p></Modal>;
+    case "pause": return <Modal key="p" title={tale ? "Story menu" : "Battle menu"} opts={[[tale ? "Back to the story" : "Keep fighting"], [RULES[mode].title, swap("rules")], ...(raid ? [] : [["What the items do", swap("merchant")] as Opt]), [`Sound: ${sound ? "on" : "off"}`, () => { go(U.set({ sound: !sound })); return false; }], [tale ? "Leave the story" : raid ? "Leave the raid" : "Forfeit match", swap("forfeit")]]}><p>{tale ? "Nothing happens without you, except for votes that your friends finish." : "The clock keeps running while this is open."}</p></Modal>;
+    case "forfeit": return <Modal key="f" title={tale ? "Leave the story?" : raid ? "Leave the raid?" : "Forfeit this match?"} opts={[[tale ? "Stay" : "Keep fighting"], [raid ? "Leave" : "Forfeit", () => { send(raid ? "leave" : "forfeit"); }]]}><p>{raid ? (tale ? "Your friends go on without you. Alone, the run ends here." : "Your friends fight on without you.") : "Your rival wins right away."}</p></Modal>;
     case "leave": return <Modal key="l" title="Leave this room?" opts={[["Stay"], ["Leave room", () => { send("leave"); }]]} />;
     default: return null;
   }

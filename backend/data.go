@@ -10,6 +10,7 @@ var dataFS embed.FS
 
 type Quest struct {
 	Slug    string   `json:"slug"`
+	Topic   string   `json:"topic"` // story mode only
 	Level   string   `json:"level"`
 	Title   string   `json:"title"`
 	NPC     string   `json:"npc"`
@@ -26,12 +27,14 @@ type Quest struct {
 type rowsByTable map[string][][]any
 
 var (
-	quests []Quest
-	schema map[string][][2]string
-	world  rowsByTable // the rows players see
-	trial  rowsByTable // a hidden second copy with other rows
-	ddl    string
-	tables = []string{"guilds", "heroes", "items", "bags", "monsters", "battles"}
+	quests      []Quest
+	storyQuests []Quest
+	book        StoryBook
+	schema      map[string][][2]string
+	world       rowsByTable // the rows players see
+	trial       rowsByTable // a hidden second copy with other rows
+	ddl         string
+	tables      = []string{"guilds", "heroes", "items", "bags", "monsters", "battles", "folk", "ships", "contracts", "golems"}
 )
 
 func init() {
@@ -45,9 +48,14 @@ func init() {
 		}
 	}
 	load("quests.json", &quests)
+	load("story_quests.json", &storyQuests)
+	load("story.json", &book)
 	load("schema.json", &schema)
 	load("world.json", &world)
 	load("trial.json", &trial)
 	b, _ := dataFS.ReadFile("data/schema.sql")
 	ddl = string(b)
 }
+
+// allQuests is every quest the judge knows: the quest book and story mode.
+func allQuests() []Quest { return append(append([]Quest{}, quests...), storyQuests...) }

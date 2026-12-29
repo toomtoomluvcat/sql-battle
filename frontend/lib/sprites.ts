@@ -1,5 +1,5 @@
 /** Pixel art. Each row is the left half of the drawing and is mirrored to the right. */
-export const PAL: Record<string, string> = { k: "#2a120c", b: "#ffeed9", p: "#f08a6c", r: "#a5182a", g: "#ffd166", w: "#ffffff", u: "#2c56c4", l: "#7fa2ff", s: "#1b3785", o: "#d97757", d: "#6d3a22", f: "#ffcf9e", m: "#b9b4c4", h: "#7a3f1d", y: "#f6c453", v: "#7fa63a", c: "#e58fb0" };
+export const PAL: Record<string, string> = { k: "#2a120c", b: "#ffeed9", p: "#f08a6c", r: "#a5182a", g: "#ffd166", w: "#ffffff", u: "#2c56c4", l: "#7fa2ff", s: "#1b3785", o: "#d97757", d: "#6d3a22", f: "#ffcf9e", m: "#b9b4c4", h: "#7a3f1d", y: "#f6c453", v: "#7fa63a", c: "#e58fb0", n: "#4a6b30", t: "#3fb0a0", x: "#7b4fa8", e: "#4a3568", a: "#46384a", i: "#e3e8f2", j: "#d9995f", q: "#8b73ad", z: "#ff9a3c" };
 export const ART: Record<string, string[]> = {
   hero: ["........","...kkkkk","..khhhhh",".khhhhhh",".khhhhhh",".khhffff",".khfkfff","..kfkfff","..kfffff","...kkkkk","..kuuuug",".kfkuuuu",".kfkgggg","..kkuukk","...kuuk.","...kkkk."],
   warrior: ["......kr",".....krr","...kkkkr","..kmmmmm","..kmmmmm","..kmkkkk","..kmfkff","..kmfkff","...kffff","..krrkkk",".kmmmrrg",".kmkmrrr",".kfkmmmm","..kkmmkk","...kmmk.","...kkkk."],
@@ -21,6 +21,34 @@ Object.assign(ART, {
   mogul: ["...k..kk","..kgk.kg","..kggggg","..kkrggr","..kvvvvv","kkkvvvvv","kvvkkvvv",".kvvgkvv","..kvvvvv","..kwkwkk","...kvvvv","..krrrrb",".krrkggg",".kvkrrrr",".kkkrrrr","..kkkkkk"],
   grave: ["........","........","........","........","........","....kkkk","...kmmmm","..kmmmmm","..kmmmkk","..kmmmmk","..kmmmmk","..kmmmmm","..kmmmmm","..kmmmmm",".kkvkmmv",".kkkkkkk"],
 });
+/** The story cast, for the side view. Portraits live in portraits.ts. */
+Object.assign(ART, {
+  narrator: ["....kkkk", "...kdddd", "..kddddd", ".kdddddd", ".kddffff", ".kdfkfff", ".kdfkfff", ".kdiffii", ".kdiiiii", "..kkiiii", "..kdkiii", ".kdddkii", ".kfkdddk", ".kkkdddd", "..kddddd", "..kkkkkk"],
+  vex: ["........", "....kkkk", "...kaaaa", "..kaaaaa", ".kaaaaaa", ".kayyyyy", ".kafkfff", ".kaaffff", ".kaarrrr", "..kkrrrr", "..kaaaaa", ".kfkaagg", ".kkkaaaa", "...kaak.", "...kkkk.", "........"],
+  fighter: ["........", "...kkkkk", "..krrrrr", ".krrrrrr", ".kwwwwww", ".krjjjjj", "..kjkjjj", "..kjkjjj", "..kjjjjj", "..kkkkkk", ".kjjkddd", "kjjkdddd", "kjjkdggg", ".kkkdddd", "...kjjk.", "...kkkk."],
+  cook: ["...kkkkk", "..kwwwww", "..kwwwww", "..kkwwww", "kkkvvvvv", "kvvvkgvv", ".kvvkkvv", "..kvvvvv", "..kvvwkk", "...kvvvv", "...kkkkk", "..kwwwww", ".kvkwwwk", ".kkkwwww", "...kvvk.", "...kkkk."],
+  courtesan: ["....kkkk", "...kaaaa", "...kaaaa", "..kaaaaa", ".kraaaaa", ".kaaffff", ".kafkfff", ".kafkfff", ".kapffff", "..kakkkk", "..kxxxxx", ".kxxxxgx", ".kfkxxxx", "..kxxxxx", ".kxxxxxx", ".kkkkkkk"],
+  king: ["..k..k.k", "..kgkgkg", "..kggggg", "..kiiiii", "..kiffff", "..kfkfff", "..kfkfff", "..kiffii", "..kiiiii", ".kwkiiii", ".kwwkiii", ".krrwkii", ".krrrwwi", ".krrrrgg", ".krrrrrr", ".kkkkkkk"],
+  executioner: ["........", "....kkkk", "...kaaaa", "..kaaaaa", "..kaaaaa", "..kawkaa", "..kaaaaa", "..kkaaaa", "...kkkkk", ".kjjkaaa", "kjjjkaaa", "kjjkrrrr", "kjjkaaaa", ".kkkaaaa", "...kaak.", "...kkkk."],
+  revolutionary: ["........", "...kkkkk", "..krrrrr", ".krrrrrr", ".kkkkkkk", ".kaajjjj", ".kajkjjj", ".kajkjjj", ".kajjjjj", "..kkrrrr", "..kdrrrr", ".kddddrr", ".kjkdddd", ".kkkdggg", "...kaak.", "...kkkk."],
+  bandit: ["........", "....kkkk", "..kkrrrr", ".khrrrrr", ".khhhhhh", ".khjjjjj", "..kjkjjj", "..kjkjjj", "..khhjjj", "..kkhhhh", "..knnnnn", ".kjknnkk", ".kjkdddg", ".kkknnnn", "...kddk.", "...kkkk."],
+  rebel: ["........", "...kkkkk", "..kyyyyy", ".kyyyyyy", ".kyyffff", ".kyfffff", "..kfkfff", "..kfkfff", "..kyffff", "..kkyyyy", "..kssssg", ".ksssssg", ".kfkssss", ".kfksggg", "..kksskk", "...kkkk."],
+  orc: ["......ka", ".....kaa", "...kkkkk", "..knnnnn", "kkknnnnn", "knknkknn", ".kkngknn", "..knnnnn", "..kwnkkk", "..kwnnnn", ".kkkkkkk", "knnkhhhh", "knnkhhgg", "knnkdddd", ".kkkddkk", "..kkkkk."],
+  dragon: ["....kk..", "....kgk.", "k...kgkk", "kk..kttt", "kzk.kttt", "kzzkwktt", "kzzkwktt", "kzkktttt", "kk.kttkt", "...ktttt", "..kttyyy", ".kttyyyy", ".kttyyyy", ".kkttyyy", "..kggkkk", "..kkkk.."],
+  dragonking: ["k...kk.k", "kk..kgkg", "krk.kggk", "krrkkrrr", "krrkrrrr", "krrkgkrr", "krrkkkrr", "krkkrrrr", "kkk.krkr", "...krrrr", "..krrrrr", ".krrrzzz", ".krrzzzz", ".krrrzzz", ".kggkrrr", ".kkkkkkk"],
+  demon: ["k.......", "kgk.....", "kgkkkkkk", ".kkrrrrr", "..krrrrr", "..krgkrr", "..krkkrr", "..krrrrr", "..kkwkkk", "...krrrr", ".kkkkkkk", "krrkwwwk", "krrkwwwk", "krrkaaaa", ".kkkaakk", "...kkkk."],
+  demonking: ["kk.....k", "kak.k.kg", "kaakgkgg", ".kakgggg", "..kkaaaa", "..kaiiii", "..kairii", "..kaikii", "..kaiiii", ".kkakiii", "krrkkkkk", "kaarreee", ".kaaarre", ".kaaaaag", "kaaaaaaa", "kkkkkkkk"],
+  kraken: ["....kkkk", "...kxxxx", "..kxxxxx", ".kxxxxxx", ".kxxxxxx", ".kxgggxx", ".kxgkgxx", ".kxgggxx", "..kxxxxx", ".kxxxxxx", "kxxkxxkx", "kxkkxxkx", "kxkkxkkx", "kkxkxxkx", ".kxxkxxk", "..kk.kk."],
+  scholar: ["..k.....", "..kgkkkk", "..kkiiii", "..kiiiii", "..killll", "..klgggg", "..klgkgl", "..klgggl", "..klllll", "...kklll", "..kttttt", ".kaatttt", ".klkaaag", ".kkkaaaa", "..kaaaaa", "..kkkkkk"],
+  trickster: ["kk......", "kgkkk...", ".kkcckkk", "..kcccxx", "..kccxxx", "..kkkkkk", "..kwwwww", "..kwkwww", "..kwkwww", "..krwwww", "...krrrr", "..kkcxcx", ".kwkcxcx", ".kkkxcxc", "...kcck.", "..kgkkk."],
+  golemancer: ["...kkkkk", "..kooooo", ".kooookk", ".kogtggg", ".koooooo", ".kofffff", ".kofkfff", ".kofkfff", "..kfffff", "...kkkkk", "..kwdddd", ".kwwdddd", ".kfkdggd", ".kkkdddd", "...khhk.", "...kkkk."],
+  golem: ["..kkkkkk", ".kmmmmmm", ".kmvvmmm", ".kmmmmmm", ".kmttkmm", ".kmmmmmm", ".kmmkkkk", "..kkkkkk", "kkkmmmmm", "kmmkmmmm", "kmmkmmkm", "kmmkmkmm", "kmmkmmmm", "kkkkmmmm", "..kmmkkk", "..kkkk.."],
+  druid: ["...vk...", "..kvkkkk", "..khvhhh", ".khhhhhh", ".khhjjjj", ".khjkjjj", ".khjkjjj", ".khjjjjj", ".khhkkkk", ".khknnnn", ".khnvnnn", ".kjknnvn", ".kkknnnn", "..knnvnn", ".knnnnnn", ".kkkkkkk"],
+  elf: ["........", "...kkkkk", "..kiiiii", ".kiiiiii", ".kiiffff", "kkifffff", "kfkfkfff", ".kkfkfff", ".kifffff", ".kiikkkk", ".kiknnnn", "..knnnng", ".kfknnnn", ".kfkgggg", "..kknnkk", "...kkkk."],
+  darkelf: ["........", "...kkkkk", "..kiiiii", ".kiiiiii", ".kiiqqqq", "kkiqqqqq", "kqkqkqqq", ".kkqkqqq", ".kiqqqqq", ".kiikkkk", ".kikaaaa", "..kaaaag", ".kqkaaaa", ".kqkgggg", "..kkaakk", "...kkkk."],
+  necromancer: ["........", "....kkkk", "..kkbbbb", "..kbbbbb", ".kabbbbb", ".kabkbbb", ".kabkbbb", ".kabbbbb", ".kaakkkk", "..kxxxxw", ".kxxxxxw", ".kbkxxxx", ".kkkxxxx", "..kxxxxx", ".kxxxxxx", ".kkkkkkk"],
+  guardian: ["kh..k...", "khkkhk..", ".khhhkkk", "..khkvvv", "..kkvvnv", ".kvnvvvv", ".kvhhhhh", ".khgghhh", ".khhhhhh", ".kvhhhkk", "kvvvhhhh", "knvvvvnv", "khkvnvvv", "khkvvvvn", ".kkhhkhh", "..kkkkkk"],
+});
 export const ICON: Record<string, string[]> = {
   slime: ["....k","...kv","..kvv",".kvvv","kvvvv","kvkvv","kvvvv","kvvvv",".kkkk","....."],
   pickpocket: ["..kkk","...kd","..kkk",".kddd","kdddg","kddgg","kdddg","kdddd",".kkkk","....."],
@@ -40,4 +68,5 @@ export type Ctx = CanvasRenderingContext2D;
 export function draw(c: Ctx, art: string[], x: number, y: number, s: number, flash = false) {
   art.forEach((r, j) => [...r, ...[...r].reverse()].forEach((ch, i) => { if (ch !== ".") { c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(x + i * s, y + j * s, s, s); } }));
 }
-export const HEROES: [string, string][] = [["hero", "Hero"], ["warrior", "Warrior"], ["shieldbearer", "Shieldbearer"], ["bishop", "Bishop"], ["wizard", "Wizard"], ["thief", "Thief"], ["prince", "Prince"], ["princess", "Princess"], ["bard", "Bard"], ["goblin", "Goblin"], ["merchant", "Merchant"]];
+/** The characters people can play. Everyone else is met in the story. */
+export const HEROES: [string, string][] = [["warrior", "Warrior"], ["bishop", "Bishop"], ["shieldbearer", "Shieldbearer"], ["wizard", "Wizard"], ["thief", "Thief"]];

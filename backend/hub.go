@@ -19,7 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var avatars = strings.Fields("hero warrior shieldbearer bishop wizard thief prince princess bard goblin merchant")
+var avatars = strings.Fields("warrior bishop shieldbearer wizard thief")
 
 const maxRooms, maxPerIP = 200, 30
 
@@ -163,13 +163,13 @@ func cleanName(s string) string {
 
 type inbound struct {
 	T, Name, Avatar, Class, Mode, Level, Code, Token, SQL, Item, Slug string
-	Q, Lines                                                          int
+	Q, Lines, Step                                                    int
 }
 
 func (h *Hub) enter(c *Client, r *Room, m inbound) {
 	av := m.Avatar
 	if !slices.Contains(avatars, av) {
-		av = "hero"
+		av = avatars[0]
 	}
 	p := &Player{Token: randToken(), Name: cleanName(m.Name), Avatar: av}
 	if r.Mode == "raid" {
@@ -206,8 +206,8 @@ func (h *Hub) handle(c *Client, m inbound) {
 				code = randCode()
 			}
 			mode := "duel"
-			if m.Mode == "raid" {
-				mode = "raid"
+			if m.Mode == "raid" || m.Mode == "story" {
+				mode = m.Mode
 			}
 			r := newRoom(code, mode, m.Level, h.judge, h.save)
 			h.rooms[code] = r
@@ -243,7 +243,7 @@ func (h *Hub) handle(c *Client, m inbound) {
 							p.conn.stop()
 						}
 						p.conn, c.room, c.p = c, r, p
-						if r.Phase != "lobby" {
+						if r.Phase != "lobby" && r.Phase != "story" {
 							c.send(r.questMsg(p))
 							p.sendRuns()
 						}
@@ -298,6 +298,12 @@ func (h *Hub) handle(c *Client, m inbound) {
 			p.Avatar = p.Class
 		} else if slices.Contains(avatars, m.Avatar) {
 			p.Avatar = m.Avatar
+		}
+	case "vote":
+		if r.Mode == "story" && r.playing() {
+			if s := r.vote(p, m.Step, m.Q, now); s != "" {
+				fail(s)
+			}
 		}
 	case "typing":
 		if m.Q >= 0 && m.Q < questsPerMatch {
@@ -401,7 +407,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}()
-	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "now": ms(time.Now()), "ping": true})
+	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
 	tokens, last := 40.0, time.Now()
 	for {
 		_, b, err := ws.Read(ctx)

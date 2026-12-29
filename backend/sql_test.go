@@ -25,7 +25,7 @@ func judgeT(t *testing.T) *Judge {
 	return testJudge
 }
 func questBy(s string) Quest {
-	for _, q := range quests {
+	for _, q := range allQuests() {
 		if q.Slug == s {
 			return q
 		}
@@ -51,7 +51,7 @@ func TestQuestPool(t *testing.T) {
 }
 func TestSampleAnswers(t *testing.T) {
 	j := judgeT(t)
-	for _, q := range quests {
+	for _, q := range allQuests() {
 		if v := j.Check(q, q.SQL); v.Kind != "correct" {
 			t.Error(q.Slug, v)
 		}
@@ -73,7 +73,7 @@ func TestOrderIsStable(t *testing.T) {
 		if err := seed(ctx, c, "flipped", data, true); err != nil {
 			t.Fatal(err)
 		}
-		for _, q := range quests {
+		for _, q := range allQuests() {
 			r := c.PgConn().ExecParams(ctx, q.SQL, nil, nil, nil, nil)
 			got := Table{Cols: j.want[q.Slug][i].Cols}
 			for r.NextRow() {

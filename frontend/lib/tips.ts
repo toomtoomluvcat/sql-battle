@@ -1,7 +1,8 @@
+import type { Mode } from "./types";
 /* All help text lives here. Add a line to any list and it shows up in the game. */
 
 /** Shown on the loading screen before a match, and between raid rooms. One random tip shows at a time. */
-export const TIPS: Record<"all" | "duel" | "raid", string[]> = {
+export const TIPS: Record<"all" | Mode, string[]> = {
   all: [
     "Ctrl + Enter runs your query without leaving the keyboard.",
     "Esc steps out of the editor, closes a window or goes back a screen.",
@@ -24,13 +25,17 @@ export const TIPS: Record<"all" | "duel" | "raid", string[]> = {
     "Medium quests hit harder: 150 damage instead of 100.",
     "A bishop raises a fallen ally by clearing a quest.",
   ],
+  story: [
+    "No two runs are the same. The start, the danger and the people you meet are all random.",
+    "Friends you make on the road can open new choices at the end.",
+  ],
 };
 
 /** The boss attack timer is not shown in battle, so this line tells players what to expect. */
 export const bossTip = (name: string, seconds: number, hit: number) => `${name} attacks everyone every ${Math.round(seconds)} seconds for ${hit} HP.`;
 
 /** The full rules, opened from the waiting room and the battle menu. */
-export const RULES: Record<"duel" | "raid", { title: string; lines: string[] }> = {
+export const RULES: Record<Mode, { title: string; lines: string[] }> = {
   duel: { title: "How scoring works", lines: [
     "Each quest is one SQL query. They are worth 200, 300, 400, 500 and 600 points.",
     "A quest loses value every second, down to 40% at the end.",
@@ -46,11 +51,19 @@ export const RULES: Record<"duel" | "raid", { title: string; lines: string[] }> 
     "The party heals fully between rooms, and fallen heroes wake up.",
     "Fight alone or with up to two friends. Bosses get more HP for each friend.",
   ] },
+  story: { title: "How the story works", lines: [
+    "Three days on the road, then one big decision. The start, the danger and the people you meet change every run.",
+    "Some choices go to a vote. More than half wins, and a tie is settled by the dice. Others belong to one player, and the turn moves around.",
+    "A choice with a percentage is a roll of a 20-sided die. A character who is good at it adds 4, and luck adds the rest.",
+    "A choice marked SQL quest is solved together. Any correct answer counts, and wrong answers cost nothing.",
+    "The party shares its hearts and gold. At zero hearts the story ends early.",
+    "Make friends. Some of them will change how it ends.",
+  ] },
 };
 
 /** One random tip that is not the one shown last. `extra` joins the draw, such as a line about the next boss. */
 let shown = "";
-export function randomTip(mode: "duel" | "raid", extra: string[] = []): string {
+export function randomTip(mode: Mode, extra: string[] = []): string {
   const l = [...extra, ...TIPS[mode], ...TIPS.all].filter(t => t !== shown);
   return shown = l[Math.floor(Math.random() * l.length)];
 }

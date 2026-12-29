@@ -1,0 +1,368 @@
+[
+ {
+  "slug": "never-came-home",
+  "topic": "ships",
+  "level": "easy",
+  "title": "Ships That Never Came Home",
+  "npc": "rebel",
+  "skill": "IS NOT NULL",
+  "story": "The harbor book lies open on a barrel. Some pages have a black ribbon in them. Nobody wants to be the one who reads those pages out loud.",
+  "about": "Each row in `ships` is one ship. `lost_day` is the day it was lost. For a ship that is still sailing, `lost_day` is NULL.",
+  "task": "Show the name and lost_day of every ship that was lost, the earliest loss first.",
+  "example": "The Lucky Eel went down on day 2, before all the others. The Gull is still sailing, so she is not on the list.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, lost_day FROM ships WHERE lost_day IS NOT NULL ORDER BY lost_day",
+  "hint": "NULL means missing. Look for lost_day IS NOT NULL."
+ },
+ {
+  "slug": "wine-below-deck",
+  "topic": "ships",
+  "level": "easy",
+  "title": "Wine Below Deck",
+  "npc": "merchant",
+  "skill": "WHERE",
+  "story": "Something sweet and red is leaking into the harbor, and the seagulls are singing. A barrel has broken, but on which ship?",
+  "about": "The `cargo` column in `ships` says what each ship carries, and `harbor` says where she belongs.",
+  "task": "Show the name and harbor of every ship whose cargo is wine, sorted by name.",
+  "example": "Only two ships carry wine. The Iron Duck carries iron, so her seagulls are sober.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, harbor FROM ships WHERE cargo = 'wine' ORDER BY name",
+  "hint": "Filter with WHERE cargo = 'wine'."
+ },
+ {
+  "slug": "harbors-in-mourning",
+  "topic": "ships",
+  "level": "medium",
+  "title": "Harbors in Mourning",
+  "npc": "kraken",
+  "skill": "COUNT and NULL",
+  "story": "Every harbor hangs out one black flag for each ship it has lost. From a distance you can't tell which flags are missing, and which harbor was only lucky.",
+  "about": "A ship in `ships` is lost when its `lost_day` is not NULL. COUNT of a column skips NULLs, so a harbor that lost nothing still gets a row with 0.",
+  "task": "For each harbor, show the harbor and how many of its ships were lost as lost. Include harbors with 0. Most losses first, then by harbor.",
+  "example": "Mudport lost the Salt Maiden and the Second Wind. Seal Bay has lost nobody, but it is still on the list with 0.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT harbor, COUNT(lost_day) AS lost FROM ships GROUP BY harbor ORDER BY lost DESC, harbor",
+  "hint": "COUNT(lost_day) counts only the rows where lost_day is not NULL."
+ },
+ {
+  "slug": "biggest-crew",
+  "topic": "ships",
+  "level": "medium",
+  "title": "The Biggest Crew in Each Harbor",
+  "npc": "kraken",
+  "skill": "Subquery by group",
+  "story": "The fleet is a wall of sails, and you need to know which ship leads each harbor. In the old days it was always the one with the most people shouting on it.",
+  "about": "Every ship in `ships` has a `crew` and a `harbor`. Compare each ship with the largest crew in its own harbor.",
+  "task": "For each harbor, show the harbor, the name and the crew of the ship with the largest crew. Sort by harbor.",
+  "example": "In Pearl Quay the Queen's Patience has 30 people on board. The Iron Duck, from the same harbor, has only 22.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT s.harbor, s.name, s.crew FROM ships s WHERE s.crew = (SELECT MAX(x.crew) FROM ships x WHERE x.harbor = s.harbor) ORDER BY s.harbor",
+  "hint": "Keep a ship if its crew equals the MAX(crew) of ships in the same harbor."
+ },
+ {
+  "slug": "unpaid-debts",
+  "topic": "contracts",
+  "level": "easy",
+  "title": "Unpaid Debts",
+  "npc": "demon",
+  "skill": "Boolean",
+  "story": "A tower of paper leans over the desk. Each sheet hums a little. The ones that have not been paid hum louder.",
+  "about": "Every row in `contracts` is one deal with a demon. `paid` is true when the debt is settled, and `price` is what it cost.",
+  "task": "Show the id and price of every contract that is not paid, the highest price first.",
+  "example": "Contract 4 is worth 300 and nobody has paid it. Contract 6 costs 150, but it is already paid, so it stays quiet.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, price FROM contracts WHERE NOT paid ORDER BY price DESC",
+  "hint": "A boolean column can be used on its own: WHERE NOT paid."
+ },
+ {
+  "slug": "guest-list",
+  "topic": "contracts",
+  "level": "easy",
+  "title": "The Demons' Guest List",
+  "npc": "scholar",
+  "skill": "DISTINCT",
+  "story": "There is a party below tonight, and each demon gets one chair. The clerk copied the names from the contracts, and now Zhul has three chairs and feels very important.",
+  "about": "The `demon` column in `contracts` repeats, because one demon can sign many deals. A guest list needs every name only once.",
+  "task": "List every demon who has signed a contract, once each, sorted from A to Z.",
+  "example": "Zhul signed three contracts, but he still gets one row, and one chair.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT DISTINCT demon FROM contracts ORDER BY demon",
+  "hint": "SELECT DISTINCT removes repeated rows."
+ },
+ {
+  "slug": "fine-print",
+  "topic": "contracts",
+  "level": "medium",
+  "title": "Names in the Fine Print",
+  "npc": "demon",
+  "skill": "JOIN",
+  "story": "The contracts are written in numbers, because names make people cry. Somebody has to turn the numbers back into people.",
+  "about": "`folk_id` in `contracts` points to the `id` of a person in `folk`. Only contracts where `paid` is false can still hurt somebody.",
+  "task": "For every unpaid contract, show the name of the person, the demon and the price. Highest price first.",
+  "example": "Contract 4 belongs to person 8, who is Nyxara. She owes Malgrath 300, more than anyone else owes.",
+  "tables": [
+   "contracts",
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, c.demon, c.price FROM contracts c JOIN folk f ON f.id = c.folk_id WHERE NOT c.paid ORDER BY c.price DESC",
+  "hint": "Join folk on folk.id = contracts.folk_id, then keep the rows that are not paid."
+ },
+ {
+  "slug": "twice-damned",
+  "topic": "contracts",
+  "level": "medium",
+  "title": "Twice Damned",
+  "npc": "scholar",
+  "skill": "HAVING",
+  "story": "One bad deal is bad luck. Two bad deals is a hobby. There is a special shelf down here for people who came back.",
+  "about": "Each row in `contracts` is one deal, and `folk_id` says whose. Count the deals of each person, then keep the people with more than one.",
+  "task": "Show the name of everyone with more than one contract, and how many they have as deals. Sort by name.",
+  "example": "Crowe has contracts 2 and 8, which makes 2 deals. Sabine signed only once, so she is not on the shelf.",
+  "tables": [
+   "contracts",
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, COUNT(*) AS deals FROM contracts c JOIN folk f ON f.id = c.folk_id GROUP BY f.id, f.name HAVING COUNT(*) > 1 ORDER BY f.name",
+  "hint": "Group by the person, then use HAVING COUNT(*) > 1."
+ },
+ {
+  "slug": "asleep-in-the-workshop",
+  "topic": "golems",
+  "level": "easy",
+  "title": "Asleep in the Workshop",
+  "npc": "golemancer",
+  "skill": "WHERE",
+  "story": "A sleeping golem looks exactly like a rock, or a door. People have hung coats on them. Before you sit down on anything, it would be good to know.",
+  "about": "The `awake` column in `golems` is true or false. `weight` is in kilos.",
+  "task": "Show the name and weight of every golem that is not awake, heaviest first.",
+  "example": "Anvil is asleep and weighs 1200 kilos. Seven weighs 900, but it is awake, and it is looking at you.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, weight FROM golems WHERE NOT awake ORDER BY weight DESC",
+  "hint": "WHERE NOT awake keeps the sleeping ones."
+ },
+ {
+  "slug": "stone-by-the-ton",
+  "topic": "golems",
+  "level": "easy",
+  "title": "Stone by the Ton",
+  "npc": "golem",
+  "skill": "SUM",
+  "story": "The old bridge can carry only so much. The granite golems want to cross it together, holding hands. Someone had better do the sums first.",
+  "about": "Every golem in `golems` has a `material` and a `weight`. You need one number for all the granite ones together.",
+  "task": "Show the total weight of all golems made of granite, in one column named total.",
+  "example": "Seven, Gravel and Mossy are granite. Together they weigh 900 + 610 + 700 = 2210 kilos.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": false,
+  "sql": "SELECT SUM(weight) AS total FROM golems WHERE material = 'granite'",
+  "hint": "SUM(weight) adds up the rows that WHERE lets through."
+ },
+ {
+  "slug": "makers-mark",
+  "topic": "golems",
+  "level": "medium",
+  "title": "The Maker's Mark",
+  "npc": "golemancer",
+  "skill": "JOIN and COUNT",
+  "story": "Under the left foot of every golem there is a small mark. Nobody ever looks there. It says who loved it enough to make it.",
+  "about": "`maker_id` in `golems` points to the `id` of a person in `folk`. One maker can have many golems.",
+  "task": "For each maker, show their name and how many golems they made as golems. Most golems first, then by name.",
+  "example": "Odile made Seven, Button, Old Door and Anvil, so she has 4. Someone like Crowe never made one, so he is not on the list.",
+  "tables": [
+   "golems",
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, COUNT(*) AS golems FROM golems g JOIN folk f ON f.id = g.maker_id GROUP BY f.id, f.name ORDER BY golems DESC, f.name",
+  "hint": "Join the two tables, then group by the maker."
+ },
+ {
+  "slug": "heavier-than-most",
+  "topic": "golems",
+  "level": "medium",
+  "title": "Heavier Than Most",
+  "npc": "golem",
+  "skill": "Subquery",
+  "story": "The floor of the workshop is making a noise. A light golem may stay upstairs. A heavy one must go down, before it goes down by itself.",
+  "about": "First you need the average `weight` of all `golems`. Then compare every golem with that one number.",
+  "task": "Show the name and weight of every golem that weighs more than the average golem, heaviest first.",
+  "example": "The average is about 559 kilos. Gravel has 610 and must go down. Old Door has 340 and may stay.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, weight FROM golems WHERE weight > (SELECT AVG(weight) FROM golems) ORDER BY weight DESC",
+  "hint": "Put the average in a subquery: weight > (SELECT AVG(weight) FROM golems)."
+ },
+ {
+  "slug": "faces-on-the-wall",
+  "topic": "folk",
+  "level": "easy",
+  "title": "Faces on the Wall",
+  "npc": "executioner",
+  "skill": "WHERE",
+  "story": "Rain has washed the wanted posters. The faces are gone, and only the frames are left. The city guard is now arresting people who look like frames.",
+  "about": "The `folk` table lists everyone. `wanted` is true for the people the crown is looking for.",
+  "task": "Show the name and town of everyone who is wanted, sorted by name.",
+  "example": "Crowe from Oakvale comes first. Harrow is not wanted. He is the one who hangs up the posters.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, town FROM folk WHERE wanted ORDER BY name",
+  "hint": "A boolean column can stand alone: WHERE wanted."
+ },
+ {
+  "slug": "emptiest-purses",
+  "topic": "folk",
+  "level": "easy",
+  "title": "The Emptiest Purses",
+  "npc": "revolutionary",
+  "skill": "LIMIT",
+  "story": "There are three loaves left. Everybody says that somebody else needs them more. You could argue all night, or you could look at the numbers.",
+  "about": "The `coins` column in `folk` says how much each person has. Sort it the right way round, then stop after three rows.",
+  "task": "Show the name and coins of the three people with the fewest coins, poorest first.",
+  "example": "Bramwen has 15 coins, fewer than anyone. Sabine is third with 35, so she gets the last loaf.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, coins FROM folk ORDER BY coins LIMIT 3",
+  "hint": "ORDER BY coins puts the smallest first. LIMIT 3 stops after three rows."
+ },
+ {
+  "slug": "fair-tax",
+  "topic": "folk",
+  "level": "medium",
+  "title": "A Fair Tax",
+  "npc": "king",
+  "skill": "GROUP BY and SUM",
+  "story": "The tax man takes the same from every town. He says that is fair. The towns have started to write him poems about it.",
+  "about": "Every person in `folk` has a `town` and some `coins`. Add up the coins of everyone in the same town.",
+  "task": "For each town, show the town and the total coins of its people as total. Richest town first, then by town.",
+  "example": "Harrow, Rosette and Brakka live in Highspire. Together they have 120 + 185 + 260 = 565 coins.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT town, SUM(coins) AS total FROM folk GROUP BY town ORDER BY total DESC, town",
+  "hint": "GROUP BY town, and SUM(coins) for each group."
+ },
+ {
+  "slug": "clean-hands",
+  "topic": "folk",
+  "level": "medium",
+  "title": "Clean Hands",
+  "npc": "courtesan",
+  "skill": "NOT EXISTS",
+  "story": "You need people who can't be bought. That is hard to see from the outside. Luckily, down below they keep very good records.",
+  "about": "Everyone is in `folk`. Anyone who ever made a deal has their id in the `folk_id` column of `contracts`, whether it was paid or not.",
+  "task": "Show the name of everyone who has never signed a contract, sorted by name.",
+  "example": "Gruk and Nib never signed anything. Sabine paid her debt, but she did sign, so she is not on the list.",
+  "tables": [
+   "folk",
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name FROM folk f WHERE NOT EXISTS (SELECT 1 FROM contracts c WHERE c.folk_id = f.id) ORDER BY f.name",
+  "hint": "Use NOT EXISTS, or a LEFT JOIN that finds no contract."
+ },
+ {
+  "slug": "tracks-in-the-mud",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Tracks in the Mud",
+  "npc": "druid",
+  "skill": "BETWEEN",
+  "story": "The footprints are too deep for a rabbit, and not deep enough for a dragon. Bent grass, a chewed boot, and a smell like old soup. Something in the middle was here.",
+  "about": "The `monsters` table lists every beast. `hp` says how tough it is, and `lair` says where it sleeps.",
+  "task": "Show the name and lair of every monster with hp from 50 to 200, both included. Sort by name.",
+  "example": "Mossback has 180 hp and fits the tracks. Ember has 900, and you would have noticed her.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, lair FROM monsters WHERE hp BETWEEN 50 AND 200 ORDER BY name",
+  "hint": "BETWEEN 50 AND 200 includes both ends."
+ },
+ {
+  "slug": "hard-won",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Hard Won",
+  "npc": "guardian",
+  "skill": "AND",
+  "story": "There are marks on the trees, one for each fight that shook them. The trees don't care who won. You do.",
+  "about": "Each row in `battles` is one fight. `won` is true or false, and `damage` says how hard the hero hit.",
+  "task": "Show the day and damage of every battle that was won with more than 50 damage. Highest damage first.",
+  "example": "The fight on day 5 did 190 damage and was won. The biggest hit of all, 410, was in a fight that was lost.",
+  "tables": [
+   "battles"
+  ],
+  "ordered": true,
+  "sql": "SELECT day, damage FROM battles WHERE won AND damage > 50 ORDER BY damage DESC",
+  "hint": "Combine the two tests with AND."
+ },
+ {
+  "slug": "price-on-their-heads",
+  "topic": "wild",
+  "level": "medium",
+  "title": "The Price on Their Heads",
+  "npc": "bandit",
+  "skill": "GROUP BY and SUM",
+  "story": "A hunter offers to clear out one species, for a price. He says it like someone who has never met a dragon.",
+  "about": "Every monster in `monsters` has a `species` and a `bounty`. Add up the bounties inside each species.",
+  "task": "For each species, show the species and its total bounty as total. Highest total first.",
+  "example": "There is only one dragon, but her bounty is 2000. All four goblins together are worth 760.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT species, SUM(bounty) AS total FROM monsters GROUP BY species ORDER BY total DESC, species",
+  "hint": "GROUP BY species, then SUM(bounty)."
+ },
+ {
+  "slug": "who-met-the-goblins",
+  "topic": "wild",
+  "level": "medium",
+  "title": "Who Has Met the Goblins",
+  "npc": "goblin",
+  "skill": "JOIN and DISTINCT",
+  "story": "\"Someone fought my cousins,\" says a small voice in the bushes. \"I don't want revenge. I want to know if they said hello first.\"",
+  "about": "A row in `battles` links a `hero_id` to a `monster_id`. The `species` is in `monsters`, and the hero's name is in `heroes`. Some heroes met more than one goblin.",
+  "task": "List the name of every hero who has fought a goblin, won or lost, once each. Sort by name.",
+  "example": "Aldric fought three different goblins, but his name appears once. Seraphine only fought a skeleton.",
+  "tables": [
+   "battles",
+   "heroes",
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT DISTINCT h.name FROM battles b JOIN heroes h ON h.id = b.hero_id JOIN monsters m ON m.id = b.monster_id WHERE m.species = 'goblin' ORDER BY h.name",
+  "hint": "Join all three tables, filter on species, and use DISTINCT."
+ }
+]

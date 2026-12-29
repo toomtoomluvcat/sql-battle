@@ -68,6 +68,7 @@ function event(e: Ev) {
     case "strike": shoot(e.seat, 9); SFX.good(); if (me) burst(innerWidth * .7, innerHeight * .45, 30); say(e.avatar, `${who} hit the boss for ${e.delta}`, e.first ? "Quick hands: two strikes at once" : me ? "" : `Solved ${e.quest}`, tone); break;
     case "bosshit": e.targets?.forEach(x => shoot(9, x)); SFX.bad(); break;
     case "failed": if (me) SFX.bad(); break;
+    case "storysolve": SFX.good(); burst(innerWidth * .5, innerHeight * .45, 30); say(e.avatar, `${who} solved ${e.quest}`, "", tone); break;
     case "dodge": say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "Quick hands", tone); break;
     case "down": SFX.foe(); say(e.avatar, me ? "You have fallen" : `${e.name} has fallen`, "A bishop can raise them. Everyone wakes in the next room.", "foe"); break;
     case "raise": SFX.open(); say(e.avatar, `${who} raised ${e.who}`, "Healing hymn", tone); break;

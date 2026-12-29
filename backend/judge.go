@@ -24,7 +24,7 @@ type Judge struct {
 
 func newJudge(a *Arena) (*Judge, error) {
 	j := &Judge{a, map[string][2]Table{}}
-	for _, q := range quests {
+	for _, q := range allQuests() {
 		w, err := a.Run(q.SQL, false)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", q.Slug, err)

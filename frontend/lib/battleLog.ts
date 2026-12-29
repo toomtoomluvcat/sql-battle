@@ -7,6 +7,7 @@ export function logLine(e: Ev, g: Game): { text: string; tone: "me" | "foe" | "b
   const me = e.seat === m.seat, tone = me ? "me" : "foe", who = me ? "You" : e.name, item = g.items.find(i => i.id === e.item)?.name, foe = m.players.find((_, i) => i !== e.seat), rival = foe ? (me ? foe.name : "you") : "", d = Math.abs(e.delta ?? 0), q = (e.q ?? 0) + 1;
   const curse = g.items.find(i => i.id === e.item)?.kind === "curse";
   switch (e.kind) {
+    case "storysolve": return { tone, text: `${who} solved ${e.quest}` };
     case "strike": return { tone, text: `${who} solved ${e.quest}, hit the boss for ${d}${e.first ? " with a double strike" : ""}${EXTRA[m.players[e.seat]?.class] ?? ""}` };
     case "bosshit": return { tone: "boss", text: `The boss attacked ${m.players.length > 1 ? (e.targets ?? []).map(i => i === m.seat ? "you" : m.players[i]?.name).join(", ") : "you"} for ${d}` };
     case "dodge": return { tone, text: `${who} dodged the boss attack` };

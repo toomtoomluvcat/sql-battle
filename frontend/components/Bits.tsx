@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ART, ICON, draw } from "@/lib/sprites";
 import { useApp } from "@/store";
+import type { Mode } from "@/lib/types";
 import { randomTip } from "@/lib/tips";
 export function Sprite({ id, className = "" }: { id: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), art = ART[id] ?? ICON[id] ?? ART.hero, w = art[0].length * 2;
@@ -18,7 +19,7 @@ export const left = (until: number, now: number) => Math.max(0, Math.ceil((until
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 export const useMe = () => useApp(s => s.game.match ? s.game.match.players[s.game.match.seat] : undefined);
 /** A random tip that changes every few seconds. */
-export function Tip({ mode, extra }: { mode: "duel" | "raid"; extra?: string[] }) {
+export function Tip({ mode, extra }: { mode: Mode; extra?: string[] }) {
   const [tip, set] = useState(""), more = useRef(extra);
   useEffect(() => { const next = () => set(randomTip(mode, more.current)), t = setInterval(next, 3600); next(); return () => clearInterval(t); }, [mode]);
   return <p className="tip1" key={tip}>{tip}</p>;

@@ -7,7 +7,7 @@ import (
 
 // The quest book must never carry an answer: only the "solution" message may.
 func TestQuestViewHidesAnswer(t *testing.T) {
-	for _, q := range quests {
+	for _, q := range allQuests() {
 		if q.Story == "" || q.About == "" || q.Example == "" {
 			t.Fatal(q.Slug, "needs a story, an explanation and an example")
 		}
