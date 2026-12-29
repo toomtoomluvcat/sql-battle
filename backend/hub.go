@@ -320,8 +320,39 @@ func (h *Hub) handle(c *Client, m inbound) {
 	r.broadcast(now)
 }
 
-func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+// clientIP trusts X-Forwarded-For only from a proxy on this machine, and only the last entry, which that proxy wrote.
+func clientIP(req *http.Request) string {
 	ip, _, _ := net.SplitHostPort(req.RemoteAddr)
+	if a := net.ParseIP(ip); a != nil && a.IsLoopback() {
+		l := strings.Split(strings.Join(req.Header.Values("X-Forwarded-For"), ","), ",")
+		if f := net.ParseIP(strings.TrimSpace(l[len(l)-1])); f != nil {
+			return f.String()
+		}
+	}
+	return ip
+}
+
+// playing counts live matches. The updater waits until there are none.
+func (h *Hub) playing() int {
+	h.mu.Lock()
+	rooms := make([]*Room, 0, len(h.rooms))
+	for _, r := range h.rooms {
+		rooms = append(rooms, r)
+	}
+	h.mu.Unlock()
+	n := 0
+	for _, r := range rooms {
+		r.mu.Lock()
+		if r.playing() {
+			n++
+		}
+		r.mu.Unlock()
+	}
+	return n
+}
+
+func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+	ip := clientIP(req)
 	h.mu.Lock()
 	full := h.ips[ip] >= maxPerIP
 	if !full {
@@ -339,7 +370,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		}
 		h.mu.Unlock()
 	}()
-	ws, err := websocket.Accept(w, req, devOrigins) // refuses pages from other origins
+	ws, err := websocket.Accept(w, req, allowed) // refuses pages from other origins
 	if err != nil {
 		return
 	}

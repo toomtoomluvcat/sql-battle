@@ -5,13 +5,16 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/coder/websocket"
 )
 
-// Set DEV_ORIGIN=localhost:3000 to use "next dev" against this server.
-var devOrigins *websocket.AcceptOptions
+// Pages on other hosts may connect only if ALLOW_ORIGIN lists them, separated by commas.
+// Example: ALLOW_ORIGIN=someone.github.io,localhost:3000
+var allowed *websocket.AcceptOptions
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "setup" {
@@ -21,8 +24,8 @@ func main() {
 		log.Println("Database ready")
 		return
 	}
-	if o := os.Getenv("DEV_ORIGIN"); o != "" {
-		devOrigins = &websocket.AcceptOptions{OriginPatterns: []string{o}}
+	if o := os.Getenv("ALLOW_ORIGIN"); o != "" {
+		allowed = &websocket.AcceptOptions{OriginPatterns: strings.Split(o, ",")}
 	}
 	if os.Getenv("TEST_FAST") == "1" {
 		log.Println("TEST_FAST is on: item balance is disabled")
@@ -45,6 +48,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("GET /ws", hub)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /status", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte(strconv.Itoa(hub.playing()))) })
 	web := os.Getenv("WEB_DIR")
 	if web == "" {
 		web = "../frontend/out"

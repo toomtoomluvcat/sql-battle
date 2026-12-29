@@ -8,10 +8,11 @@ An 8-bit SQL game: duels, a boss raid for one to three players, and a practice b
 - `backend/data/quests.json`: the quests.
 
 Run locally: `cd frontend && npx next build`, `cd backend && go build -o sql-battle .`, then `scripts/run.sh` and open http://localhost:3100.
-Deploy: set `DEPLOY_HOST=user@server` in `.env`, then `scripts/deploy.sh`. It restarts the server, which ends matches in progress.
+Deploy: push to `main`. GitHub Actions tests it, puts the website on GitHub Pages and publishes a server build. The server checks for a new build every two minutes and installs it when no match is running.
+First install on a server: set `DEPLOY_HOST=user@server` in `.env` and run `scripts/deploy.sh`. On the server, set `UPDATE_REPO=owner/repo` and `ALLOW_ORIGIN=owner.github.io` in `~/sql-battle/.env`, then run it again. The repo variable `WS_URL` holds the public `wss://` address of the server.
 Test: `cd backend && set -a && . ../.env && set +a && go test .`, and `node duel.mjs`, `raid.mjs`, `practice.mjs`, `layout.mjs` in `e2e/`.
 `items.mjs` and `raidlost.mjs` need a server started with `TEST_FAST=1`.
 
 Needs Go, Node.js and PostgreSQL (`initdb` and `pg_ctl`). The first start creates a private database in `.pg/` and passwords in `.env`; neither is committed.
 
-Branches: work on `dev`, then merge into `main`. Deploy from `main`.
+Branches: work on `dev`, then merge into `main`. A push to `main` goes live.

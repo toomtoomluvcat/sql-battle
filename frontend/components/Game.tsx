@@ -16,7 +16,7 @@ function Shell() {
   const go = useGo(), phase = useApp(s => s.game.match?.phase), raid = useApp(s => s.game.match?.mode === "raid"), { screen, toasts, sound, modal } = useApp(s => s.ui), online = useApp(s => s.game.online);
   useEffect(() => {
     connect(); const off = bindNav(), code = new URLSearchParams(location.search).get("room");
-    if (code) { history.replaceState(null, "", "/"); let has = null; try { has = sessionStorage.getItem("seat"); } catch { /* private mode */ } if (!has) go(U.set({ code: code.slice(0, 4).toUpperCase(), screen: "setup", flow: "join", step: "name" })); }
+    if (code) { history.replaceState(null, "", location.pathname); let has = null; try { has = sessionStorage.getItem("seat"); } catch { /* private mode */ } if (!has) go(U.set({ code: code.slice(0, 4).toUpperCase(), screen: "setup", flow: "join", step: "name" })); }
     return off;
   }, [go]);
   useEffect(() => { setSound(sound); }, [sound]);

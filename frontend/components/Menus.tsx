@@ -19,7 +19,7 @@ export function Title() {
 }
 export function Lobby() {
   const go = useGo(), m = useApp(s => s.game.match)!, avatar = useApp(s => s.ui.avatar), now = useNow(), { bosses, classes } = useApp(s => s.game), raid = m.mode === "raid", me = m.players[m.seat], n = Math.ceil((m.startAt - 500 - now) / 1000), [copied, setCopied] = useState(false);
-  const link = typeof location === "undefined" ? "" : `${location.origin}/?room=${m.code}`, host = m.host === m.seat, others = m.players.filter((_, i) => i !== m.seat), alone = !others.length, waiting = others.filter(p => !p.ready || !p.online), theme = raid ? "cave" : "castle";
+  const link = typeof location === "undefined" ? "" : `${location.origin}${location.pathname}?room=${m.code}`, host = m.host === m.seat, others = m.players.filter((_, i) => i !== m.seat), alone = !others.length, waiting = others.filter(p => !p.ready || !p.online), theme = raid ? "cave" : "castle";
   useEffect(() => { if (m.phase === "count") { if (n > 3) return; if (n > 0) SFX.tick(); else SFX.go(); } }, [m.phase, n]);
   useEffect(() => { document.querySelector<HTMLElement>("main [aria-checked=true]")?.focus(); }, []);
   const copy = async () => {
