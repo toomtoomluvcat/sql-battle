@@ -27,7 +27,7 @@ canvas{display:block;image-rendering:pixelated}button{font:inherit;color:#2a120c
 {
 const {LOOKS,ANIMATIONS}=G.skins,{ART,PAL,HEROES,baseOf,wide}=G.sprites,{drawAnimation,lengthOf}=G.moves,$=i=>document.getElementById(i),el=(t,c="",x="")=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const NAME={idle:"Standing",attack:"Attack",hit:"Hit by the boss",dodge:"Dodge",fall:"Fall",hurt:"Below half HP",weak:"Very low HP",own:"Own move",look:"Look around",stretch:"Stretch",think:"Think",wave:"Wave",cheer:"Cheer",sit:"Sit",sleep:"Sleep"};
-const STYLE={slash:"Sword slash",bash:"Shield bash",thrust:"Lance thrust",dash:"Dash and two cuts",bolt:"Magic bolts",prayer:"Pillar of light"},ROOM={warrior:"castle",bishop:"glasshouse",shieldbearer:"gallows",wizard:"tower",thief:"market"};
+const STYLE={slash:"Sword slash",bash:"Shield bash",thrust:"Lance thrust",dash:"Dash and two cuts",bolt:"Magic bolts",prayer:"Pillar of light"},ROOM={warrior:"castle",bishop:"glasshouse",shieldbearer:"prison",wizard:"tower",thief:"market"};
 const LIST=["idle",...ANIMATIONS],S={id:"warrior",a:"idle",slow:1,both:false,t:0,from:0},calm=matchMedia("(prefers-reduced-motion: reduce)").matches;S.play=!calm;
 const title=id=>HEROES.find(h=>h[0]===baseOf(id))[1],same=id=>Object.keys(LOOKS).filter(x=>baseOf(x)===baseOf(id));
 // A block shows for shield classes, a real dodge only for the thief.
