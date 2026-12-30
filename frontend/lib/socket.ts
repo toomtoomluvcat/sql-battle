@@ -1,5 +1,6 @@
 import { G, U, store } from "@/store";
-import { SFX, burst, feel, shoot, signal } from "./fx";
+import { SFX, burst, feel, pops, shoot, signal } from "./fx";
+import { act } from "./moves";
 import { busy, taunt } from "./taunts";
 import { keepBest } from "./best";
 import type { Ev, Msg } from "./types";
@@ -68,16 +69,16 @@ function event(e: Ev) {
   const s = store.getState().game, me = e.seat === s.match?.seat, tone = me ? "me" : "foe", who = me ? "You" : e.name;
   const item = s.items.find(i => i.id === e.item), foe = s.match?.players.find((_, i) => i !== e.seat)?.name ?? "";
   switch (e.kind) {
-    case "strike": shoot(e.seat, 9); busy(); taunt("strike", .55); SFX.good(); if (me) burst(innerWidth * .7, innerHeight * .45, 30); say(e.avatar, `${who} hit the boss for ${e.delta}`, e.first ? "Quick hands: two strikes at once" : me ? "" : `Solved ${e.quest}`, tone); break;
-    case "bosshit": taunt("bosshit", .3); e.targets?.forEach(x => shoot(9, x)); SFX.bad(); break;
+    case "strike": act(e.seat, "attack"); busy(); taunt("strike", 1); SFX.good(); if (me) burst(innerWidth * .7, innerHeight * .45, 30); pops.push({ n: e.delta ?? 0, big: !!e.first, t: performance.now() / 1000 + (/^(wizard|bishop)/.test(e.avatar) ? .95 : .68) }); break;
+    case "bosshit": taunt("bosshit", .4); e.targets?.forEach(x => { shoot(9, x); act(x, "hit"); }); SFX.bad(); break;
     case "failed": busy(); taunt("wrong"); if (me) SFX.bad(); break;
     case "storysolve": SFX.good(); burst(innerWidth * .5, innerHeight * .45, 30); say(e.avatar, `${who} solved ${e.quest}`, "", tone); break;
-    case "dodge": taunt("dodge", .2); say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "Quick hands", tone); break;
-    case "down": taunt("down", .4); SFX.foe(); say(e.avatar, me ? "You have fallen" : `${e.name} has fallen`, "A bishop can raise them. Or you wake when the boss is beaten.", "foe"); break;
-    case "raise": taunt("raise", .4); SFX.open(); say(e.avatar, `${who} raised ${e.who}`, "Healing hymn", tone); break;
-    case "bossdown": feel("tear"); SFX.good(); break;
+    case "dodge": shoot(9, e.seat); act(e.seat, "dodge"); taunt("dodge", .2); say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "Quick hands", tone); break;
+    case "down": act(e.seat, "fall"); taunt("down", .4); SFX.foe(); say(e.avatar, me ? "You have fallen" : `${e.name} has fallen`, "A bishop can raise them. Or you wake when the boss is beaten.", "foe"); break;
+    case "raise": s.match?.players.forEach((p, i) => { if (p.name === e.who) act(i, "cheer"); }); taunt("raise", .4); SFX.open(); say(e.avatar, `${who} raised ${e.who}`, "Healing hymn", tone); break;
+    case "bossdown": s.match?.players.forEach((_, i) => act(i, "cheer", 1.5)); feel("tear"); SFX.good(); break;
     case "cleared":
-      shoot(e.seat); (me ? SFX.good : SFX.foe)();
+      act(e.seat, "attack"); if (s.match && s.match.players.length > 1) act(1 - e.seat, "hit", .55); (me ? SFX.good : SFX.foe)();
       if (me) burst(innerWidth * .7, innerHeight * .45, 30);
       say(e.avatar, `${who} cleared quest ${e.q! + 1}`, n(e.delta) + (e.first ? ", first to clear" : ""), tone); break;
     case "missed": if (me) SFX.bad(); else say(e.avatar, `${who} missed on quest ${e.q! + 1}`, n(e.delta), tone); break;

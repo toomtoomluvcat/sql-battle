@@ -3,10 +3,12 @@ import { useEffect, useRef } from "react";
 import type { Ctx } from "@/lib/sprites";
 import { bossArt } from "@/lib/bosses";
 import { drawIdle } from "@/lib/idle";
+import { drawHero } from "@/lib/moves";
 import { drawEmote } from "@/lib/emotes";
-import { SFX, calm, entrance, feels, hitAt, shots } from "@/lib/fx";
+import { SFX, acts, pops, calm, entrance, feels, hitAt, shots } from "@/lib/fx";
 import { THEMES } from "@/lib/themes";
 type Rect = (f: string, x: number, y: number, w: number, h: number) => void;
+const ROWS: Record<string, string[]> = { "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"], "2": ["111", "001", "111", "100", "111"], "3": ["111", "001", "111", "001", "111"], "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "111", "001", "111"], "6": ["111", "100", "111", "101", "111"], "7": ["111", "001", "010", "010", "010"], "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "111"] };
 /** Sky, sun, hills, props and ground. pan (0 to 1) scrolls a double-width world past the camera, for walking. */
 export function paintPlace(c: Ctx, R: Rect, W: number, H: number, ground: number, theme: string, t: number, pan = -1) {
   const gy = H - ground, th = THEMES[theme] ?? THEMES.castle, still = calm() ? 0 : t, [base, edge, tile] = th.ground, wide = pan < 0 ? W : W * 2, off = pan < 0 ? 0 : Math.round(W * pan);
@@ -20,8 +22,9 @@ export function paintPlace(c: Ctx, R: Rect, W: number, H: number, ground: number
   c.restore();
 }
 /** The pixel landscape. With fighters it is the arena, without them it is a backdrop. */
-export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, theme = "castle", className = "", spread = .3 }: { spread?: number; theme?: string; boss?: string; px?: number; sprite?: number; ground?: number; fighters?: string[]; className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null), who = fighters.join();
+export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, theme = "castle", className = "", spread = .3, hp, seat = -1 }: { hp?: number[]; seat?: number; spread?: number; theme?: string; boss?: string; px?: number; sprite?: number; ground?: number; fighters?: string[]; className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null), who = fighters.join(), life = useRef(hp);
+  useEffect(() => { life.current = hp; });
   useEffect(() => {
     const cv = ref.current!; let id = 0, last = 0, landed = true;
     const paint = (t: number) => {
@@ -33,7 +36,6 @@ export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, th
       const f = who ? who.split(",") : []; if (!f.length) return;
       const off = Math.min(W * spread, spread * 400), still = calm(), y = gy - 16 * sp + 3, bs = sp + 1;
       const xs: Record<number, number> = {}; f.forEach((_, i) => { xs[i] = Math.round(boss ? W * (W < 450 ? .32 : .27) + i * 17 * sp * (W < 170 ? .95 : 1.05) - 8 * sp : cx + (i ? off : -off) - 8 * sp); }); if (boss) xs[9] = Math.round(W * .8 - 8 * bs);
-      f.forEach((id, i) => { R("#2a120c", xs[i] + sp, gy + 1, 14 * sp, 2); drawIdle(c, id, xs[i] + 8 * sp, gy + 3, sp, t, { seed: i + 1, still, flash: (hitAt[i] ?? 0) > t }); });
       if (boss) {
         const big = !!bossArt(boss), s = big ? Math.max(1, Math.round(16 * bs / 24)) : bs, wide = (big ? 24 : 16) * s, hurt = (hitAt[9] ?? 0) > t, mid = xs[9] + 8 * bs;
         const lunge = still ? 0 : hurt ? 3 : shots.some(q => q.from === 9 && t - q.t < .22) ? -5 : 0; // it leans into an attack and flinches from a hit
@@ -43,14 +45,23 @@ export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, th
         const age = t - feels.t;
         if (feels.icon && since > .4 && age > 0 && age < 2.6) { const right = mid + wide / 2 + 20 < W; drawEmote(R, feels.icon, right ? mid + wide / 2 + 9 : mid - wide / 2 - 9, Math.max(22, gy - 22 + (still ? 0 : Math.round(Math.sin(t * 3)))), still ? 1 : age / .14); }
       }
+      f.forEach((id, i) => { // heroes stand in front, so their swings cover the foe
+        const mid = xs[i] + 8 * sp, other = xs[1 - i], d = boss ? (xs[9] + 8 * bs - mid) / sp - 20 : other === undefined ? 40 : Math.abs(other - xs[i]) / sp - 16; R("#2a120c", xs[i] + sp, gy + 1, 14 * sp, 2);
+        if (drawHero(c, id, mid, gy + 3, sp, t, { act: acts[i], hp: life.current?.[i] ?? 1, d, flip: !boss && i === 1, seed: i + 1, mine: i === seat }) && boss) hitAt[9] = t + .06; });
+      if (boss) for (let i = pops.length; i--;) {
+        const p = pops[i], k = (t - p.t) / 1.1; if (k > 1) { pops.splice(i, 1); continue; } if (k < 0) continue;
+        const str = String(p.n), z = p.big ? 3 : 2, x0 = xs[9] + 8 * bs - 18 * bs - str.length * 4 * z / 2, y0 = Math.max(33, gy - 18 - (still ? 0 : Math.round(12 * Math.min(1, k * 3)))), cells: number[][] = [];
+        [...str].forEach((ch, n) => ROWS[ch].forEach((r, j) => [...r].forEach((b, m) => { if (b === "1") cells.push([x0 + (n * 4 + m) * z, y0 + j * z]); })));
+        cells.forEach(([x, y]) => R("#2a120c", x - 2, y - 2, z + 4, z + 4)); cells.forEach(([x, y]) => R(p.big ? "#ffd166" : "#fff", x, y, z, z));
+      }
       for (let i = shots.length; i--;) {
-        const s = shots[i], k = (t - s.t) / .5; if (k > 1) { hitAt[s.to] = t + .25; shots.splice(i, 1); continue; }
+        const s = shots[i], k = (t - s.t) / (s.from === 9 ? .34 : .5); if (k > 1) { hitAt[s.to] = t + .25; shots.splice(i, 1); continue; }
         const a = (xs[s.from] ?? 0) + (s.from ? 0 : 14 * sp), b = xs[s.to] ?? W, x = a + (b - a) * k, yy = y + 8 * sp;
         R("#2a120c", x - 5, yy - 3, 10, 6); R(s.from === 9 ? "#ff6a4a" : s.from ? "#7fa2ff" : "#ffd166", x - 3, yy - 2, 6, 4); R("#fff", x - 1, yy - 1, 2, 2);
       }
     };
     const loop = (ms: number) => { if (ms - last > 45) { last = ms; paint(ms / 1000); } id = requestAnimationFrame(loop); };
     id = requestAnimationFrame(loop); return () => cancelAnimationFrame(id);
-  }, [px, sprite, ground, who, boss, theme, spread]);
+  }, [px, sprite, ground, who, boss, theme, spread, seat]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

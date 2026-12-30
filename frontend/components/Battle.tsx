@@ -57,7 +57,7 @@ function BossHud() {
   useEffect(() => { if (weak) taunt("lowhero", .9); }, [weak]);
   useEffect(() => { if (losing) taunt("lowboss", .9); }, [losing]);
   if (!b) return null;
-  return <div className="hud raid"><Scene px={2} ground={8} theme={b.place} boss={b.id} fighters={m.players.map(p => p.hp > 0 ? p.avatar : "grave")} className="arena" />
+  return <div className="hud raid"><Scene px={2} ground={8} theme={b.place} boss={b.id} fighters={m.players.map(p => p.avatar)} hp={m.players.map(p => p.maxHp ? p.hp / p.maxHp : 0)} seat={m.seat} className="arena" />
     <div className="in"><ul className="party">{m.players.map((p, i) => <li key={i} className={p.hp > 0 ? "" : "out"}><HpBar label={`${p.name} HP`} v={p.hp} max={p.maxHp}><b>{p.name}</b> {p.gone ? "Left" : p.hp > 0 ? `${p.hp}/${p.maxHp}${p.armor ? ` +${p.armor}` : ""}` : "Fallen"}</HpBar></li>)}</ul>
       <div className="bossbar"><span className="face"><Sprite id={b.id} /></span><b>{b.name}</b><HpBar label="Boss HP" v={m.raid.bossHp} max={m.raid.bossMax}>{m.raid.bossHp}/{m.raid.bossMax}</HpBar></div></div>
     {card === key && live && <Intro boss={b} />}</div>;
@@ -82,7 +82,7 @@ function Rest({ now }: { now: number }) {
 export function Hud({ now, theme }: { now: number; theme: string }) {
   const m = useApp(s => s.game.match)!, items = useApp(s => s.game.items);
   const order = [m.seat, 1 - m.seat].filter(s => m.players[s]);
-  return <div className="hud"><Scene px={2} ground={8} fighters={m.players.map(p => p.avatar)} theme={theme} className="arena" />
+  return <div className="hud"><Scene px={2} ground={8} fighters={m.players.map(p => p.avatar)} seat={m.seat} theme={theme} className="arena" />
     <div className={"in" + (m.seat ? " swap" : "")}>{order.map((s, i) => { const p = m.players[s], c = now < p.curseUntil && p.curse, fog = now < p.fogUntil; return <div key={i} className={"side p" + s}>
       <b>{i ? p.name : `${p.name} (you)`}</b><span className="score" key={p.score}>{p.score}</span><span className="pips" aria-label={`${p.got.filter(Boolean).length} of 5 cleared`}>{p.got.map((g, k) => <i key={k} className={g ? "on" : ""} />)}</span>
       <span className="state">{!p.online ? "Offline" : c ? `${items.find(x => x.id === c)?.name} ${left(p.curseUntil, now)}s` : fog ? `Fog of War ${left(p.fogUntil, now)}s` : p.shield ? "Shield up" : i ? `Quest ${p.q + 1}, ${p.lines} ${p.lines === 1 ? "line" : "lines"}` : "Fighting"}</span></div>; })}

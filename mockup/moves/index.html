@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hero move preview</title>
+<meta name="claude:search" content="A preview of new battle animations for the nine playable looks of an 8-bit SQL game. Each hero fights a boss in its own small arena: attack, getting hit, blocking and dodging, slumping below half HP, kneeling when HP is very low, falling, and gestures such as waving, sleeping and cheering.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#3f6f8c;color:#ffeed9;color-scheme:dark;font:21px/1.3 VT323,ui-monospace,monospace;overflow-x:clip}
+header{padding:26px max(4vw,16px) 18px}h1{font:400 26px/1.35 "Press Start 2P",monospace;margin:0;text-wrap:balance}p{margin:8px 0 0;max-width:68ch}
+.panel{position:sticky;top:0;z-index:2;background:#2a120c;padding:10px max(4vw,16px);display:grid;gap:8px}.panel div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.panel span{min-width:82px;color:#ffd166}
+button{font:inherit;min-height:40px;padding:2px 13px;border:0;background:#ffeed9;color:#2a120c;cursor:pointer;box-shadow:inset 0 -4px #d9b48c}button[aria-pressed=true]{background:#ffd166;box-shadow:inset 0 -4px #c4973f}button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px;padding:22px max(4vw,16px) 44px}
+article{background:#2a120c;padding:4px}canvas{display:block;width:100%;height:248px;image-rendering:pixelated;touch-action:manipulation}
+.cap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding:7px 10px 5px}.cap b{font:400 14px/1.4 "Press Start 2P",monospace}.cap em{font-style:normal;color:#ffd166}
+@media(max-width:600px){.panel{position:static}canvas{height:220px}h1{font-size:20px}.panel span{flex-basis:100%}}
+</style></head><body>
+<header><h1>Hero move preview</h1><p>A mock-up for review. Nothing here is in the game yet. The buttons move all heroes at once, and a click on one arena makes only that hero attack. Drawings and rooms are the real ones, at the size you see in a fight.</p></header>
+<nav class="panel" aria-label="Moves"><div id="fight"><span>Fight</span></div><div id="state"><span>HP</span></div><div id="idle"><span>Standing</span></div><div id="view"><span>View</span></div></nav>
+<main></main>
+<script src="game.js"></script><script src="moves.js"></script>
+<script>
+{
+const NAMES={warrior:"Warrior",bishop:"Bishop",shieldbearer:"Shieldbearer",wizard:"Wizard",thief:"Thief",warrior2:"Warrior, second skin",bishop2:"Bishop, second skin",shieldbearer2:"Shieldbearer, second skin",wizard2:"Wizard, second skin"};
+const SET=[["warrior","ember","volcano"],["warrior2","rollo","castle"],["shieldbearer","brassbull","gallows"],["shieldbearer2","warden","prison"],["wizard","gloop","drain"],["wizard2","maestro","lantern"],["bishop","skullkeep","bones"],["bishop2","rosamaw","glasshouse"],["thief","chompers","market"]];
+const HP=[["Healthy",1],["Below half",.42],["Very low",.16]],$=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let auto=!calm,slow=1,clock=0,last=0;const cards=[];
+for(const [id,boss,room] of SET){const el=document.createElement("article"),cv=document.createElement("canvas"),cap=document.createElement("div"),b=document.createElement("b"),em=document.createElement("em");cv.setAttribute("role","img");cv.setAttribute("aria-label",NAMES[id]+" against a boss");b.textContent=NAMES[id];cap.className="cap";cap.append(b,em);el.append(cv,cap);document.querySelector("main").append(el);
+  const c={id,boss,room,cv,em,hp:1,show:1,move:"",t0:0,n:0,at:cards.length*.35,label:""};cards.push(c);cv.onclick=()=>{setAuto(false);start(c,"attack")}}
+const own=c=>OWN[HERO[c.id].kind];
+const info=c=>c.move==="attack"?ATTACK[HERO[c.id].kind]:c.move==="hit"||c.move==="dodge"?HIT:c.move==="fall"?FALL:c.move==="own"?own(c):GESTURE[c.move];
+const LABEL={attack:"Attack",hit:"Hit by the boss",dodge:"Dodge",fall:"Falls at 0 HP"};
+function start(c,m){if(m==="dodge"&&HERO[c.id].kind!=="dash")m="hit";c.move=m;c.t0=clock}
+// The tour that plays by itself: every move, while HP goes down.
+const TOUR=[["",1.6,1],["attack",0,1],["",.6,1],["look",3,1],["own",3.6,1],["hit",0,1],["",.8,1],["wave",1.8,1],["stretch",2.8,1],["hit",0,.42],["",2.4,.42],["attack",0,.42],["",1.2,.42],["dodge",0,.42],["think",3,.42],["hit",0,.16],["",2.6,.16],["attack",0,.16],["",1.4,.16],["cheer",1.5,.16],["sit",2.4,1],["sleep",3.2,1],["fall",0,0],["fall2",1.4,0]];
+function tour(c){if(clock<c.at)return;const [m,len,hp]=TOUR[c.n%TOUR.length];c.n++;c.hp=hp;if(m!=="fall2")start(c,m);c.at=clock+(len||info(c).len+.1);if(m==="")c.move=""}
+function setAuto(v){auto=v;if(v)cards.forEach((c,i)=>{c.n=0;c.at=clock+i*.35;c.move="";c.hp=1});press()}
+function press(){$("auto").setAttribute("aria-pressed",auto);$("slow").setAttribute("aria-pressed",slow<1);HP.forEach(([n,v],i)=>$("hp"+i).setAttribute("aria-pressed",!auto&&cards[0].hp===v))}
+const add=(box,id,text,f)=>{const b=document.createElement("button");b.id=id;b.textContent=text;b.onclick=f;$(box).append(b)},all=m=>()=>{setAuto(false);cards.forEach(c=>{if(m==="fall")c.hp=0;else if(!c.hp)c.hp=1;start(c,m)});press()};
+add("fight","attack","Attack",all("attack"));add("fight","hit","Boss hits",all("hit"));add("fight","dodge","Thief dodges",()=>{setAuto(false);start(cards[8],"dodge")});add("fight","fall","Fall",all("fall"));
+HP.forEach(([n,v],i)=>add("state","hp"+i,n,()=>{setAuto(false);cards.forEach(c=>{c.hp=v;c.move=""});press()}));
+add("idle","g0","Normal",()=>{setAuto(false);cards.forEach(c=>{c.move="";c.hp=1});press()});add("idle","own","Own move",all("own"));for(const k in GESTURE)add("idle","g-"+k,GESTURE[k].name,all(k));
+add("view","auto","Play everything",()=>setAuto(!auto));add("view","slow","Slow motion",()=>{slow=slow<1?1:.3;press()});press();
+function paint(c){const px=innerWidth<=600?3:4,W=Math.ceil(c.cv.clientWidth/px),H=Math.ceil(c.cv.clientHeight/px);if(c.cv.width!==W||c.cv.height!==H){c.cv.width=W;c.cv.height=H}
+  const x=c.cv.getContext("2d"),R=(f,a,b,w,h)=>{x.fillStyle=f;x.fillRect(Math.round(a),Math.round(b),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))},gy=H-9,th=G.themes.THEMES[c.room],t=clock;
+  th.sky.forEach((f,i)=>{const y=i*gy/6;R(f,0,y,W,gy/6+1);if(i)for(let a=0;a<W;a+=4)R(f,a,y-2,2,2)});if(th.hill)for(let a=0;a<W;a+=2){const h=7+3*Math.sin(a*.05);R(th.hill,a,gy-h,2,h)}
+  x.save();th.deco(R,W,gy,9,t,x);x.restore();R(th.ground[0],0,gy,W,9);R("#2a120c",0,gy,W,2);R(th.ground[1],0,gy+2,W,2);
+  const hx=Math.round(W*.24)+4,bx=Math.round(W*.8),d=bx-hx-20,fy=gy+2;let s,u=0,I=null;if(c.move){I=info(c);u=clock-c.t0;const loop=c.move==="own"||GESTURE[c.move];if(loop)u%=I.len;else if(u>=I.len&&c.move!=="fall"){c.move="";I=null}}
+  if(!I)s=rest(c.id,t,c.hp);else if(c.move==="own"||GESTURE[c.move])s=I.f(u,c.id);else s=I.f(u,d,t,c.id,c.move==="dodge");
+  if(I&&c.move!=="fall"&&c.hp<.5&&!GESTURE[c.move]&&c.move!=="own"){const e=Math.min(1,Math.min(u,I.len-u)/.15);s.p.crouch=(s.p.crouch||0)+(1-e)*(c.hp<.25?3:1);if(c.move==="attack")s.p.shut=s.p.shut||u%.5<.25}
+  const strike=c.move==="attack"&&[I.hit,I.hit2].some(h=>h&&u>=h&&u<h+.13),swing=c.move==="hit"||c.move==="dodge"||c.move==="fall";
+  let bdx=strike?4:swing?at(u,[0,0],[.1,3],[.2,-7],[.34,-7],[.5,0]):0;R("#2a120c",bx-11+bdx,gy+1,22,2);G.idle.drawIdle(x,c.boss,bx+bdx,fy,G.bosses.bossArt(c.boss)?1:1.5,t,{flash:strike});
+  const X=hx+Math.round(s.x||0),Y=fy+Math.round(s.y||0);R("#2a120c",X-6,gy+1,13,2);
+  if(s.grave)G.idle.drawIdle(x,"grave",X,fy,1,t);else{(s.ghosts||[]).slice().reverse().forEach((g,i)=>{const q=info(c).f(Math.max(0,u-g),d,t,c.id,c.move==="dodge");hero(R,c.id,hx+Math.round(q.x),fy+Math.round(q.y),{...q.p,tint:i%2?"#ffffff55":"#ffffff33"})});
+    if(!c.move&&c.hp>=.5&&!HERO[c.id].held)G.idle.drawIdle(x,c.id,X,fy,1,t);else hero(R,c.id,X,Y,{...s.p,tool:s.p.tool||(HERO[c.id].held&&!("tool" in s.p&&c.move==="attack")&&c.move!=="fall"?{hx:14,hy:11+(c.move?0:Math.floor(t/.44)%2),a:0}:null),tint:s.flash?"#ffffff":""})}
+  if(swing&&u>.14&&u<.34){const k=(u-.14)/.2,a=bx-16+(hx+8-bx+16)*k,b=fy-10;R("#2a120c",a-5,b-3,10,6);R("#ff6a4a",a-3,b-2,6,4);R("#fff",a-1,b-1,2,2)}
+  if(s.fx)s.fx(R,X,s.grave?fy:Y);
+  c.show+=((c.move==="hit"&&u<.34&&c.n?c.show:c.hp)-c.show)*.2;R("#2a120c",5,5,44,6);R("#46211a",6,6,42,4);R(c.show<.25?"#d94f3d":c.show<.5?"#e0902c":"#5f9a3a",6,6,Math.max(.01,42*c.show),4);if(c.show>.02)R("#ffffff55",6,6,42*c.show,1);else R("#46211a",6,6,2,4);
+  const l=c.move==="own"?own(c).name:GESTURE[c.move]?.name||LABEL[c.move]||(c.hp>=.5?"Standing":c.hp>=.25?"Below half HP":"Very low HP"),n=c.move==="hit"&&/bash|thrust/.test(HERO[c.id].kind)?"Blocks the boss":l;if(n!==c.label){c.label=n;c.em.textContent=n}}
+function loop(ms){const dt=Math.min(.1,(ms-last)/1000);if(ms-last>30){last=ms;clock+=dt*slow;for(const c of cards){if(auto)tour(c);paint(c)}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.preview={cards,start,setAuto,at:(m,u,hp)=>{auto=false;slow=0;cards.forEach(c=>{c.hp=c.show=hp;c.move=m;c.t0=clock-u;paint(c)})}};
+}
+</script></body></html>

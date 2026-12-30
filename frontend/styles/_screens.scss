@@ -45,3 +45,6 @@ main.title .scores { padding: 0; h2 { background: $ink; color: $gold; font-size:
 @media (min-width: 900px) { main.title { min-height: 100dvh; justify-content: flex-start; gap: clamp(8px, 2.2vh, 26px); padding: clamp(14px, 4vh, 56px) 20px 0;
   h1 { font-size: min(8vw, 12vh); line-height: 1.1; @include outline(4px, 8px); br { display: none; } } p { max-width: none; }
   .front { grid-template-columns: minmax(0, 340px) minmax(0, 520px); justify-content: center; align-items: stretch; justify-items: stretch; gap: 26px; .box { width: 100%; } .menu { align-content: space-evenly; } } } }
+/* The canvas is twice as wide as the hero, so there is room to wave. */
+.hero { display: block; position: relative; flex: none; width: 96px; height: 96px; margin: 0 auto 8px; canvas { position: absolute; bottom: 0; left: -50%; width: 200%; height: 180%; } }
+@media (min-width: 900px) { .lobby .hero { width: clamp(72px, 12vh, 128px); height: clamp(72px, 12vh, 128px); margin: 0; } }

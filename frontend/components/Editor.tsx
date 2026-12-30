@@ -7,7 +7,7 @@ import { HighlightStyle, bracketMatching, syntaxHighlighting } from "@codemirror
 import { PostgreSQL, sql } from "@codemirror/lang-sql";
 import { tags as T } from "@lezer/highlight";
 import { U, store, useGo } from "@/store";
-import { onSig } from "@/lib/fx";
+import { onSig, typedAt } from "@/lib/fx";
 import { send } from "@/lib/socket";
 const where = (s: EditorState) => { const h = s.selection.main.head, l = s.doc.lineAt(h); return `Ln ${l.number}, Col ${h - l.from + 1}`; };
 const look = HighlightStyle.define([{ tag: T.keyword, color: "#ffd166" }, { tag: [T.string, T.special(T.string)], color: "#ffb08a" }, { tag: [T.number, T.bool, T.null], color: "#a9c1ff" }, { tag: T.comment, color: "#b98d74" }, { tag: T.typeName, color: "#f2a7cf" }]);
@@ -34,6 +34,7 @@ export function Editor({ slot, curse, run, locked }: { slot: string; curse: stri
     keymap.of([...defaultKeymap.filter(k => k.key !== "Escape"), ...historyKeymap]),
     EditorView.updateListener.of(u => {
       if (u.selectionSet || u.docChanged) setPos(where(u.state));
+      if (u.docChanged) typedAt.t = performance.now() / 1000;
       if (u.docChanged) go(U.type({ key: slotRef.current, text: u.state.doc.toString() }));
     }),
   ] });

@@ -35,6 +35,13 @@ export const shoot = (from: number, to = 1 - from) => { shots.push({ from, to, t
 export const feels = { icon: "", t: 0 };
 export const feel = (icon: string, wait = 0) => { feels.icon = icon; feels.t = performance.now() / 1000 + wait; };
 export const any = (l: string[]) => l[Math.floor(Math.random() * l.length)];
+/** What each hero is doing right now, by seat. The moves are in moves.ts. */
+export type Act = { m: "attack" | "hit" | "dodge" | "fall" | "cheer" | "wave"; t: number };
+export const acts: Record<number, Act | undefined> = {};
+/** Damage numbers that rise over the boss. t is when the hit lands. */
+export const pops: { n: number; big: boolean; t: number }[] = [];
+/** The last time you typed something. */
+export const typedAt = { t: 0 };
 /** When the boss drops into the arena, in seconds. */
 export const entrance = { t: -9 };
 /* Signals for the editor. */

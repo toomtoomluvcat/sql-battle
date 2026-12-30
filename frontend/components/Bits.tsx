@@ -4,6 +4,7 @@ import { ART, ICON, draw, wide } from "@/lib/sprites";
 import { bossArt } from "@/lib/bosses";
 import { idleAt } from "@/lib/idle";
 import { PAL } from "@/lib/sprites";
+import { drawHero } from "@/lib/moves";
 import { calm } from "@/lib/fx";
 import { useApp } from "@/store";
 import type { Mode } from "@/lib/types";
@@ -22,6 +23,16 @@ export function Idle({ id, seed = 0, className = "" }: { id: string; seed?: numb
     paint(); const t = setInterval(paint, 60); return () => clearInterval(t);
   }, [id, seed, size]);
   return <canvas ref={ref} width={size} height={size} className={"sprite " + className} aria-hidden="true" />;
+}
+/** A hero in the waiting room: it waves when it walks in, and gets bored like in a fight. */
+export function Hero({ id, seed = 0 }: { id: string; seed?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current!.getContext("2d")!, hi = { m: "wave" as const, t: performance.now() / 1000 };
+    const paint = () => { c.clearRect(0, 0, 40, 36); drawHero(c, id, 20, 36, 1, performance.now() / 1000, { seed, act: hi }); };
+    paint(); const t = setInterval(paint, 50); return () => clearInterval(t);
+  }, [id, seed]);
+  return <span className="hero"><canvas ref={ref} width={40} height={36} aria-hidden="true" /></span>;
 }
 /** Server time, refreshed four times a second. */
 export function useNow() {

@@ -6,7 +6,7 @@ import { RULES, bossTip } from "@/lib/tips";
 import { THEMES } from "@/lib/themes";
 import { say, send } from "@/lib/socket";
 import { SFX, shots } from "@/lib/fx";
-import { Idle, Tip, useNow } from "./Bits";
+import { Idle, Tip, useNow, Hero } from "./Bits";
 import { HEROES, baseOf } from "@/lib/sprites";
 import { best } from "@/lib/best";
 import { Board } from "./Board";
@@ -31,7 +31,7 @@ export function Lobby() {
     setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
   return <main className="page lobby" style={{ "--field": THEMES[theme].field } as CSSProperties}><div className="wrap"><div className="row between"><div><h2>{endless ? "Endless camp" : tale ? "By the campfire" : "Waiting room"}</h2><p className="lead">{LEVELS.find(l => l[0] === m.level)?.[1]} level, {endless ? `random bosses, up to three heroes${record ? `. Your best is ${record}` : ""}` : tale ? "a new tale every time, up to three travelers" : "five quests, ten minutes"}</p></div><div className="row"><span className="code">{m.code}</span><button className="btn alt" onClick={copy}>{copied ? "Copied" : "Copy link"}</button></div></div>
-    <div className={team ? "duel trio" : "duel"}>{(team ? [0, 1, 2] : [m.seat, 1 - m.seat]).map((s, i) => { const p = m.players[s]; return <div className="box" key={i}><Idle id={p?.avatar ?? "hero"} seed={s} className={p ? "" : "ghost"} /><div><h3>{p?.name ?? "???"}</h3>{p && endless && <p><b>{classes.find(c => c.id === p.class)?.name}</b></p>}<p>{!p ? "Open spot" : !p.online ? "Reconnecting" : p.ready ? "Locked in" : m.host === s ? "Host, choosing" : "Choosing"}</p></div></div>; })}{!team && <div className="vs">VS</div>}</div>
+    <div className={team ? "duel trio" : "duel"}>{(team ? [0, 1, 2] : [m.seat, 1 - m.seat]).map((s, i) => { const p = m.players[s]; return <div className="box" key={i}>{p ? <Hero id={p.avatar} seed={s} /> : <Idle id="hero" seed={s} className="ghost" />}<div><h3>{p?.name ?? "???"}</h3>{p && endless && <p><b>{classes.find(c => c.id === p.class)?.name}</b></p>}<p>{!p ? "Open spot" : !p.online ? "Reconnecting" : p.ready ? "Locked in" : m.host === s ? "Host, choosing" : "Choosing"}</p></div></div>; })}{!team && <div className="vs">VS</div>}</div>
     <div className="row between choose"><h3>{me.ready ? "Your character is locked in" : endless ? "Choose your class" : "Choose your character"}</h3><Looks value={me.avatar} locked={me.ready} pick={look} /></div>
     {tale ? <Tiers label="Character" value={baseOf(me.avatar)} locked={me.ready} pick={look} list={HEROES.map(([id, name]) => ({ id, art: id, name, text: `${classes.find(c => c.id === id)?.hp ?? 200} HP, good at ${Object.keys(stats ?? {}).find(k => stats![k].includes(id)) ?? "luck"}. ${classes.find(c => c.id === id)?.desc ?? ""}` }))} /> : endless ? <Classes value={me.class} locked={me.ready} pick={c => send("pick", { class: c })} /> : <div className="box gapless"><Heroes value={baseOf(me.avatar)} locked={me.ready} pick={look} /></div>}
     <div className="row gap">{host ? <button className="btn" id="ready" data-first disabled={waiting.length > 0} onClick={() => send("start")}>{waiting.length ? `Waiting for ${waiting.map(p => p.name).join(" and ")}` : tale ? "Begin the story" : alone ? "Start alone" : "Start battle"}</button> : <button className="btn" id="ready" data-first disabled={me.ready} onClick={() => send("ready")}>{me.ready ? "Waiting for the host" : "Ready"}</button>}
