@@ -4,7 +4,7 @@
  *  1. Draw it in ART. Its id is the class plus a number: warrior3, thief2. New colours go into PAL.
  *  2. Give it a line below. The type tells what it needs, and its fighting style brings all the ANIMATIONS along.
  *  3. Add the id to `skins` in backend/raid.go, so the server accepts it.
- *  4. Run `node e2e/skins.mjs`: it plays every animation of every look and says what is missing. `node mockup/moves/make.mjs` updates the preview page. */
+ *  4. Run `node e2e/skins.mjs`: it plays every animation of every look and says what is missing. `node mockup/skins/make.mjs` updates the preview page. */
 export type Style = "slash" | "bash" | "thrust" | "dash" | "bolt" | "prayer";
 export type Look = {
   /** The name on the skin button. */ label: string;

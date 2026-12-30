@@ -13,6 +13,7 @@ An 8-bit SQL game: duels, an endless boss mode for one to three players, a story
 - `frontend/lib/moves.ts`: how each fighting style attacks, blocks, gets hurt and fidgets. `mockup/moves/` shows them all: run `make.mjs` in it after a change.
 - `frontend/lib/sql.ts`: the words the editor knows, and how a query is formatted.
 - `mockup/cards/`: the design of the roguelike cards, a preview only. `cards.js` has the rules, `sim.mjs` plays thousands of runs to check the balance.
+- `mockup/skins/`: every look with all its animations. Run `make.mjs` in it after adding a skin.
 - `mockup/idle/`: a page that shows every idle animation. Run `make.mjs` in it after changing a drawing.
 
 Run locally: `cd frontend && npx next build`, `cd backend && go build -o sql-battle .`, then `scripts/run.sh` and open http://localhost:3100.

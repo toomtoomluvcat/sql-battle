@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Skin preview</title>
+<meta name="claude:search" content="A wardrobe page for an 8-bit SQL game. Pick any of the nine looks of the five heroes, see it large in a room of the game, and play each of its fourteen animations: standing, attack, hit, dodge, fall, hurt and gestures. Looks of one class can be compared side by side.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2f5a52;color:#ffeed9;color-scheme:dark;font:21px/1.3 VT323,ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3{font-family:"Press Start 2P",monospace;font-weight:400;margin:0;line-height:1.45;text-wrap:balance}h1{font-size:25px}h2{font-size:18px}h3{font-size:14px}p{margin:0;max-width:66ch}
+header,main{padding:24px max(4vw,16px) 0}main{padding-bottom:44px;display:grid;gap:34px}
+canvas{display:block;image-rendering:pixelated}button{font:inherit;color:#2a120c;border:0;cursor:pointer}button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.btn{min-height:42px;padding:3px 14px;background:#ffeed9;box-shadow:inset 0 -4px #d9b48c}.btn[aria-pressed=true]{background:#ffd166;box-shadow:inset 0 -4px #c4973f}
+.row{display:flex;flex-wrap:wrap;gap:8px}.top{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:26px;align-items:start}
+.closet{display:grid;gap:14px}.closet div{display:grid;grid-template-columns:repeat(auto-fill,96px);gap:8px;margin-top:6px}.pick{background:#1d3a35;color:#ffeed9;padding:6px 4px 4px;font-size:18px;line-height:1.05;display:grid;justify-items:center;align-content:start;gap:4px}.pick canvas{width:64px;height:64px}.pick[aria-pressed=true]{background:#ffd166;color:#2a120c}
+.stage{background:#2a120c;padding:6px}.stage canvas{width:100%;height:390px}.cap{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;align-items:center;padding:10px 10px 6px}.cap span{color:#ffd166}
+.right{display:grid;gap:14px}.facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0;padding:0;list-style:none}.facts b{font-weight:400;color:#ffd166}.sw{display:inline-flex;vertical-align:-3px}.sw i{width:18px;height:18px}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.tile{background:#1d3a35;color:#ffeed9;padding:4px 4px 6px;text-align:center}.tile canvas{width:100%;height:132px;background:#3f7a6c;margin-bottom:4px}.tile[aria-pressed=true]{background:#ffd166;color:#2a120c}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.closet{grid-template-columns:1fr}.stage canvas{height:280px}h1{font-size:20px}.closet div{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.all{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>Skin preview</h1><p>Pick a look, then an animation. These are the drawings and moves of the game itself.</p></header>
+<main><div class="top"><nav class="closet" id="closet" aria-label="Looks"></nav>
+<div class="right"><div class="stage"><canvas id="stage" role="img" aria-label="The chosen look"></canvas><div class="cap"><h2 id="name"></h2><span id="now"></span></div></div>
+<div class="row" id="view"></div><ul class="facts" id="facts"></ul></div></div>
+<section><h2>All animations of this look</h2><p style="margin:6px 0 14px">Click one to see it large.</p><div class="all" id="all"></div></section></main>
+<script src="game.js"></script>
+<script>
+{
+const {LOOKS,ANIMATIONS}=G.skins,{ART,PAL,HEROES,baseOf,wide}=G.sprites,{drawAnimation,lengthOf}=G.moves,$=i=>document.getElementById(i),el=(t,c="",x="")=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const NAME={idle:"Standing",attack:"Attack",hit:"Hit by the boss",dodge:"Dodge",fall:"Fall",hurt:"Below half HP",weak:"Very low HP",own:"Own move",look:"Look around",stretch:"Stretch",think:"Think",wave:"Wave",cheer:"Cheer",sit:"Sit",sleep:"Sleep"};
+const STYLE={slash:"Sword slash",bash:"Shield bash",thrust:"Lance thrust",dash:"Dash and two cuts",bolt:"Magic bolts",prayer:"Pillar of light"},ROOM={warrior:"castle",bishop:"glasshouse",shieldbearer:"gallows",wizard:"tower",thief:"market"};
+const LIST=["idle",...ANIMATIONS],S={id:"warrior",a:"idle",slow:1,both:false,t:0,from:0},calm=matchMedia("(prefers-reduced-motion: reduce)").matches;S.play=!calm;
+const title=id=>HEROES.find(h=>h[0]===baseOf(id))[1],same=id=>Object.keys(LOOKS).filter(x=>baseOf(x)===baseOf(id));
+// A block shows for shield classes, a real dodge only for the thief.
+const nameOf=(id,a)=>a==="dodge"&&LOOKS[id].kind!=="dash"?null:a==="hit"&&/bash|thrust/.test(LOOKS[id].kind)?"Block":a==="own"?"Own move":NAME[a];
+/** One moment of an animation, with a short stop between two rounds. */
+function show(c,id,a,t,x,y,s,d){if(a==="idle"){G.idle.drawIdle(c,id,x,y,s,t);return}const n=lengthOf(id,a),gap=/attack|hit|dodge|fall/.test(a)?.7:0,u=t%(n+gap);if(u<n)drawAnimation(c,id,a,u,x,y,s,d);else if(a==="fall")G.idle.drawIdle(c,"grave",x,y,s,t);else G.idle.drawIdle(c,id,x,y,s,t)}
+const size=(cv,px)=>{const w=Math.ceil(cv.clientWidth/px),h=Math.ceil(cv.clientHeight/px);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext("2d");c.clearRect(0,0,w,h);return[c,w,h]};
+for(const [id,n] of HEROES){const g=el("section"),d=el("div");g.append(el("h3","",n),d);for(const x of same(id)){const b=el("button","pick"),cv=el("canvas");cv.width=cv.height=16;const c=cv.getContext("2d");ART[x].map(wide).forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=="."){c.fillStyle=PAL[ch];c.fillRect(i,j,1,1)}}));b.dataset.id=x;b.append(cv,LOOKS[x].label);b.onclick=()=>{S.id=x;if(!nameOf(x,S.a))S.a="idle";S.from=S.t;fill()};d.append(b)}$("closet").append(g)}
+const btn=(text,f,on)=>{const b=el("button","btn",text);b.onclick=()=>{f();fill()};b.on=on;$("view").append(b)};
+btn("Compare looks of this class",()=>S.both=!S.both,()=>S.both);btn("Slow motion",()=>S.slow=S.slow<1?1:.3,()=>S.slow<1);btn("Pause",()=>S.play=!S.play,()=>!S.play);
+let tiles=[];
+function fill(){const l=LOOKS[S.id];$("name").textContent=`${title(S.id)}, ${l.label.toLowerCase()}`;$("now").textContent=nameOf(S.id,S.a);document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===S.id));document.querySelectorAll("#view .btn").forEach(b=>b.setAttribute("aria-pressed",b.on()));
+  const cols=[...new Set(ART[S.id].map(wide).join("").replace(/[.k]/g,""))].slice(0,10).map(c=>PAL[c]),li=(k,v)=>{const x=el("li");x.append(k+" ",v instanceof Node?v:el("b","",v));return x},sw=a=>{const s=el("span","sw");a.forEach(c=>{const i=el("i");i.style.background=c;s.append(i)});return s};
+  $("facts").replaceChildren(li("Attack:",STYLE[l.kind]+(l.bolts?`, ${l.bolts} at once`:"")),li("Colours:",sw(cols)),...(l.col?[li("Magic:",sw(l.col))]:[]));
+  const mine=LIST.filter(a=>nameOf(S.id,a));$("all").replaceChildren(...mine.map(a=>{const b=el("button","tile"),cv=el("canvas");cv.setAttribute("aria-hidden","true");b.append(cv,nameOf(S.id,a));b.setAttribute("aria-pressed",a===S.a);b.onclick=()=>{S.a=a;S.from=S.t;fill();$("stage").scrollIntoView({block:"nearest",behavior:calm?"auto":"smooth"})};return b}));tiles=mine.map((a,i)=>[a,$("all").children[i].firstChild]);paint()}
+function paint(){
+  const small=innerWidth<820,px=S.both?(small?3:5):small?5:7,[c,W,H]=size($("stage"),px),R=(f,a,b,w,h)=>{c.fillStyle=f;c.fillRect(Math.round(a),Math.round(b),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))},gy=H-9,th=G.themes.THEMES[ROOM[baseOf(S.id)]]??G.themes.THEMES.castle;
+  th.sky.forEach((f,i)=>{const y=i*gy/6;R(f,0,y,W,gy/6+1);if(i)for(let a=0;a<W;a+=4)R(f,a,y-2,2,2)});c.save();th.deco(R,W,gy,9,S.t,c);c.restore();R(th.ground[0],0,gy,W,9);R("#2a120c",0,gy,W,2);R(th.ground[1],0,gy+2,W,2);
+  const l=S.both?same(S.id):[S.id],u=S.t-S.from;l.forEach((id,i)=>{const x=Math.round(l.length>1?W*(i+.42)/l.length:W*.4);R("#2a120c",x-7,gy+1,14,2);show(c,id,nameOf(id,S.a)?S.a:"hit",u,x,gy+2,1,l.length>1?Math.min(24,W/l.length-34):Math.min(44,W*.6-26))});
+  for(const [a,cv] of tiles){const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;const [c,w,h]=size(cv,3);show(c,S.id,a,S.t,Math.round(w*(a==="attack"?.3:.46)),h-3,1,Math.max(2,Math.min(18,w*.7-24)))}
+}
+let last=0;function loop(ms){if(ms-last>40){const dt=Math.min(.1,(ms-last)/1000);last=ms;if(S.play){S.t+=dt*S.slow;paint()}}requestAnimationFrame(loop)}
+fill();requestAnimationFrame(loop);addEventListener("resize",paint);window.skins={S,fill};
+}
+</script></body></html>
