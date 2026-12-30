@@ -26,8 +26,9 @@ export const TIPS: Record<"all" | Mode, string[]> = {
     "A bishop raises a fallen ally by clearing a quest.",
   ],
   story: [
-    "No two runs are the same. The start, the danger and the people you meet are all random.",
+    "No two runs are the same. The start, the roads and the people you meet are all random.",
     "Friends you make on the road can open new choices at the end.",
+    "Pick who you help by the buff you need. A wizard loves a better skill, and a warrior loves harder hits.",
   ],
 };
 
@@ -52,12 +53,14 @@ export const RULES: Record<Mode, { title: string; lines: string[] }> = {
     "Fight alone or with up to two friends. Bosses get more HP for each friend.",
   ] },
   story: { title: "How the story works", lines: [
-    "Three days on the road, then one big decision. The start, the danger and the people you meet change every run.",
-    "Some choices go to a vote. More than half wins, and a tie is settled by the dice. Others belong to one player, and the turn moves around.",
-    "A choice with a percentage is a roll of a 20-sided die. A character who is good at it adds 4, and luck adds the rest.",
-    "A choice marked SQL quest is solved together. Any correct answer counts, and wrong answers cost nothing.",
-    "The party shares its hearts and gold. At zero hearts the story ends early.",
-    "Make friends. Some of them will change how it ends.",
+    "Your main quest is to reach the Demon King and beat him. It takes four days to get there.",
+    "Every day you choose a road, and someone on it who needs you. Each choice shows who it is and what they can do for you.",
+    "Everyone has a problem that only SQL can solve. The party solves it together. Any correct answer counts, and wrong answers cost nothing.",
+    "If you help someone, they give the party a buff: more HP, harder hits, better skills or a weaker Demon King.",
+    "Some choices go to a vote. More than half wins, and the dice settle a tie. Others belong to one player, and the turn moves around.",
+    "A choice with a percentage is a roll of a 20-sided die. Characters who are good at it add 4.",
+    "At 0 HP a character has fallen. If everyone falls, the story ends early. You all heal a little every morning.",
+    "The last battle works like a boss raid. Your friends decide how the story can end.",
   ] },
 };
 

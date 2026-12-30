@@ -52,8 +52,19 @@ const (
 var (
 	partyHP    = []float64{1, 1, 1.9, 2.7} // boss HP by party size
 	raidPace   = map[string]float64{"easy": 1.7, "mixed": 1.05, "medium": 0.9}
-	thiefTwice = func() bool { return rand.IntN(4) == 0 }
+	thiefTwice = func(chance float64) bool { return rand.Float64() < chance }
 )
+
+// boss is who the party fights right now.
+func (r *Room) boss() Boss {
+	if r.Mode == "story" {
+		return book.Boss
+	}
+	return bosses[r.raid.room]
+}
+
+// boon is a buff earned in story mode, as a share. It is 0 in a raid.
+func (r *Room) boon(k string) float64 { return float64(r.story.buff[k]) / 100 }
 
 func classBy(id string) Class {
 	for _, c := range classes {
@@ -93,7 +104,7 @@ func (r *Room) beginRaid(now time.Time) {
 	r.enterRoom(0, r.startAt)
 }
 func (r *Room) pace() time.Duration {
-	return time.Duration(float64(bosses[r.raid.room].Every) * raidPace[r.Level] * float64(time.Second))
+	return time.Duration(float64(r.boss().Every) * raidPace[r.Level] * (1 + r.boon("slow")) * float64(time.Second))
 }
 
 // enterRoom rests the party, wakes the fallen and brings in the next boss.
@@ -110,8 +121,8 @@ func (r *Room) enterRoom(i int, start time.Time) {
 
 // nextQuest gives a hero a quest that they have not seen and no ally is holding.
 func (r *Room) nextQuest(p *Player) {
-	lv := bosses[r.raid.room].Level
-	if r.Level == "easy" && r.raid.room < 4 {
+	lv := r.boss().Level
+	if r.Level == "easy" && (r.raid.room < 4 || r.Mode == "story") {
 		lv = "easy"
 	} else if r.Level == "medium" {
 		lv = "medium"
@@ -161,6 +172,13 @@ func (r *Room) hurt(p *Player, d int) {
 	}
 }
 func (r *Room) checkWipe() bool {
+	if r.Mode == "story" {
+		if r.allDown() {
+			r.endBoss(false)
+			return true
+		}
+		return false
+	}
 	if slices.ContainsFunc(r.players, func(p *Player) bool { return !p.down() }) {
 		return false
 	}
@@ -172,7 +190,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 	if at.After(now) {
 		now = at // the tests use their own clock
 	}
-	h, boss := &p.hero, bosses[r.raid.room]
+	h, boss, skill := &p.hero, r.boss(), 1+r.boon("skill")
 	if v.Kind == "fault" {
 		p.last[0] = &Result{v, 0}
 		p.sendRuns()
@@ -193,17 +211,17 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 	twice := false
 	switch p.Class {
 	case "warrior":
-		d = d * 14 / 10
+		d = int(math.Round(float64(d) * (1 + .4*skill)))
 	case "thief":
-		if twice = thiefTwice(); twice {
+		if twice = thiefTwice(.25 * skill); twice {
 			d *= 2
 		}
 	case "wizard":
-		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * wizardDelay))
+		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * wizardDelay * skill))
 	case "shieldbearer":
 		for _, x := range r.players {
 			if !x.down() {
-				x.hero.shield = min(60, x.hero.shield+22)
+				x.hero.shield = max(x.hero.shield, min(60, x.hero.shield+int(22*skill)))
 			}
 		}
 	case "bishop":
@@ -213,7 +231,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 				fallen = x
 				continue
 			}
-			n := min(45, x.hero.maxHP-x.hero.hp)
+			n := min(int(45*skill), x.hero.maxHP-x.hero.hp)
 			x.hero.hp += n
 			h.healed += n
 		}
@@ -223,6 +241,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 			r.event("raise", p, map[string]any{"who": fallen.Name})
 		}
 	}
+	d = int(math.Round(float64(d) * (1 + r.boon("power"))))
 	dealt := min(d, r.raid.bossHP)
 	r.raid.bossHP -= dealt
 	h.damage += dealt
@@ -233,6 +252,10 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 		return
 	}
 	r.event("bossdown", p, map[string]any{"who": boss.Name})
+	if r.Mode == "story" {
+		r.endBoss(true)
+		return
+	}
 	if r.raid.room == len(bosses)-1 {
 		r.raid.won = true
 		r.finish("victory")
@@ -256,7 +279,7 @@ func (r *Room) tickRaid(now time.Time) {
 			return
 		}
 		r.raid.nextHit = now.Add(r.pace())
-		d := bosses[r.raid.room].Hit
+		d := r.boss().Hit
 		var hit []*Player
 		seats := []int{}
 		for i, p := range r.players {

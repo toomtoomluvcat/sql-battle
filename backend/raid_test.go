@@ -62,8 +62,8 @@ func TestRaidRules(t *testing.T) {
 	}
 }
 func TestClassSkills(t *testing.T) {
-	thiefTwice = func() bool { return true }
-	defer func() { thiefTwice = func() bool { return rand.IntN(4) == 0 } }()
+	thiefTwice = func(float64) bool { return true }
+	defer func() { thiefTwice = func(float64) bool { return rand.IntN(4) == 0 } }()
 	r := party("mixed", "bishop", "shieldbearer", "wizard")
 	b, s, w := r.players[0], r.players[1], r.players[2]
 	if r.raid.bossMax != 540 {

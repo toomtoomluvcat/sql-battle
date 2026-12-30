@@ -238,5 +238,53 @@
    "awake",
    "bool"
   ]
+ ],
+ "graves": [
+  [
+   "id",
+   "int"
+  ],
+  [
+   "name",
+   "text"
+  ],
+  [
+   "hill",
+   "text"
+  ],
+  [
+   "died",
+   "int"
+  ],
+  [
+   "flowers",
+   "int"
+  ],
+  [
+   "restless",
+   "bool"
+  ]
+ ],
+ "hoard": [
+  [
+   "id",
+   "int"
+  ],
+  [
+   "owner",
+   "text"
+  ],
+  [
+   "thing",
+   "text"
+  ],
+  [
+   "weight",
+   "int"
+  ],
+  [
+   "stolen_from",
+   "text"
+  ]
  ]
 }

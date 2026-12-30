@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { ART, PAL, type Ctx } from "@/lib/sprites";
+import { ART, PAL, wide, type Ctx } from "@/lib/sprites";
 import { calm } from "@/lib/fx";
 import { moodOf, portrait, SIZE } from "@/lib/portraits";
+import { spriteOf } from "@/lib/looks";
 import { drawEmote, emoteOf } from "@/lib/emotes";
 import { paintPlace } from "./Scene";
 /** How big each character stands next to a person. */
 const BIG: Record<string, number> = { kraken: 2, dragonking: 2, demonking: 1, dragon: 1, golem: 1, guardian: 1, demon: 1, orc: .5 };
-/** NPCs that look different from the playable character of the same name. */
-const LOOK: Record<string, string> = { goblin: "cook", thief: "vex" };
-export const spriteOf = (npc: string) => LOOK[npc] ?? npc;
 export type Act = { step: number; place: string; heroes: string[]; allies: string[]; npc: string; guest: string; speaker: string; mood: string; talking: boolean; travel: string; walk: boolean; fx: string[]; feel: string[] };
 /** The side view: the party walks in from the left, the storyteller of the scene stands on the right. */
 export function Stage({ act, floor, onArrive }: { act: Act; floor: number; onArrive: () => void }) {
@@ -29,20 +27,20 @@ export function Stage({ act, floor, onArrive }: { act: Act; floor: number; onArr
       const sp = W < 150 ? 1.5 : 2, ground = Math.min(H * .7, low.current / px + 26), gy = Math.round(H - ground), walkFor = calm() ? .01 : a.travel ? 2.6 : 1.3, k = a.walk ? Math.min(1, (t - t0) / walkFor) : 1, ease = k < 1 ? 1 - (1 - k) ** 2 : 1, moving = k < .96;
       if (k >= 1 && !arrived) { arrived = true; done.current(); }
       paintPlace(c, R, W, H, Math.round(ground), a.place, t, a.walk && !a.travel ? .4 + .6 * ease : ease);
-      const who = (art: string, x: number, foot: number, s: number, lift = 0, flash = false, step = 0) => { const rows = ART[art] ?? ART.narrator, y = foot - 16 * s; R("rgba(20,8,6,.45)", x + s, foot - 1, 14 * s, 2); const X = Math.round(x), Y = Math.round(y - lift); rows.forEach((row, j) => { const top = Math.round(j * s), h = Math.round((j + 1) * s) - top; for (let i = 0; i < 16; i++) { const ch = row[i < 8 ? i : 15 - i]; if (ch === ".") continue; const l = Math.round(i * s); c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(X + l, Y + top, Math.round((i + 1) * s) - l, h); } }); if (step) R(PALE, x + (step > 1 ? 3 : 9) * s, foot - s, 4 * s, s); };
+      const who = (art: string, x: number, foot: number, s: number, lift = 0, flash = false, step = 0) => { const rows = ART[art] ?? ART.narrator, y = foot - 16 * s; R("rgba(20,8,6,.45)", x + s, foot - 1, 14 * s, 2); const X = Math.round(x), Y = Math.round(y - lift); rows.map(wide).forEach((row, j) => { const top = Math.round(j * s), h = Math.round((j + 1) * s) - top; for (let i = 0; i < 16; i++) { const ch = row[i]; if (ch === ".") continue; const l = Math.round(i * s); c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(X + l, Y + top, Math.round((i + 1) * s) - l, h); } }); if (step) R(PALE, x + (step > 1 ? 3 : 9) * s, foot - s, 4 * s, s); };
       const PALE = "rgba(20,8,6,.5)", bob = calm() ? 0 : 1, hurt = a.fx.some(f => f.startsWith("hp-")) && t - t0 < .7, shake = hurt && !calm() ? Math.sin(t * 60) * 2 : 0;
       // The person who speaks. New friends walk over and join the row in front.
       const joined = a.fx.find(f => f.startsWith("ally+"))?.slice(5), cast = [a.npc, a.guest].filter((x, i, l) => x && x !== "narrator" && l.indexOf(x) === i);
       if (`${a.speaker}${a.mood}` !== line) { line = `${a.speaker}${a.mood}`; lineAt = t; }
       const mood = moodOf(a.mood), since = t - lineAt, spots: Record<string, [number, number]> = {};
       cast.forEach((n, i) => {
-        if (n === joined || a.allies.includes(n) && a.guest !== n && n !== a.npc) return;
+        if (n === joined) return;
         const s = sp + (BIG[n] ?? 0) * (W < 150 ? .6 : 1), me = n === a.speaker, x = W * (i ? .7 : .52) - 8 * s + (1 - ease) * W * (a.walk && !a.travel ? .6 : 1);
         let lift = bob * ((t * 2.4 + i | 0) % 2), dx = 0;
         if (me && !calm()) { if (mood === "shock" && since < .35) lift += 7 * Math.sin(since / .35 * Math.PI); else if (mood === "happy") lift += Math.abs(Math.sin(t * 7)) * 3; else if (mood === "angry") dx = Math.sin(t * 38) * (since < .8 ? 1.6 : .5); else if (mood === "sad") lift = 0; else if (a.talking) lift += (t * 9 | 0) % 2; }
         who(spriteOf(n), x + dx, gy + 5, s, lift); spots[n] = [x + 8 * s + dx, gy + 5 - 16 * s - lift];
       });
-      const row = a.allies.filter(x => x !== joined || t - t0 > 1.1 || calm()), slot = (i: number) => W * .05 + i * 11 * sp * .8;
+      const row = a.allies.filter(x => x === joined ? t - t0 > 1.1 || calm() : !cast.includes(x)), slot = (i: number) => W * .05 + i * 11 * sp * .8;
       const lead = a.travel && moving ? .3 : .09, back = a.walk && !a.travel && k < .4 ? (1 - k / .4) * -W * .4 : 0, cart = a.travel === "cart" && moving, boat = a.travel === "boat" && moving;
       if (boat) { R("#2a5a7a", 0, gy + 1, W, H - gy); for (let i = 0; i < W; i += 14) R("#6fb0c4", (i - t * 40 % 14 + 14), gy + 5 + i % 3 * 5, 7, 1); }
       const ride = cart || boat ? 7 : 0, sway = boat ? Math.sin(t * 3) * 1.6 : cart ? (t * 12 | 0) % 2 : 0;

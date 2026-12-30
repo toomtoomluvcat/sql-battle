@@ -364,5 +364,1118 @@
   "ordered": true,
   "sql": "SELECT DISTINCT h.name FROM battles b JOIN heroes h ON h.id = b.hero_id JOIN monsters m ON m.id = b.monster_id WHERE m.species = 'goblin' ORDER BY h.name",
   "hint": "Join all three tables, filter on species, and use DISTINCT."
+ },
+ {
+  "slug": "wall-of-winners",
+  "topic": "wild",
+  "level": "easy",
+  "title": "The Wall of Winners",
+  "npc": "fighter",
+  "skill": "Boolean and ORDER BY",
+  "story": "The rain washed the chalk off the wall behind the pit. Forty fighters want their pay, and only the old fight book still knows who won.",
+  "about": "Each row in `battles` is one fight. `won` is true when the hero won it, and `damage` is how hard they hit.",
+  "task": "Show the id and damage of every battle that was won, the hardest hit first.",
+  "example": "Battle 10 comes first with 190 damage. Battle 7 had 410, but that fight was lost.",
+  "tables": [
+   "battles"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, damage FROM battles WHERE won ORDER BY damage DESC",
+  "hint": "won is already true or false, so WHERE won is enough. Sort with ORDER BY damage DESC."
+ },
+ {
+  "slug": "more-than-luck",
+  "topic": "wild",
+  "level": "medium",
+  "title": "More Than Luck",
+  "npc": "fighter",
+  "skill": "JOIN and HAVING",
+  "story": "Anybody can win once, says Brakka. Once is luck. She wants to paint the names of those who did it again.",
+  "about": "A hero's fights are in `battles`, linked by `hero_id`. A fight counts only when `won` is true.",
+  "task": "Show the name of every hero who won at least two battles, and the number of wins as wins, sorted by name.",
+  "example": "Aldric won battles 1 and 12, so he has 2 wins. Mirela won only one of her two fights, so she is not on the list.",
+  "tables": [
+   "heroes",
+   "battles"
+  ],
+  "ordered": true,
+  "sql": "SELECT h.name, COUNT(*) AS wins FROM heroes h JOIN battles b ON b.hero_id = h.id WHERE b.won GROUP BY h.id, h.name HAVING COUNT(*) >= 2 ORDER BY h.name",
+  "hint": "Join, keep the won fights, group by hero, then use HAVING COUNT(*) >= 2."
+ },
+ {
+  "slug": "stock-list",
+  "topic": "ships",
+  "level": "medium",
+  "title": "A List for the Tax Man",
+  "npc": "merchant",
+  "skill": "GROUP BY and HAVING",
+  "story": "The tax man taps his foot. Prosper has two hundred boxes and no list. The tax man only cares about the kinds of goods that he has plenty of.",
+  "about": "Every row in `items` is one kind of thing for sale. `kind` is the group it belongs to.",
+  "task": "For every kind with at least three items, show the kind and its highest price as top_price, sorted by kind.",
+  "example": "There are three potions, and the dearest costs 300. There are only two relics, so relics are not on the list.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT kind, MAX(price) AS top_price FROM items GROUP BY kind HAVING COUNT(*) >= 3 ORDER BY kind",
+  "hint": "Group by kind, use MAX(price), and keep the big groups with HAVING COUNT(*) >= 3."
+ },
+ {
+  "slug": "doors-to-knock-on",
+  "topic": "folk",
+  "level": "easy",
+  "title": "Doors to Knock On",
+  "npc": "courtesan",
+  "skill": "WHERE and ORDER BY",
+  "story": "Rosette has eleven envelopes and very good handwriting. She only writes to people in her own city, and she starts with the ones who have the most to give.",
+  "about": "`folk` lists people with their `town` and the `coins` they own.",
+  "task": "Show the name and coins of everyone who lives in Highspire, the richest first.",
+  "example": "Brakka has 260 coins, more than anyone else in Highspire. Nyxara is richer, but she lives in Mudport.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, coins FROM folk WHERE town = 'Highspire' ORDER BY coins DESC",
+  "hint": "Filter with WHERE town = 'Highspire', then ORDER BY coins DESC."
+ },
+ {
+  "slug": "places-on-the-map",
+  "topic": "folk",
+  "level": "easy",
+  "title": "Places the King Has Never Seen",
+  "npc": "king",
+  "skill": "DISTINCT",
+  "story": "The king has a pen, an empty map and a room full of letters. He wants to write down every town once, and then visit them all.",
+  "about": "Each person in `folk` lives in a `town`. Many people can live in the same one.",
+  "task": "List every town that somebody in folk lives in, each one only once, sorted from A to Z.",
+  "example": "Three people live in Highspire, but the king writes it on his map only once.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT DISTINCT town FROM folk ORDER BY town",
+  "hint": "SELECT DISTINCT removes the repeats."
+ },
+ {
+  "slug": "small-army",
+  "topic": "folk",
+  "level": "easy",
+  "title": "A Small Army",
+  "npc": "princess",
+  "skill": "SUM",
+  "story": "The coat with the hat on it has no opinion. Elowen does. If the strongest heroes put their gold together, how much could they buy?",
+  "about": "`heroes` lists every hero with a `level` and their `gold`.",
+  "task": "Show the total gold of all heroes of level 10 or higher, in one column named total.",
+  "example": "Six heroes are level 10 or higher. Rowan has the most gold of all, but he is only level 8, so his purse doesn't count.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT SUM(gold) AS total FROM heroes WHERE level >= 10",
+  "hint": "Filter with WHERE level >= 10, and add it up with SUM(gold) AS total."
+ },
+ {
+  "slug": "empty-chairs",
+  "topic": "folk",
+  "level": "medium",
+  "title": "Empty Chairs at the Council",
+  "npc": "princess",
+  "skill": "LEFT JOIN and COUNT",
+  "story": "Every guild gets a table in the new council. Elowen wants to know how many chairs to carry, also for the guilds where nobody is left.",
+  "about": "A hero belongs to a guild through `guild_id`. A guild without any heroes must still be on the list, with 0.",
+  "task": "Show the name of every guild and its number of heroes as members, sorted by guild name.",
+  "example": "Nobody belongs to Ashen Quill, so it has 0 members. It still gets a table.",
+  "tables": [
+   "guilds",
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT g.name, COUNT(h.id) AS members FROM guilds g LEFT JOIN heroes h ON h.guild_id = g.id GROUP BY g.id, g.name ORDER BY g.name",
+  "hint": "Use a LEFT JOIN from guilds, and count h.id, because COUNT(*) would count the empty row too."
+ },
+ {
+  "slug": "might-beat",
+  "topic": "folk",
+  "level": "easy",
+  "title": "Somebody I Might Beat",
+  "npc": "prince",
+  "skill": "WHERE and ORDER BY",
+  "story": "Prince Rowan sharpens his sword at the wrong end. He would like an opponent who is not much better than he is. Or a little worse. Or asleep.",
+  "about": "`level` in `heroes` says how good a hero is.",
+  "task": "Show the name and level of every hero below level 10, the lowest level first.",
+  "example": "Tobin is only level 6, so he comes first. Garrick is exactly level 10, and that is not below 10.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, level FROM heroes WHERE level < 10 ORDER BY level",
+  "hint": "Below 10 means level < 10."
+ },
+ {
+  "slug": "better-than-most",
+  "topic": "folk",
+  "level": "medium",
+  "title": "Better Than Most",
+  "npc": "prince",
+  "skill": "Subquery and AVG",
+  "story": "Rowan has a new plan. He will learn from anyone who is better than average. First somebody must tell him what average is.",
+  "about": "The average level of all heroes can be found with AVG(level). Compare each hero with it.",
+  "task": "Show the name and level of every hero whose level is above the average of all heroes. Highest level first, and by name when levels are equal.",
+  "example": "The average level is 10.9. Elowen is level 11, so she is just above it. Garrick is level 10, so he is not.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, level FROM heroes WHERE level > (SELECT AVG(level) FROM heroes) ORDER BY level DESC, name",
+  "hint": "Put the average in brackets: WHERE level > (SELECT AVG(level) FROM heroes)."
+ },
+ {
+  "slug": "warm-list",
+  "topic": "folk",
+  "level": "medium",
+  "title": "The Warm List",
+  "npc": "executioner",
+  "skill": "NOT EXISTS",
+  "story": "The list for tomorrow smells of smoke. Harrow thinks that some people are hunted although they never made a deal with any demon.",
+  "about": "`wanted` in `folk` is true for hunted people. Someone who made a deal has a row in `contracts`, linked by `folk_id`.",
+  "task": "Show the name of every wanted person who has no contract at all, sorted by name.",
+  "example": "Thorne is wanted, but he never signed anything. Crowe is wanted too, and he signed twice.",
+  "tables": [
+   "folk",
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name FROM folk f WHERE f.wanted AND NOT EXISTS (SELECT 1 FROM contracts c WHERE c.folk_id = f.id) ORDER BY f.name",
+  "hint": "Start with WHERE f.wanted, then add NOT EXISTS with a subquery on contracts."
+ },
+ {
+  "slug": "page-two",
+  "topic": "folk",
+  "level": "medium",
+  "title": "Page Two",
+  "npc": "revolutionary",
+  "skill": "Correlated subquery",
+  "story": "Poor is not the same everywhere, says Sabine. It depends on who lives next door. Page two is about people who have less than their neighbors.",
+  "about": "Compare the `coins` of each person with the average of everyone in the same `town`.",
+  "task": "Show the name and town of everyone who has fewer coins than the average of their own town, sorted by name.",
+  "example": "The average in Greenhollow is 82.5. Bramwen has 15 coins there, so she is on the page. Ilwen has 150, so she is not.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, f.town FROM folk f WHERE f.coins < (SELECT AVG(x.coins) FROM folk x WHERE x.town = f.town) ORDER BY f.name",
+  "hint": "The subquery needs the same town: (SELECT AVG(x.coins) FROM folk x WHERE x.town = f.town)."
+ },
+ {
+  "slug": "polite-robbery",
+  "topic": "folk",
+  "level": "easy",
+  "title": "A Polite Robbery",
+  "npc": "bandit",
+  "skill": "AND and NOT",
+  "story": "Crowe has rules. Nobody poor, and nobody who is already running from the law. The children have drawn him a list with a crayon. It is mostly drawings of hats.",
+  "about": "`coins` in `folk` is what somebody owns. `wanted` is true for people that the law is looking for.",
+  "task": "Show the name and coins of everyone who has more than 100 coins and is not wanted, the richest first.",
+  "example": "Brakka has 260 coins and nobody is after her. Nyxara has even more, but she is wanted, and that would be rude.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, coins FROM folk WHERE coins > 100 AND NOT wanted ORDER BY coins DESC",
+  "hint": "Combine two conditions with AND. NOT wanted means wanted is false."
+ },
+ {
+  "slug": "one-fire",
+  "topic": "ships",
+  "level": "medium",
+  "title": "One Fire",
+  "npc": "rebel",
+  "skill": "WHERE and GROUP BY",
+  "story": "Thorne can light one fire, on one cliff. He needs to know how many sailors would see it from each harbor. Ships at the bottom of the sea don't count.",
+  "about": "A ship is still sailing when `lost_day` is NULL. `crew` is the number of sailors on board.",
+  "task": "For every harbor, show the harbor and the total crew of its ships that are still sailing, as sailors, sorted by harbor.",
+  "example": "Pearl Quay still has two ships with 22 and 30 sailors, so 52 in all. The Old Regret is lost, so her crew is not counted.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT harbor, SUM(crew) AS sailors FROM ships WHERE lost_day IS NULL GROUP BY harbor ORDER BY harbor",
+  "hint": "First keep the ships with lost_day IS NULL, then GROUP BY harbor and use SUM(crew)."
+ },
+ {
+  "slug": "soup-for-a-hundred",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Something for the Soup",
+  "npc": "goblin",
+  "skill": "WHERE and ORDER BY",
+  "story": "A hundred goblins bang their spoons on the pot. Nib has a purse with ninety-nine coins, and he has never read a price tag in his life.",
+  "about": "`items` has everything in the shop, with its `price`.",
+  "task": "Show the name and price of every item that costs less than 100, the cheapest first.",
+  "example": "A Red Potion costs only 24, so it goes in first. The Thorn Dagger costs 150, and it would also be a very bad soup.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, price FROM items WHERE price < 100 ORDER BY price",
+  "hint": "Use WHERE price < 100 and ORDER BY price."
+ },
+ {
+  "slug": "ordinary-things",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Ordinary Things",
+  "npc": "thief",
+  "skill": "IS NULL",
+  "story": "The buyer wants things that nobody can fight with. Vex has never looked twice at things like that.",
+  "about": "`power` in `items` is NULL when a thing has no power in a fight.",
+  "task": "Show the name and price of every item that has no power, sorted by name.",
+  "example": "You can't hit anyone with a Blue Potion, so its power is NULL. Even the Rusty Sword has a power of 5.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, price FROM items WHERE power IS NULL ORDER BY name",
+  "hint": "NULL needs IS NULL. The = sign doesn't work for it."
+ },
+ {
+  "slug": "what-people-keep",
+  "topic": "wild",
+  "level": "medium",
+  "title": "What People Hold On To",
+  "npc": "thief",
+  "skill": "JOIN and HAVING",
+  "story": "Vex opens one bag after another on the roof. The same small things turn up again and again. Which ones?",
+  "about": "`bags` links a hero with an item through `item_id`. One row means that one hero carries that item.",
+  "task": "Show the name of every item that at least two heroes carry, and the number of heroes as carriers, sorted by item name.",
+  "example": "Aldric, Tobin and Garrick all carry a Rusty Sword, so it has 3 carriers. Only Rowan carries a Moonblade.",
+  "tables": [
+   "items",
+   "bags"
+  ],
+  "ordered": true,
+  "sql": "SELECT i.name, COUNT(*) AS carriers FROM items i JOIN bags b ON b.item_id = i.id GROUP BY i.id, i.name HAVING COUNT(*) >= 2 ORDER BY i.name",
+  "hint": "Join items with bags, group by item, and keep groups with HAVING COUNT(*) >= 2."
+ },
+ {
+  "slug": "little-boats",
+  "topic": "ships",
+  "level": "easy",
+  "title": "The Little Boats",
+  "npc": "kraken",
+  "skill": "WHERE and ORDER BY",
+  "story": "The great eye waits, just above the water. She wants to learn the names of all the boats that are too small for her to see.",
+  "about": "`crew` in `ships` is the number of people on board. A small crew means a small boat.",
+  "task": "Show the name and crew of every ship with fewer than 10 people on board, the smallest first.",
+  "example": "The Lucky Eel has a crew of 6, the smallest of all. The Old Regret has 11, so the Kraken can see her well.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, crew FROM ships WHERE crew < 10 ORDER BY crew",
+  "hint": "Fewer than 10 means crew < 10."
+ },
+ {
+  "slug": "cinders-pile",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Cinder's Pile",
+  "npc": "dragon",
+  "skill": "WHERE and ORDER BY",
+  "story": "Something enormous is landing on the mountain. Cinder has sat on her treasure again, and now she has to say it by heart, from the lightest thing to the heaviest.",
+  "about": "`hoard` lists treasure. `owner` is the dragon it belongs to, and `weight` is in kilos.",
+  "task": "Show the thing and weight of everything that Cinder owns, the lightest first.",
+  "example": "The left boot weighs 1 kilo, so it comes first. The anvil belongs to Vharok, so it isn't Cinder's problem.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT thing, weight FROM hoard WHERE owner = 'Cinder' ORDER BY weight",
+  "hint": "Filter with WHERE owner = 'Cinder'."
+ },
+ {
+  "slug": "whose-is-bigger",
+  "topic": "wild",
+  "level": "medium",
+  "title": "Whose Pile Is Bigger",
+  "npc": "dragon",
+  "skill": "GROUP BY, COUNT and SUM",
+  "story": "Dragons compare. They can't help it. Cinder wants to know how far behind she is, before Papa tells her.",
+  "about": "Each row in `hoard` is one thing that belongs to one `owner`.",
+  "task": "For every owner, show the owner, the number of things as things and their total weight as total, sorted by owner.",
+  "example": "Vharok has 4 things that weigh 515 kilos together. Cinder has 3, and they weigh 9. Most of that is a kettle.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT owner, COUNT(*) AS things, SUM(weight) AS total FROM hoard GROUP BY owner ORDER BY owner",
+  "hint": "One group for each owner, with COUNT(*) and SUM(weight) side by side."
+ },
+ {
+  "slug": "never-stolen",
+  "topic": "wild",
+  "level": "easy",
+  "title": "What Was Never Stolen",
+  "npc": "dragonking",
+  "skill": "IS NULL",
+  "story": "WHO IS THE THIEF, asks the Dragon King. His treasure shines in the dark, and every piece has a story. Only a few of them are good ones.",
+  "about": "`stolen_from` in `hoard` is the town that a thing was taken from. It is NULL when nobody stole it.",
+  "task": "Show the owner and thing of everything that was never stolen, sorted by thing.",
+  "example": "The cradle always belonged to the family, so its stolen_from is NULL. The bell was taken from Oakvale.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT owner, thing FROM hoard WHERE stolen_from IS NULL ORDER BY thing",
+  "hint": "Look for WHERE stolen_from IS NULL."
+ },
+ {
+  "slug": "heaviest-thing",
+  "topic": "wild",
+  "level": "medium",
+  "title": "The Heaviest Thing",
+  "npc": "dragonking",
+  "skill": "MAX by group",
+  "story": "A DRAGON SLEEPS WITH HIS HEAD ON THE HEAVIEST THING HE OWNS, says Vharok. It is a rule. He would like to know if the others follow it.",
+  "about": "Find the biggest `weight` for each `owner` in `hoard`, and then the thing that has that weight.",
+  "task": "For every owner, show the owner, their heaviest thing and its weight, sorted by owner.",
+  "example": "Vharok's heaviest thing is a bell of 400 kilos. The anvil has only 95.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT h.owner, h.thing, h.weight FROM hoard h WHERE h.weight = (SELECT MAX(x.weight) FROM hoard x WHERE x.owner = h.owner) ORDER BY h.owner",
+  "hint": "Compare each weight with the biggest one of the same owner, in a subquery."
+ },
+ {
+  "slug": "names-on-the-hill",
+  "topic": "folk",
+  "level": "easy",
+  "title": "Names on the Hill",
+  "npc": "orc",
+  "skill": "WHERE and ORDER BY",
+  "story": "Gruk holds the nail, and the hammer is ready. He starts with Crow Hill, because the wind is worst there. The oldest ones go on top.",
+  "about": "Each row in `graves` is one grave. `hill` is where it is, and `died` is the year.",
+  "task": "Show the name and died of everyone who is buried on Crow Hill, the earliest year first.",
+  "example": "Old Tam died in the year 212, before the others on that hill. Bertil lies on the Grey Shore, so Gruk will write that name another day.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, died FROM graves WHERE hill = 'Crow Hill' ORDER BY died",
+  "hint": "Filter with WHERE hill = 'Crow Hill', then ORDER BY died."
+ },
+ {
+  "slug": "voices-for-the-wall",
+  "topic": "folk",
+  "level": "medium",
+  "title": "Voices for a Choir",
+  "npc": "orc",
+  "skill": "GROUP BY and two sorts",
+  "story": "The wall is for everybody, says Gruk. So is the choir. How many voices does it have from each people?",
+  "about": "Every person in `folk` has a `race`. Count them.",
+  "task": "Show every race and its number of people as voices. Most voices first, and by race when the numbers are equal.",
+  "example": "There are 9 humans, so they come first. All the others have one voice each, so they are sorted by name.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT race, COUNT(*) AS voices FROM folk GROUP BY race ORDER BY voices DESC, race",
+  "hint": "You can sort by two things: ORDER BY voices DESC, race."
+ },
+ {
+  "slug": "still-out-there",
+  "topic": "wild",
+  "level": "medium",
+  "title": "Still Out There",
+  "npc": "druid",
+  "skill": "NOT EXISTS",
+  "story": "Bramwen puts her ear to the ground. Some beasts have been beaten and went home. Some were never beaten, and they are still walking around.",
+  "about": "A beast was beaten when `battles` has a row with its `monster_id` where `won` is true.",
+  "task": "Show the name and lair of every monster that nobody has ever beaten, sorted by name.",
+  "example": "Ember fought Mirela, but Mirela lost. So nobody has beaten Ember. Mossback lost to Mirela on day 5.",
+  "tables": [
+   "monsters",
+   "battles"
+  ],
+  "ordered": true,
+  "sql": "SELECT m.name, m.lair FROM monsters m WHERE NOT EXISTS (SELECT 1 FROM battles b WHERE b.monster_id = m.id AND b.won) ORDER BY m.name",
+  "hint": "NOT EXISTS with a subquery that looks for a won battle against this monster."
+ },
+ {
+  "slug": "something-sharp",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Something Sharp",
+  "npc": "elf",
+  "skill": "WHERE and ORDER BY",
+  "story": "Ilwen looks into your bag and closes it again, slowly. She would like to see a list of real weapons, please.",
+  "about": "The `kind` of an item in `items` can be weapon, armor, potion or relic.",
+  "task": "Show the name and power of every weapon, the strongest first.",
+  "example": "The Moonblade has a power of 38. The Dragon Plate has even more, but it is armor.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, power FROM items WHERE kind = 'weapon' ORDER BY power DESC",
+  "hint": "Filter with WHERE kind = 'weapon'."
+ },
+ {
+  "slug": "oldest-stones",
+  "topic": "folk",
+  "level": "medium",
+  "title": "The Oldest Stones",
+  "npc": "elf",
+  "skill": "MIN by group",
+  "story": "Elves are buried first, says Ilwen, because we were here first. If her brother is on one of these hills, then he has the oldest stone there.",
+  "about": "For each `hill` in `graves`, look for the earliest year in `died`.",
+  "task": "For every hill, show the hill, the name on its oldest grave and the year died, sorted by hill.",
+  "example": "The oldest grave on the Grey Shore belongs to Fen Otter, from the year 120. Nameless came 30 years later.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT g.hill, g.name, g.died FROM graves g WHERE g.died = (SELECT MIN(x.died) FROM graves x WHERE x.hill = g.hill) ORDER BY g.hill",
+  "hint": "The oldest is MIN(died) of the same hill. Use a subquery."
+ },
+ {
+  "slug": "bridges-to-avoid",
+  "topic": "wild",
+  "level": "easy",
+  "title": "Places to Avoid",
+  "npc": "darkelf",
+  "skill": "WHERE",
+  "story": "Nyxara plans her route with a pin and a candle. A small beast is only bad luck. A big one is the end of the road.",
+  "about": "`hp` in `monsters` says how strong a beast is, and `lair` says where it lives.",
+  "task": "Show the name and lair of every monster with at least 100 HP, sorted by name.",
+  "example": "Mossback has 180 HP and lives at the Rotten Bridge. Nib lives there too, but Nib is only dangerous with a spoon.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, lair FROM monsters WHERE hp >= 100 ORDER BY name",
+  "hint": "At least 100 means hp >= 100."
+ },
+ {
+  "slug": "who-owes-the-dark",
+  "topic": "contracts",
+  "level": "medium",
+  "title": "Who Owes the Dark",
+  "npc": "darkelf",
+  "skill": "JOIN and SUM",
+  "story": "Nobody below has ever seen the whole sum. They only feel it. Nyxara puts down a pencil, and for once she isn't joking.",
+  "about": "A debt in `contracts` is still open when `paid` is false. `folk_id` says who has to pay the `price`.",
+  "task": "Show the name of everyone with open debts and the sum of those prices as debt, the largest debt first.",
+  "example": "Crowe has two open contracts, for 90 and 55, so he owes 145. Rosette has already paid.",
+  "tables": [
+   "folk",
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, SUM(c.price) AS debt FROM folk f JOIN contracts c ON c.folk_id = f.id WHERE NOT c.paid GROUP BY f.id, f.name ORDER BY debt DESC",
+  "hint": "Join, keep only the rows that are NOT paid, group by person and sum the price."
+ },
+ {
+  "slug": "cant-sleep",
+  "topic": "folk",
+  "level": "easy",
+  "title": "The Ones Who Can't Sleep",
+  "npc": "necromancer",
+  "skill": "Boolean",
+  "story": "Mortimer has a lantern, a lullaby and a bag of very small pillows. Now he only needs to know where to go.",
+  "about": "`restless` in `graves` is true for the ones who can't sleep.",
+  "task": "Show the name and hill of everyone who is restless, sorted by name.",
+  "example": "Ida Vane turns around all night on Crow Hill. Bertil sleeps like a stone, under a stone.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, hill FROM graves WHERE restless ORDER BY name",
+  "hint": "restless is already true or false, so WHERE restless is enough."
+ },
+ {
+  "slug": "hills-without-flowers",
+  "topic": "folk",
+  "level": "medium",
+  "title": "Hills Without Flowers",
+  "npc": "necromancer",
+  "skill": "SUM and HAVING",
+  "story": "The dead don't mind the dark, says Mortimer. They mind when nobody comes. Some of these hills get very few flowers.",
+  "about": "`flowers` in `graves` is the number of flowers on one grave. Add them up for each hill.",
+  "task": "Show every hill that has fewer than 10 flowers in all, and the sum as flowers, sorted by hill.",
+  "example": "Lantern Rise has 7 flowers in all, and the Grey Shore only 2. Crow Hill has 12, so somebody still visits.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT hill, SUM(flowers) AS flowers FROM graves GROUP BY hill HAVING SUM(flowers) < 10 ORDER BY hill",
+  "hint": "A condition on a sum goes in HAVING, not in WHERE."
+ },
+ {
+  "slug": "old-places",
+  "topic": "wild",
+  "level": "medium",
+  "title": "The Old Places",
+  "npc": "guardian",
+  "skill": "GROUP BY and HAVING",
+  "story": "The Warden can feel them in its roots, more than one in the same hole. It wants to know the strongest beast in every place where they gather.",
+  "about": "Beasts live together when they have the same `lair` in `monsters`.",
+  "task": "For every lair with at least two monsters, show the lair and the highest hp in it as strongest, sorted by lair.",
+  "example": "Mossback and Nib share the Rotten Bridge, and the stronger one has 180 HP. Ember lives alone, so Ashen Peak is not on the list.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT lair, MAX(hp) AS strongest FROM monsters GROUP BY lair HAVING COUNT(*) >= 2 ORDER BY lair",
+  "hint": "Group by lair, use MAX(hp), and HAVING COUNT(*) >= 2."
+ },
+ {
+  "slug": "just-a-joke",
+  "topic": "contracts",
+  "level": "easy",
+  "title": "Just a Joke",
+  "npc": "trickster",
+  "skill": "WHERE and ORDER BY",
+  "story": "If it cost sixty or less, says Mister Grin, it was a joke. Probably. He is chewing on his own sleeve.",
+  "about": "Every row in `contracts` is one deal. `demon` made it, and `price` is what it costs.",
+  "task": "Show the demon and price of every contract that costs 60 or less, the cheapest first.",
+  "example": "Zhul once made a deal for only 25. Malgrath took 300 for his, and that was not a joke.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT demon, price FROM contracts WHERE price <= 60 ORDER BY price",
+  "hint": "60 or less means price <= 60."
+ },
+ {
+  "slug": "three-piles",
+  "topic": "contracts",
+  "level": "medium",
+  "title": "Three Piles",
+  "npc": "trickster",
+  "skill": "CASE",
+  "story": "Two piles, says Mister Grin. No, three. The jokes, the fair ones, and the ones that he doesn't want to talk about.",
+  "about": "Look at the `price` of each row in `contracts`. Below 60 is a joke, from 60 to 149 is fair, and everything else is cruel.",
+  "task": "Show the id of every contract and a column named pile with the text joke, fair or cruel, sorted by id.",
+  "example": "Contract 1 cost 40, so it is a joke. Contract 6 cost 150, and that is already cruel.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, CASE WHEN price < 60 THEN 'joke' WHEN price < 150 THEN 'fair' ELSE 'cruel' END AS pile FROM contracts ORDER BY id",
+  "hint": "CASE WHEN price < 60 THEN 'joke' WHEN price < 150 THEN 'fair' ELSE 'cruel' END."
+ },
+ {
+  "slug": "the-other-wall",
+  "topic": "wild",
+  "also": true,
+  "level": "easy",
+  "title": "The Other Wall",
+  "npc": "fighter",
+  "skill": "Boolean",
+  "story": "There is a second wall, round the back, where nobody goes. Brakka wants to put the lost fights on it. Losing hurts more, she says, so it should count too.",
+  "about": "`won` in `battles` is false when the hero lost the fight.",
+  "task": "Show the id and day of every battle that was lost, sorted by id.",
+  "example": "Battle 3 on day 2 was lost, so it belongs on this wall. Battle 1 was won, so it stays on the front.",
+  "tables": [
+   "battles"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, day FROM battles WHERE NOT won ORDER BY id",
+  "hint": "NOT won means that won is false."
+ },
+ {
+  "slug": "bottles-first",
+  "topic": "ships",
+  "also": true,
+  "level": "easy",
+  "title": "Bottles First",
+  "npc": "merchant",
+  "skill": "WHERE and ORDER BY",
+  "story": "If the tax man takes everything, says Prosper, then at least the sick should keep their medicine. The cheap bottles break most easily, so they go in first.",
+  "about": "Things to drink have the `kind` potion in `items`.",
+  "task": "Show the name and price of every potion, the cheapest first.",
+  "example": "The Red Potion costs 24 and goes in first. The Holy Censer is a relic, and it tastes terrible.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, price FROM items WHERE kind = 'potion' ORDER BY price",
+  "hint": "Filter with WHERE kind = 'potion'."
+ },
+ {
+  "slug": "eleven-tickets",
+  "topic": "ships",
+  "also": true,
+  "level": "easy",
+  "title": "Eleven Tickets",
+  "npc": "courtesan",
+  "skill": "IS NULL",
+  "story": "There are eleven women, and there is one foggy night. Rosette needs a ship that is still afloat. She has heard enough promises about the other kind.",
+  "about": "`lost_day` in `ships` is NULL while a ship is still sailing.",
+  "task": "Show the name and harbor of every ship that is still sailing, sorted by name.",
+  "example": "Barnacle Bess is still sailing, and she comes first by name. The Salt Maiden went down on day 3.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, harbor FROM ships WHERE lost_day IS NULL ORDER BY name",
+  "hint": "A ship that is still sailing has lost_day IS NULL."
+ },
+ {
+  "slug": "letters-far-away",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "Letters to Far Away",
+  "npc": "king",
+  "skill": "Not equal",
+  "story": "The people in the capital can shout at the palace. The others had to write. So the king wants to answer the ones who don't live in Highspire first.",
+  "about": "`town` in `folk` says where somebody lives.",
+  "task": "Show the name and town of everyone who does not live in Highspire, sorted by name.",
+  "example": "Bramwen lives in Greenhollow, so she gets a letter. Harrow lives in Highspire and can simply knock.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, town FROM folk WHERE town <> 'Highspire' ORDER BY name",
+  "hint": "Not equal is written <> in SQL."
+ },
+ {
+  "slug": "through-the-wardrobe",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "Through the Wardrobe",
+  "npc": "princess",
+  "skill": "WHERE",
+  "story": "The secret council has one princess, one maid and one coat. Elowen would like a few more people with arms in their sleeves. They have to live close by, because the wardrobe is narrow.",
+  "about": "`home` in `heroes` is the town where a hero lives, and `class` is what they do.",
+  "task": "Show the name and class of every hero whose home is Highspire, sorted by name.",
+  "example": "Seraphine lives in Highspire, and she is a bishop. Borin would be great, but he lives in Stonegate.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, class FROM heroes WHERE home = 'Highspire' ORDER BY name",
+  "hint": "Filter with WHERE home = 'Highspire'."
+ },
+ {
+  "slug": "a-smaller-sword",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "A Smaller Sword",
+  "npc": "prince",
+  "skill": "AND",
+  "story": "The nice sword is taller than he is. Rowan has put it in the umbrella stand. He has a bit less than 200 coins of his own, and he doesn't want to ask his father.",
+  "about": "`items` has a `kind` and a `price` for everything in the shop.",
+  "task": "Show the name and price of every weapon that costs less than 200, the cheapest first.",
+  "example": "The Rusty Sword costs 40. The Moonblade is a weapon too, but it costs 620, and it bites.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, price FROM items WHERE kind = 'weapon' AND price < 200 ORDER BY price",
+  "hint": "Two conditions: kind = 'weapon' AND price < 200."
+ },
+ {
+  "slug": "only-one-more",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "Only One More",
+  "npc": "executioner",
+  "skill": "COUNT",
+  "story": "Harrow has always looked at one name at a time. That was the trick. Tonight he wants to know how many there really are.",
+  "about": "`wanted` in `folk` is true for everyone on the list.",
+  "task": "Count all the people who are wanted, in one column named hunted.",
+  "example": "Four people in the land are wanted. The answer is only one row with one number.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT COUNT(*) AS hunted FROM folk WHERE wanted",
+  "hint": "COUNT(*) counts rows, and AS hunted gives the column its name."
+ },
+ {
+  "slug": "thin-tea",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "Thin Tea",
+  "npc": "revolutionary",
+  "skill": "WHERE",
+  "story": "You can't print people whom you've never met, says Sabine. She puts on her coat, the one with the ink on it, and takes a list of those who have almost nothing.",
+  "about": "`folk` says who somebody is: their `name`, their `job` and the `coins` they own.",
+  "task": "Show the name and job of everyone who has fewer than 50 coins, sorted by name.",
+  "example": "Bramwen is a druid with only 15 coins. Thorne has 60, so his tea is a little less thin.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, job FROM folk WHERE coins < 50 ORDER BY name",
+  "hint": "Fewer than 50 means coins < 50. You can filter by a column that you don't show."
+ },
+ {
+  "slug": "honest-work",
+  "topic": "ships",
+  "also": true,
+  "level": "easy",
+  "title": "Honest Work",
+  "npc": "bandit",
+  "skill": "DISTINCT",
+  "story": "Somebody has to carry all those boxes, says the girl with the carrot. Crowe has never thought about it like that. What is there to carry, anyway?",
+  "about": "`cargo` in `ships` is what a ship brings into the harbor. Many ships carry the same thing.",
+  "task": "List every kind of cargo only once, sorted from A to Z.",
+  "example": "Two ships carry wine, but wine is on the list only once.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT DISTINCT cargo FROM ships ORDER BY cargo",
+  "hint": "SELECT DISTINCT cargo shows each one once."
+ },
+ {
+  "slug": "bread-for-everyone",
+  "topic": "ships",
+  "also": true,
+  "level": "easy",
+  "title": "Bread for Everyone",
+  "npc": "rebel",
+  "skill": "SUM",
+  "story": "If they all come at once, says Thorne, then they'll all be hungry at once. He would like to have enough bread this time. How many sailors are there, on all ships together?",
+  "about": "`crew` in `ships` is the number of sailors on one ship.",
+  "task": "Add up the crew of all ships, in one column named sailors.",
+  "example": "All nine crews together make 129 sailors. That is a lot of bread.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT SUM(crew) AS sailors FROM ships",
+  "hint": "SUM(crew) adds up a whole column. Name it with AS sailors."
+ },
+ {
+  "slug": "one-bowl-each",
+  "topic": "wild",
+  "also": true,
+  "level": "easy",
+  "title": "One Bowl Each",
+  "npc": "goblin",
+  "skill": "COUNT",
+  "story": "The hundred are only the small ones. The important cousins come with names. Nib has to put out the good bowls for them, and there must not be one too few.",
+  "about": "`species` in `monsters` says what somebody is.",
+  "task": "Count all the goblins, in one column named bowls.",
+  "example": "There are four goblins on the list, so Nib needs four good bowls. Trolls bring their own.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT COUNT(*) AS bowls FROM monsters WHERE species = 'goblin'",
+  "hint": "Use COUNT(*) with WHERE species = 'goblin'."
+ },
+ {
+  "slug": "the-brass-key",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "The Brass Key",
+  "npc": "thief",
+  "skill": "WHERE",
+  "story": "The house is gone, but people move. Vex remembers that the lady had family by the sea, in Mudport. Vex would rather steal a dragon than knock on a door.",
+  "about": "`folk` has the `town` and the `job` of everybody.",
+  "task": "Show the name and job of everyone who lives in Mudport, sorted by name.",
+  "example": "Mortimer lives in Mudport, and he is a necromancer. That is probably the wrong door. Probably.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, job FROM folk WHERE town = 'Mudport' ORDER BY name",
+  "hint": "Filter with WHERE town = 'Mudport'."
+ },
+ {
+  "slug": "names-in-the-water",
+  "topic": "ships",
+  "also": true,
+  "level": "easy",
+  "title": "Names in the Water",
+  "npc": "kraken",
+  "skill": "Comparison",
+  "story": "Before she learns the living ones, the Kraken wants to say sorry to the others. She remembers a week of bad dreams. It ended on day five.",
+  "about": "`lost_day` in `ships` is the day when a ship was lost. It is NULL for the ships that are still sailing.",
+  "task": "Show the name and lost_day of every ship that was lost before day 5, the earliest first.",
+  "example": "The Lucky Eel was lost on day 2. The Old Regret was lost on day 5 exactly, and that is not before day 5.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, lost_day FROM ships WHERE lost_day < 5 ORDER BY lost_day",
+  "hint": "WHERE lost_day < 5 is enough. A NULL is never smaller than anything."
+ },
+ {
+  "slug": "back-to-oakvale",
+  "topic": "wild",
+  "also": true,
+  "level": "easy",
+  "title": "Back to Oakvale",
+  "npc": "dragon",
+  "skill": "WHERE",
+  "story": "Cinder has an idea. A hoard is much easier to count when it's smaller. And the people in Oakvale have looked so sad since last spring.",
+  "about": "`stolen_from` in `hoard` is the town where a thing was taken.",
+  "task": "Show the thing and owner of everything that was stolen from Oakvale, sorted by thing.",
+  "example": "The bell was taken from Oakvale, and Vharok has it now. The harp comes from Highspire, so it stays where it is.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT thing, owner FROM hoard WHERE stolen_from = 'Oakvale' ORDER BY thing",
+  "hint": "Filter with WHERE stolen_from = 'Oakvale'."
+ },
+ {
+  "slug": "how-heavy-is-it",
+  "topic": "wild",
+  "also": true,
+  "level": "easy",
+  "title": "How Heavy Is It",
+  "npc": "dragonking",
+  "skill": "SUM and AND",
+  "story": "HE CALLS THEM THIEVES, says the Dragon King. THEN PUT MY OWN THEFTS ON THE SCALE. ALL OF THEM. I WANT TO KNOW WHAT IT WEIGHS.",
+  "about": "In `hoard`, a thing was stolen when `stolen_from` is not NULL. Only count what belongs to Vharok.",
+  "task": "Add up the weight of everything that Vharok owns and that was stolen, in one column named total.",
+  "example": "The crown, the bell and the anvil were stolen, and they weigh 507 kilos. The cradle was always his, so it isn't counted.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT SUM(weight) AS total FROM hoard WHERE owner = 'Vharok' AND stolen_from IS NOT NULL",
+  "hint": "Two conditions: owner = 'Vharok' AND stolen_from IS NOT NULL. Then SUM(weight)."
+ },
+ {
+  "slug": "before-the-moss",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "Before the Moss",
+  "npc": "orc",
+  "skill": "WHERE and ORDER BY",
+  "story": "Moss is slow, but it always wins, says Gruk. The oldest stones must be read today. The young ones can wait until the soup is ready.",
+  "about": "`died` in `graves` is a year. A smaller number is longer ago.",
+  "task": "Show the name and died of everyone who died before the year 200, the earliest first.",
+  "example": "Fen Otter died in the year 120, before anyone else here. Old Tam died in 212, so his stone can wait.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, died FROM graves WHERE died < 200 ORDER BY died",
+  "hint": "Before 200 means died < 200."
+ },
+ {
+  "slug": "heavy-ones-first",
+  "topic": "golems",
+  "also": true,
+  "level": "easy",
+  "title": "The Heavy Ones First",
+  "npc": "golem",
+  "skill": "WHERE and ORDER BY",
+  "story": "IF THE BRIDGE BREAKS, says Seven, IT SHOULD BREAK UNDER SOMEONE WHO CAN SWIM. The heavy ones have talked about it. None of them can swim. They still want to go first.",
+  "about": "`weight` in `golems` is in kilos.",
+  "task": "Show the name and weight of every golem that weighs more than 500 kilos, the heaviest first.",
+  "example": "Anvil weighs 1200 kilos and goes first. Teacup weighs 45, and gets carried.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, weight FROM golems WHERE weight > 500 ORDER BY weight DESC",
+  "hint": "Use WHERE weight > 500, and DESC for the heaviest first."
+ },
+ {
+  "slug": "clay-footprints",
+  "topic": "golems",
+  "also": true,
+  "level": "easy",
+  "title": "Clay Footprints",
+  "npc": "golemancer",
+  "skill": "WHERE",
+  "story": "In the morning there are small wet footprints on the stairs. Stone doesn't leave marks like that. Neither does oak.",
+  "about": "`material` in `golems` says what a golem is made of, and `awake` says if it can walk around.",
+  "task": "Show the name and awake of every golem made of clay, sorted by name.",
+  "example": "Button is made of clay, and Button is awake. That's one suspect. Old Door is made of oak.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, awake FROM golems WHERE material = 'clay' ORDER BY name",
+  "hint": "Filter with WHERE material = 'clay', and show the awake column."
+ },
+ {
+  "slug": "small-and-frightened",
+  "topic": "wild",
+  "also": true,
+  "level": "easy",
+  "title": "Small and Frightened",
+  "npc": "druid",
+  "skill": "WHERE and ORDER BY",
+  "story": "The big ones won't talk until the small ones have been fed, says Bramwen. The hunters' price list tells her who is small. Nobody pays much for them.",
+  "about": "`bounty` in `monsters` is what hunters get for a beast. A small bounty means a small beast.",
+  "task": "Show the name and bounty of every monster with a bounty below 100, the lowest first.",
+  "example": "Nib is worth only 40, the least of all. Ember is worth 2000, and will have to wait.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, bounty FROM monsters WHERE bounty < 100 ORDER BY bounty",
+  "hint": "Use WHERE bounty < 100 and ORDER BY bounty."
+ },
+ {
+  "slug": "nobody-visits",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "Nobody Visits",
+  "npc": "elf",
+  "skill": "WHERE",
+  "story": "If anyone knew who he was, they would bring him flowers, says Ilwen. So he must be one of those with none. She says it as if it was a simple sum.",
+  "about": "`flowers` in `graves` is the number of flowers on a grave.",
+  "task": "Show the name and hill of every grave with no flowers at all, sorted by name.",
+  "example": "Bertil has 0 flowers, on the Grey Shore. Fen Otter has 2, so somebody still comes.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, hill FROM graves WHERE flowers = 0 ORDER BY name",
+  "hint": "No flowers means flowers = 0. It is a number here, not NULL."
+ },
+ {
+  "slug": "wet-ink",
+  "topic": "contracts",
+  "also": true,
+  "level": "easy",
+  "title": "Wet Ink",
+  "npc": "darkelf",
+  "skill": "Comparison",
+  "story": "The old deals are dry as stone. But the new ones are only a few days old, and Nyxara has noticed something about demon ink. It dries very slowly.",
+  "about": "`day` in `contracts` is the day when it was signed.",
+  "task": "Show the id and demon of every contract that was signed on day 4 or later, sorted by id.",
+  "example": "Contract 5 was signed on day 4, so its ink is still wet. Contract 4 is from day 3, and it is too late for that one.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, demon FROM contracts WHERE day >= 4 ORDER BY id",
+  "hint": "Day 4 or later means day >= 4."
+ },
+ {
+  "slug": "first-and-last",
+  "topic": "folk",
+  "also": true,
+  "level": "easy",
+  "title": "The First and the Last",
+  "npc": "necromancer",
+  "skill": "MIN and MAX",
+  "story": "A lullaby has to fit, says Mortimer. You can't sing a new song to old bones. He needs to know how far back he has to go, and where he can stop.",
+  "about": "`died` in `graves` is a year.",
+  "task": "Show the earliest year as first and the latest year as last, in one row.",
+  "example": "The earliest year is 120 and the latest is 341. That is 221 years of songs.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT MIN(died) AS first, MAX(died) AS last FROM graves",
+  "hint": "Use MIN(died) and MAX(died) in the same SELECT."
+ },
+ {
+  "slug": "three-worst-itches",
+  "topic": "wild",
+  "also": true,
+  "level": "easy",
+  "title": "The Three Worst Itches",
+  "npc": "guardian",
+  "skill": "LIMIT",
+  "story": "IT ITCHES EVERYWHERE, says the Warden, BUT IN THREE PLACES IT ITCHES LOUDLY. Those must be the strongest ones.",
+  "about": "`hp` in `monsters` says how strong a beast is.",
+  "task": "Show the name and hp of the three strongest monsters, the strongest first.",
+  "example": "Ember has 900 HP, more than anyone else. Old Hollow has only 70, so it is hardly a tickle.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, hp FROM monsters ORDER BY hp DESC LIMIT 3",
+  "hint": "Sort with ORDER BY hp DESC, then add LIMIT 3."
+ },
+ {
+  "slug": "four-neat-piles",
+  "topic": "contracts",
+  "also": true,
+  "level": "easy",
+  "title": "Four Neat Piles",
+  "npc": "demon",
+  "skill": "GROUP BY",
+  "story": "There's a rule, says Zhul. Every demon has to sort out their own paperwork. In nine hundred years nobody has ever told them how much of it is theirs.",
+  "about": "`demon` in `contracts` is the one who made the deal.",
+  "task": "Show every demon and the number of their contracts as deals, sorted by demon.",
+  "example": "Zhul made three deals himself. He would like you not to mention that.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT demon, COUNT(*) AS deals FROM contracts GROUP BY demon ORDER BY demon",
+  "hint": "GROUP BY demon makes one row for each demon, and COUNT(*) counts their deals."
+ },
+ {
+  "slug": "the-glass-box",
+  "topic": "contracts",
+  "also": true,
+  "level": "easy",
+  "title": "The Glass Box",
+  "npc": "scholar",
+  "skill": "ORDER BY and LIMIT",
+  "story": "People show you what they fear by what they lock away, says Quillon. The Demon King keeps his most expensive deal in a glass box. Which one is it?",
+  "about": "`price` in `contracts` is what somebody paid.",
+  "task": "Show the id and price of the most expensive contract.",
+  "example": "Contract 4 cost 300, twice as much as the next one. Only one row, please. It is a small box.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, price FROM contracts ORDER BY price DESC LIMIT 1",
+  "hint": "Sort by price DESC, and keep only the first row with LIMIT 1."
+ },
+ {
+  "slug": "one-door-after-another",
+  "topic": "contracts",
+  "also": true,
+  "level": "easy",
+  "title": "One Door After Another",
+  "npc": "trickster",
+  "skill": "BETWEEN",
+  "story": "The cheap ones were jokes, and the terrible ones were not his. It's the ones in the middle, says Mister Grin. Those hurt people, and he laughed.",
+  "about": "Look at the `price` in `contracts`. In the middle means from 50 to 100, and both of these count as well.",
+  "task": "Show the id and price of every contract that costs from 50 to 100, sorted by id.",
+  "example": "Contract 2 cost 90, so that is the first door. Contract 1 cost only 40, and they still tell that joke at parties.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, price FROM contracts WHERE price BETWEEN 50 AND 100 ORDER BY id",
+  "hint": "Use price BETWEEN 50 AND 100. Both ends are included."
+ },
+ {
+  "slug": "his-own-hand",
+  "topic": "contracts",
+  "also": true,
+  "level": "easy",
+  "title": "In His Own Hand",
+  "npc": "demonking",
+  "skill": "WHERE",
+  "story": "The Demon King pushes a book across the long table, and a pen that is warm. All of these are his own deals, he says. Everyone was very happy. You are allowed to look, but only once.",
+  "about": "`demon` in `contracts` is who made the deal, and `price` is what it cost.",
+  "task": "Show the id and price of every contract made by Malgrath, sorted by id.",
+  "example": "Contract 4 is his, and it cost 300. All the others are signed by somebody else.",
+  "tables": [
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, price FROM contracts WHERE demon = 'Malgrath' ORDER BY id",
+  "hint": "Filter with WHERE demon = 'Malgrath'."
  }
 ]

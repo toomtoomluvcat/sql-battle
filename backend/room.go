@@ -165,7 +165,11 @@ func worth(q int, elapsed time.Duration) int {
 func (r *Room) settle(p *Player, q int, v Verdict, at time.Time) {
 	if r.Mode == "story" {
 		if r.Phase == "battle" {
-			r.settleStory(p, v, at)
+			if r.story.kind != "boss" {
+				r.settleStory(p, v, at)
+			} else if !p.down() {
+				r.settleRaid(p, v, at)
+			}
 		}
 		return
 	}
@@ -483,7 +487,7 @@ func (r *Room) run(p *Player, q int, sql string) string {
 	case r.Phase != "battle" || q < 0 || (r.Mode == "duel" && q >= len(r.quests)) || (r.solo() && q != 0):
 		r.mu.Unlock()
 		return "The battle isn't running."
-	case r.Mode == "raid" && p.down():
+	case (r.Mode == "raid" || r.story.kind == "boss") && p.down():
 		r.mu.Unlock()
 		return "You have fallen. An ally can raise you, or you wake in the next room."
 	case p.got[q] > 0:

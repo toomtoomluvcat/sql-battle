@@ -11,6 +11,7 @@ var dataFS embed.FS
 type Quest struct {
 	Slug    string   `json:"slug"`
 	Topic   string   `json:"topic"` // story mode only
+	Also    bool     `json:"also"`  // the second quest of a character
 	Level   string   `json:"level"`
 	Title   string   `json:"title"`
 	NPC     string   `json:"npc"`
@@ -34,7 +35,7 @@ var (
 	world       rowsByTable // the rows players see
 	trial       rowsByTable // a hidden second copy with other rows
 	ddl         string
-	tables      = []string{"guilds", "heroes", "items", "bags", "monsters", "battles", "folk", "ships", "contracts", "golems"}
+	tables      = []string{"guilds", "heroes", "items", "bags", "monsters", "battles", "folk", "ships", "contracts", "golems", "graves", "hoard"}
 )
 
 func init() {

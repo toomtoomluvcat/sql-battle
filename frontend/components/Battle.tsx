@@ -7,6 +7,8 @@ import type { Quest, Table } from "@/lib/types";
 import { THEMES, placeOf } from "@/lib/themes";
 import { logLine } from "@/lib/battleLog";
 import { bossTip } from "@/lib/tips";
+import { boonText } from "@/lib/boons";
+import { spriteOf } from "@/lib/looks";
 import { Sprite, Tip, clock, left, useNow } from "./Bits";
 import { Editor } from "./Editor";
 import { useSplits } from "./splits";
@@ -26,8 +28,10 @@ export function Tables({ quest }: { quest: Quest }) {
 export function Rows({ quest }: { quest: Quest }) {
   return <>{quest.order.map(t => <div className="tbl" key={t}><b>{t}</b><Grid t={{ cols: quest.tables[t].cols.map(c => c[0]), rows: quest.tables[t].rows }} /></div>)}</>;
 }
+/** The boss in front of the party: one of the raid, or the Demon King. */
+function useBoss() { return useApp(s => s.game.match!.mode === "story" ? s.game.tale?.boss : s.game.bosses[s.game.match!.raid.room]); }
 function RaidHud() {
-  const m = useApp(s => s.game.match)!, bosses = useApp(s => s.game.bosses), b = bosses[m.raid.room]; if (!b) return null;
+  const m = useApp(s => s.game.match)!, b = useBoss(); if (!b) return null;
   return <div className="hud raid"><Scene px={2} ground={8} theme={b.place} boss={b.id} fighters={m.players.map(p => p.hp > 0 ? p.avatar : "grave")} className="arena" />
     <div className="in"><ul className="party">{m.players.map((p, i) => <li key={i} className={p.hp > 0 ? "" : "out"}><span className="hp" role="meter" aria-label={`${p.name} HP`} aria-valuenow={p.hp} aria-valuemax={p.maxHp || 1}><i style={{ width: `${p.maxHp ? p.hp / p.maxHp * 100 : 0}%` }} /><em><b>{p.name}</b> {p.gone ? "Left" : p.hp > 0 ? `${p.hp}/${p.maxHp}${p.armor ? ` +${p.armor}` : ""}` : "Fallen"}</em></span></li>)}</ul>
       <div className="bossbar"><b>{b.name}</b><span className="hp" role="meter" aria-label="Boss HP" aria-valuenow={m.raid.bossHp} aria-valuemax={m.raid.bossMax}><i style={{ width: `${m.raid.bossHp / m.raid.bossMax * 100}%` }} /><em>{m.raid.bossHp}/{m.raid.bossMax}</em></span></div></div></div>;
@@ -39,7 +43,11 @@ function Logs() {
 }
 function Skill() {
   const m = useApp(s => s.game.match)!, classes = useApp(s => s.game.classes), me = m.players[m.seat], c = classes.find(x => x.id === me.class);
-  return <div className="belt"><Sprite id={me.class} className="big" /><p className="tip"><b>{c?.name}: {c?.skill}</b> {c?.desc}</p></div>;
+  return <div className="belt"><Sprite id={me.class} className="big" /><p className="tip"><b>{c?.name}: {c?.skill}</b> {c?.desc}{m.story?.buff.skill ? ` Your friends make this skill ${m.story.buff.skill}% stronger.` : ""}</p></div>;
+}
+function Buffs() {
+  const tale = useApp(s => s.game.tale), helped = useApp(s => s.game.match!.story!.helped);
+  return <ul className="buffs" aria-label="Buffs from your friends">{helped.filter(n => tale?.boons[n]?.fx.some(f => /^(power|skill|guard|slow|weaken)/.test(f))).map(n => <li key={n} title={`${tale?.boons[n]?.name}: ${boonText(tale, n)}`}><Sprite id={spriteOf(n)} /><span>{boonText(tale, n)}</span></li>)}</ul>;
 }
 function Rest({ now }: { now: number }) {
   const m = useApp(s => s.game.match)!, bosses = useApp(s => s.game.bosses), done = bosses[m.raid.room], next = bosses[m.raid.room + 1]; if (!next) return null;
@@ -63,21 +71,21 @@ function Belt({ now }: { now: number }) {
     <p className="tip">{it ? <><b>{it.name}</b> {it.desc}</> : <button className="link" onClick={() => go(U.set({ modal: "merchant" }))}>What do these do?</button>}</p></div>;
 }
 export function Battle() {
-  const go = useGo(), now = useNow(), m = useApp(s => s.game.match)!, quests = useApp(s => s.game.quests), { runs, last } = useApp(s => s.game), raid = m.mode === "raid", tab = useApp(s => s.ui.q), q = raid ? 0 : tab, questRound = useApp(s => s.game.questRound), bosses = useApp(s => s.game.bosses), [view, setView] = useState<"desc" | "data" | "runs" | "logs">("desc"), [out, setOut] = useState<"exp" | "res">("exp"), { cols, rows, lc, rt, split } = useSplits();
+  const go = useGo(), now = useNow(), m = useApp(s => s.game.match)!, quests = useApp(s => s.game.quests), { runs, last } = useApp(s => s.game), raid = m.mode !== "duel", tale = m.mode === "story", boss = useBoss(), tab = useApp(s => s.ui.q), q = raid ? 0 : tab, questRound = useApp(s => s.game.questRound), bosses = useApp(s => s.game.bosses), [view, setView] = useState<"desc" | "data" | "runs" | "logs">("desc"), [out, setOut] = useState<"exp" | "res">("exp"), { cols, rows, lc, rt, split } = useSplits();
   useEffect(() => { if (raid) { setView("desc"); setOut("exp"); } }, [raid, questRound]);
   const me = m.players[m.seat], quest = quests[q]; if (!quest) return null;
-  const curse = now < me.curseUntil ? me.curse : "", fog = now < me.fogUntil, frozen = curse === "frost", got = raid ? 0 : me.got[q], fallen = raid && me.hp <= 0, res = last[q], slot = `${questRound}:${q}`, place = raid ? bosses[m.raid.room]?.place ?? "cave" : placeOf(quest.npc), log = runs[q] ?? [];
+  const curse = now < me.curseUntil ? me.curse : "", fog = now < me.fogUntil, frozen = curse === "frost", got = raid ? 0 : me.got[q], fallen = raid && me.hp <= 0, res = last[q], slot = `${questRound}:${q}`, place = raid ? boss?.place ?? "cave" : placeOf(quest.npc), log = runs[q] ?? [];
   const elapsed = Math.max(0, Math.min(600, (now - m.startAt) / 1000)), worth = Math.round(quest.worth * (1 - .6 * elapsed / 600));
   const pick = (i: number) => { go(U.set({ q: (i + 5) % 5 })); setView("desc"); setOut(last[(i + 5) % 5] ? "res" : "exp"); };
   const run = () => { signal("flush"); setOut("res"); send("run", { q, sql: store.getState().ui.text[slot] ?? "" }); };
   const fogBox = <div className="empty fogged"><p>Fog covers this page.<br />It lifts in {left(me.fogUntil, now)} seconds.</p></div>;
   return <main className="battle" style={{ "--field": THEMES[place].field } as CSSProperties}>{raid ? <RaidHud /> : <Hud now={now} theme={place} />}
-    <div className="bar">{raid ? <ol className="rooms" aria-label="Rooms">{bosses.map((b, i) => <li key={b.id} className={i < m.raid.room ? "won" : i === m.raid.room ? "now" : ""} aria-label={`Room ${i + 1}, ${b.name}`} aria-current={i === m.raid.room ? "step" : undefined}><Sprite id={b.id} /></li>)}</ol> : <div className="tabs"><button className="step" aria-label="Previous quest" onClick={() => pick(q - 1)}>&lt;</button><div className="qtabs" role="tablist" aria-label="Quests">{quests.map((x, i) => <button key={x.slug} role="tab" aria-selected={i === q} aria-label={`Quest ${i + 1}, ${x.title}`} className={"tab" + (me.got[i] ? " done" : "")} onClick={() => pick(i)}>Q{i + 1}</button>)}</div><button className="step" aria-label="Next quest" onClick={() => pick(q + 1)}>&gt;</button></div>}
+    <div className="bar">{tale ? <Buffs /> : raid ? <ol className="rooms" aria-label="Rooms">{bosses.map((b, i) => <li key={b.id} className={i < m.raid.room ? "won" : i === m.raid.room ? "now" : ""} aria-label={`Room ${i + 1}, ${b.name}`} aria-current={i === m.raid.room ? "step" : undefined}><Sprite id={b.id} /></li>)}</ol> : <div className="tabs"><button className="step" aria-label="Previous quest" onClick={() => pick(q - 1)}>&lt;</button><div className="qtabs" role="tablist" aria-label="Quests">{quests.map((x, i) => <button key={x.slug} role="tab" aria-selected={i === q} aria-label={`Quest ${i + 1}, ${x.title}`} className={"tab" + (me.got[i] ? " done" : "")} onClick={() => pick(i)}>Q{i + 1}</button>)}</div><button className="step" aria-label="Next quest" onClick={() => pick(q + 1)}>&gt;</button></div>}
       <button className={"btn" + (frozen ? " ice" : "")} id="run" disabled={!!got || frozen || fallen || m.me.busy} onClick={run}>{fallen ? "Fallen" : got ? "Cleared" : frozen ? `Frozen ${left(me.curseUntil, now)}s` : m.me.busy ? "Running" : "Run query"}</button>
       <div className="row end"><span className="keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span><button className="btn alt" onClick={() => go(U.set({ modal: "pause" }))}>Menu</button></div></div>
     <div className="lc" ref={lc} style={{ "--c": cols + "%" } as CSSProperties}>
       <section className="pane"><div className="ph" role="tablist" aria-label="Quest details">{([["desc", "Description"], ["data", "Data"], ["runs", "Runs"], ["logs", "Logs"]] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)}>{t}</button>)}</div>
-        <div className="pb">{view === "desc" ? <><div className="row between"><h3>{raid ? "" : `${q + 1}. `}{quest.title}</h3><b>{got ? "Cleared" : ""}</b></div><div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span><p>{raid ? <><b>{Math.round((quest.level === "medium" ? 150 : 100) * (me.class === "warrior" ? 1.4 : 1))}</b> damage</> : got ? <b>+{got} points</b> : <><b>{worth}</b> points now{m.me.courage && ", +10% for courage"}{m.me.blessed && ", next miss is free"}</>}</p></div>
+        <div className="pb">{view === "desc" ? <><div className="row between"><h3>{raid ? "" : `${q + 1}. `}{quest.title}</h3><b>{got ? "Cleared" : ""}</b></div><div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span><p>{raid ? <><b>{Math.round((quest.level === "medium" ? 150 : 100) * (me.class === "warrior" ? 1 + .4 * (1 + (m.story?.buff.skill ?? 0) / 100) : 1) * (1 + (m.story?.buff.power ?? 0) / 100))}</b> damage</> : got ? <b>+{got} points</b> : <><b>{worth}</b> points now{m.me.courage && ", +10% for courage"}{m.me.blessed && ", next miss is free"}</>}</p></div>
           <Brief quest={quest} />
           {m.me.hints[q] && <p className="hint"><b>The oracle whispers:</b> {m.me.hints[q]}</p>}
           <Tables quest={quest} />
@@ -87,7 +95,7 @@ export function Battle() {
           log.length ? <table><thead><tr><th>Time</th><th>Result</th>{!raid && <th className="num">Points</th>}</tr></thead><tbody>{log.map((r, i) => <tr key={i}><td>{clock(r.at)}</td><td>{({ correct: "Correct", wrong: "Wrong result", error: "Error" } as Record<string, string>)[r.kind]}</td>{!raid && <td className="num">{r.delta > 0 ? "+" : ""}{r.delta}</td>}</tr>)}</tbody></table> : <div className="empty">No runs yet for this quest</div>}</div></section>
       <div {...split("c")} />
       <div className="right" ref={rt} style={{ "--r": rows + "%" } as CSSProperties}>
-        <section className="pane dark"><div className="ph"><span>Code</span><small>PostgreSQL</small></div>{fallen && <p className="fell" role="status">You have fallen. A bishop can raise you, or you wake in the next room.</p>}<Editor slot={slot} curse={curse} run={run} locked={m.phase !== "battle"} /></section>
+        <section className="pane dark"><div className="ph"><span>Code</span><small>PostgreSQL</small></div>{fallen && <p className="fell" role="status">{tale ? "You have fallen. A bishop can raise you, and your friends can still win." : "You have fallen. A bishop can raise you, or you wake in the next room."}</p>}<Editor slot={slot} curse={curse} run={run} locked={m.phase !== "battle"} /></section>
         <div {...split("r")} />
         <section className="pane"><div className="ph" role="tablist" aria-label="Output"><button role="tab" aria-selected={out === "exp"} onClick={() => setOut("exp")}>Expected</button><button role="tab" aria-selected={out === "res"} onClick={() => setOut("res")}>Result</button></div>
           <div className={"pb out" + (out === "res" && res && res.kind !== "correct" ? " bad" : "")} aria-live="polite">{out === "exp" ? (fog ? fogBox : <Grid t={quest.expected} />) :

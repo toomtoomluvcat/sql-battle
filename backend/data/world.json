@@ -1,12 +1,12 @@
 {
- "guilds": [
+"guilds": [
   [1, "Iron Oath", "Oakvale"],
   [2, "Silver Choir", "Highspire"],
   [3, "Crownguard", "Highspire"],
   [4, "Velvet Hand", "Mudport"],
   [5, "Ashen Quill", "Stonegate"]
  ],
- "heroes": [
+"heroes": [
   [1, "Aldric", "warrior", 12, 340, 1, "Oakvale"],
   [2, "Seraphine", "bishop", 15, 520, 2, "Highspire"],
   [3, "Borin", "shieldbearer", 14, 210, 1, "Stonegate"],
@@ -18,7 +18,7 @@
   [9, "Lyra", "bard", 7, 260, null, "Mudport"],
   [10, "Garrick", "warrior", 10, 430, 3, "Stonegate"]
  ],
- "items": [
+"items": [
   [1, "Rusty Sword", "weapon", 40, 5],
   [2, "Moonblade", "weapon", 620, 38],
   [3, "Oak Shield", "armor", 90, 12],
@@ -30,7 +30,7 @@
   [9, "Goblin Crown", "relic", 700, 30],
   [10, "Blue Potion", "potion", 30, null]
  ],
- "bags": [
+"bags": [
   [1, 1, 1],
   [1, 5, 3],
   [2, 8, 1],
@@ -46,7 +46,7 @@
   [10, 3, 1],
   [10, 5, 2]
  ],
- "monsters": [
+"monsters": [
   [1, "Snag", "goblin", 40, "Crooked Cave", 50],
   [2, "Grik", "goblin", 55, "Crooked Cave", 70],
   [3, "King Mogul", "goblin", 220, "Mogul Keep", 600],
@@ -56,7 +56,7 @@
   [7, "Rattle", "skeleton", 60, "Sunken Crypt", 80],
   [8, "Nib", "goblin", 35, "Rotten Bridge", 40]
  ],
- "battles": [
+"battles": [
   [1, 1, 1, true, 48, 1],
   [2, 8, 8, true, 36, 1],
   [3, 3, 4, false, 95, 2],
@@ -72,7 +72,7 @@
   [13, 4, 8, false, 12, 6],
   [14, 6, 7, true, 71, 7]
  ],
- "folk": [
+"folk": [
   [1, "Harrow", "human", "executioner", "Highspire", 120, false],
   [2, "Rosette", "human", "courtesan", "Highspire", 185, false],
   [3, "Sabine", "human", "printer", "Oakvale", 35, true],
@@ -87,7 +87,7 @@
   [12, "Brakka", "human", "fighter", "Highspire", 260, false],
   [13, "Nib", "goblin", "cook", "Mudport", 25, false]
  ],
- "ships": [
+"ships": [
   [1, "Gull", "Mudport", "fish", 8, null],
   [2, "Salt Maiden", "Mudport", "timber", 14, 3],
   [3, "Iron Duck", "Pearl Quay", "iron", 22, null],
@@ -98,7 +98,7 @@
   [8, "Barnacle Bess", "Gull Rock", "salt", 9, null],
   [9, "Good Intention", "Seal Bay", "salt", 12, null]
  ],
- "contracts": [
+"contracts": [
   [1, 3, "Zhul", 40, 1, true],
   [2, 5, "Mister Grin", 90, 2, false],
   [3, 10, "Quillon", 70, 2, true],
@@ -108,7 +108,7 @@
   [7, 12, "Mister Grin", 60, 5, false],
   [8, 5, "Zhul", 55, 6, false]
  ],
- "golems": [
+"golems": [
   [1, "Seven", 9, "granite", 900, true],
   [2, "Button", 9, "clay", 120, true],
   [3, "Old Door", 9, "oak", 340, false],
@@ -116,5 +116,25 @@
   [5, "Teacup", 11, "clay", 45, true],
   [6, "Anvil", 9, "iron", 1200, false],
   [7, "Mossy", 11, "granite", 700, true]
+ ],
+"graves": [
+  [1, "Old Tam", "Crow Hill", 212, 3, false],
+  [2, "Ida Vane", "Crow Hill", 305, 0, true],
+  [3, "Sir Colm", "Lantern Rise", 188, 1, false],
+  [4, "Wilhelmina", "Lantern Rise", 340, 6, false],
+  [5, "Nameless", "Grey Shore", 150, 0, true],
+  [6, "Bertil", "Grey Shore", 299, 0, false],
+  [7, "Ysra", "Crow Hill", 341, 9, false],
+  [8, "Fen Otter", "Grey Shore", 120, 2, true]
+ ],
+"hoard": [
+  [1, "Vharok", "crown", 12, "Highspire"],
+  [2, "Vharok", "bell", 400, "Oakvale"],
+  [3, "Cinder", "birthday crown", 2, null],
+  [4, "Vharok", "anvil", 95, "Stonegate"],
+  [5, "Cinder", "copper kettle", 6, "Mudport"],
+  [6, "Ember", "harp", 30, "Highspire"],
+  [7, "Vharok", "cradle", 8, null],
+  [8, "Cinder", "left boot", 1, "Oakvale"]
  ]
 }

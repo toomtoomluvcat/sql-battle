@@ -8,3 +8,5 @@ CREATE TABLE folk      (id int PRIMARY KEY, name text NOT NULL, race text NOT NU
 CREATE TABLE ships     (id int PRIMARY KEY, name text NOT NULL, harbor text NOT NULL, cargo text NOT NULL, crew int NOT NULL, lost_day int);
 CREATE TABLE contracts (id int PRIMARY KEY, folk_id int NOT NULL, demon text NOT NULL, price int NOT NULL, day int NOT NULL, paid boolean NOT NULL);
 CREATE TABLE golems    (id int PRIMARY KEY, name text NOT NULL, maker_id int NOT NULL, material text NOT NULL, weight int NOT NULL, awake boolean NOT NULL);
+CREATE TABLE graves    (id int PRIMARY KEY, name text NOT NULL, hill text NOT NULL, died int NOT NULL, flowers int NOT NULL, restless boolean NOT NULL);
+CREATE TABLE hoard     (id int PRIMARY KEY, owner text NOT NULL, thing text NOT NULL, weight int NOT NULL, stolen_from text);

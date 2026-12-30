@@ -36,6 +36,26 @@ func TestStoryBook(t *testing.T) {
 			bad(k, "needs two quests of each level: %v", n)
 		}
 	}
+	own := map[string]int{}
+	for _, q := range storyQuests {
+		own[fmt.Sprint(q.NPC, q.Level, q.Also)]++
+	}
+	for id := range book.Cast { // nobody in the story is without a problem of their own
+		if id == "narrator" {
+			continue
+		}
+		if own[id+"easytrue"] != 1 || id != "demonking" && (own[id+"easyfalse"] == 0 && own[id+"mediumfalse"] == 0) {
+			bad(id, "needs a first and a second quest")
+		}
+		if id == "demonking" {
+			continue
+		}
+		sub, ok := book.Subs[id]
+		b := book.Boons[id]
+		if !ok || len(sub.Say) < 3 || len(sub.Tale.Talk) < 4 || len(sub.Help.Win.Say) < 3 || len(sub.Also.Win.Say) < 3 || sub.Help.Lose == nil || sub.Also.Lose == nil || b.Name == "" || len(b.Fx) == 0 {
+			bad(id, "the sub quest is not complete")
+		}
+	}
 	regions := map[string]int{}
 	for _, g := range book.Regions {
 		regions[g.ID] = 0
@@ -63,7 +83,7 @@ func TestStoryBook(t *testing.T) {
 			}
 			k, v := f[:i], f[i+1:]
 			switch k {
-			case "hp", "gold", "luck":
+			case "hp", "gold", "luck", "slow", "weaken":
 			case "ally":
 				if _, ok := book.Cast[v]; !ok {
 					bad(id, "no such ally %s", v)
@@ -125,25 +145,31 @@ func TestStoryBook(t *testing.T) {
 				if len(c.If) == 0 {
 					free++
 				}
-				text(s.ID, c.Win.Say)
-				outcome(s.ID, &c.Win, kind == "finale")
+				if c.Talk == nil {
+					text(s.ID, c.Win.Say)
+					outcome(s.ID, &c.Win, kind == "verdict")
+				}
+				if c.Talk != nil {
+					text(s.ID, c.Talk)
+					continue
+				}
 				if (c.Roll != nil || c.Quest != "") != (c.Lose != nil) {
 					bad(s.ID, "%q needs a way to fail", c.Text)
 				}
 				if c.Lose != nil {
 					text(s.ID, c.Lose.Say)
-					outcome(s.ID, c.Lose, kind == "finale")
+					outcome(s.ID, c.Lose, kind == "verdict")
 				}
 				if c.Roll != nil {
 					if st, n := rollOf(c); book.Stats[st] == nil || n < 5 || n > 18 {
 						bad(s.ID, "roll %v", c.Roll)
 					}
 				}
-				if c.Quest != "" && topics[c.Quest][0] == 0 {
+				if c.Quest != "" && !strings.Contains(c.Quest, ":") && topics[c.Quest][0] == 0 {
 					bad(s.ID, "no quests about %s", c.Quest)
 				}
 			}
-			if free == 0 || len(s.Choices) < 2 {
+			if free == 0 || kind != "sub" && len(s.Choices) < 2 {
 				bad(s.ID, "a poor and friendless party would be stuck")
 			}
 		}
@@ -152,7 +178,12 @@ func TestStoryBook(t *testing.T) {
 	all("event", book.Events)
 	all("twist", book.Twists)
 	all("trial", book.Trials)
-	all("finale", book.Finales)
+	all("finale", []Scene{book.Finale})
+	all("verdict", []Scene{book.Verdict})
+	for id := range book.Subs {
+		r := tale(1, "easy", "warrior")
+		all("sub", []Scene{*r.trouble(&Scene{NPC: id})})
+	}
 	for g, n := range regions {
 		if n < 4 {
 			bad(g, "only %d scenes for strangers", n)
@@ -163,7 +194,7 @@ func TestStoryBook(t *testing.T) {
 			bad(id, "never appears")
 		}
 	}
-	for _, l := range [][]Scene{book.Starts, book.Events, book.Finales} {
+	for _, l := range [][]Scene{book.Starts, book.Events, book.Twists} {
 		for _, s := range l {
 			for _, c := range append(slices.Clone(s.If), func() (o []string) {
 				for _, c := range s.Choices {
@@ -177,7 +208,7 @@ func TestStoryBook(t *testing.T) {
 			}
 		}
 	}
-	ends["fallen"] = true
+	ends["fallen"], ends["carried"], ends["ashes"] = true, true, true
 	for _, e := range book.Endings {
 		if !ends[e.ID] {
 			bad(e.ID, "this ending can't be reached")
@@ -198,14 +229,26 @@ func TestStoryBook(t *testing.T) {
 
 // drive plays a whole run with random decisions and returns what happened.
 func drive(t *testing.T, r *Room, rng *rand.Rand, clever float64) (scenes, quests int) {
-	now := t0
+	now, slow := t0, .12
+	if rng.IntN(4) == 0 { // a party that needs its time
+		slow = .8
+	}
 	for i := 0; r.Phase != "done"; i++ {
-		if i > 400 {
+		if i > 900 {
 			t.Fatal("the story never ends", r.story.scene.ID, r.story.kind)
 		}
 		now = now.Add(time.Second)
 		s := &r.story
 		switch s.kind {
+		case "boss":
+			quests++
+			if rng.Float64() < slow {
+				now = r.raid.nextHit.Add(time.Second)
+				r.tick(now)
+				continue
+			}
+			p := r.players[rng.IntN(len(r.players))]
+			r.settle(p, 0, good, now)
 		case "scene":
 			if s.votes = map[*Player]int{}; r.Phase != "story" {
 				t.Fatal(r.Phase)
@@ -220,7 +263,7 @@ func drive(t *testing.T, r *Room, rng *rand.Rand, clever float64) (scenes, quest
 			step := s.step
 			want := -1
 			for _, j := range ok {
-				if s.scene.Choices[j].Quest != "" && rng.Float64() < .6 {
+				if s.scene.Choices[j].Quest != "" && rng.Float64() < .8 {
 					want = j
 				}
 			}
@@ -253,7 +296,7 @@ func drive(t *testing.T, r *Room, rng *rand.Rand, clever float64) (scenes, quest
 				r.vote(p, step, 0, now)
 			}
 		}
-		if s.hearts < 0 || s.coins < 0 {
+		if s.coins < 0 || slices.ContainsFunc(r.players, func(p *Player) bool { return p.hero.hp < 0 || p.hero.hp > p.hero.maxHP }) {
 			t.Fatal("below zero")
 		}
 	}
@@ -261,6 +304,7 @@ func drive(t *testing.T, r *Room, rng *rand.Rand, clever float64) (scenes, quest
 }
 func TestStoryRuns(t *testing.T) {
 	rng := rand.New(rand.NewPCG(1, 2))
+	subs := map[string]int{}
 	starts, events, ends, kinds, plots := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
 	paths := map[string]bool{}
 	scenes, quests, most := 0, 0, 0
@@ -281,20 +325,28 @@ func TestStoryRuns(t *testing.T) {
 		for k := range r.story.used {
 			events[k]++
 		}
+		for _, h := range r.story.helped {
+			subs[h]++
+		}
 		for _, p := range r.story.path {
 			key += p.Title + ">" + p.Choice + "|"
 		}
 		paths[key] = true
 	}
-	for _, l := range [][]Scene{book.Starts, book.Events, book.Twists, book.Trials, book.Finales} {
+	for _, l := range [][]Scene{book.Starts, book.Events, book.Twists, book.Trials, {book.Finale}, {book.Verdict}} {
 		for _, s := range l {
 			if events[s.ID] == 0 {
 				t.Error("never happened:", s.ID)
 			}
 		}
 	}
+	for id := range book.Subs {
+		if subs[id] < 20 {
+			t.Error("hardly ever helped:", id, subs[id])
+		}
+	}
 	for _, e := range book.Endings {
-		if ends[e.ID] == 0 {
+		if ends[e.ID] == 0 && e.ID != "fallen" { // that one needs a lot of bad luck, and has its own test
 			t.Error("never ended with:", e.ID)
 		}
 	}
@@ -302,17 +354,17 @@ func TestStoryRuns(t *testing.T) {
 	if len(paths) < runs*98/100 {
 		t.Error("runs repeat themselves", len(paths))
 	}
-	if q := float64(quests) / runs; q < 2 || q > 4 {
+	if q := float64(quests) / runs; q < 6 || q > 14 {
 		t.Error("quests in a run", q)
 	}
-	if g := float64(kinds["good"]) / runs; g < .4 || g > .85 {
+	if g := float64(kinds["good"]) / runs; g < .4 || g > .9 {
 		t.Error("share of good endings", g)
 	}
 }
 
 // stage puts the party in one scene, so that a rule can be tested on its own.
 func stage(r *Room, id string) {
-	for _, l := range [][]Scene{book.Starts, book.Events, book.Twists, book.Trials, book.Finales} {
+	for _, l := range [][]Scene{book.Starts, book.Events, book.Twists, book.Trials, {book.Finale}, {book.Verdict}} {
 		for _, s := range l {
 			if s.ID == id {
 				r.story.next, r.story.leg = "leg", 1
@@ -332,8 +384,8 @@ func TestStoryVotes(t *testing.T) {
 	r.vote(a, n, 0, at(1))
 	r.vote(b, n, 1, at(2))
 	r.vote(b, n, 0, at(3)) // a changed mind, and now a majority
-	if s.kind != "result" || s.picked != 0 || s.hearts != 6 || s.tie {
-		t.Fatal(s.kind, s.picked, s.hearts)
+	if s.kind != "result" || s.picked != 0 || s.tie {
+		t.Fatal(s.kind, s.picked)
 	}
 	if r.vote(c, n, 2, at(4)); s.kind != "result" || len(s.votes) != 0 {
 		t.Fatal("a late vote for an old scene must do nothing")
@@ -403,56 +455,76 @@ func TestStoryLead(t *testing.T) {
 func TestStoryChoices(t *testing.T) {
 	r := tale(5, "easy", "wizard")
 	s, p := &r.story, r.players[0]
-	stage(r, "guardian-toll")
 	view := func() map[string]any { return r.storyView(t0).(map[string]any) }
-	if len(view()["choices"].([]map[string]any)) != 3 {
-		t.Fatal(view()["choices"])
-	}
-	stage(r, "end-dragon") // friends and money open more ways
-	if n := len(view()["choices"].([]map[string]any)); n != 4 {
-		t.Fatal("hidden choices", n)
-	}
-	if r.vote(p, s.step, 2, at(1)); s.kind != "scene" {
-		t.Fatal("picked a choice that nobody can see")
-	}
-	if m := r.vote(p, s.step, 3, at(1)); m == "" || s.kind != "scene" {
+	stage(r, "goblin-feast") // the first choice costs 10
+	s.coins = 0
+	if m := r.vote(p, s.step, 0, at(1)); m == "" || s.kind != "scene" {
 		t.Fatal("paid with money they don't have")
 	}
-	r.apply([]string{"ally+dragon", "ally+dragon", "gold+500", "hp-1", "curse=ink", "luck+2"})
-	if n := len(view()["choices"].([]map[string]any)); n != 5 || len(s.allies) != 1 || s.coins != 525 || s.hearts != 3 {
-		t.Fatal(n, s.allies, s.coins)
+	r.apply([]string{"ally+dragon", "ally+dragon", "gold+500", "hp-35", "curse=ink", "luck+2"})
+	if len(s.allies) != 1 || s.coins != 500 || p.hero.hp != 165 {
+		t.Fatal(s.allies, s.coins, p.hero.hp)
 	}
-	stage(r, "guardian-toll") // a quest, with the curse, and a wrong answer that costs nothing
+	first := func(npc string) *Scene {
+		for _, e := range book.Events {
+			if e.NPC == npc {
+				return &e
+			}
+		}
+		panic(npc)
+	}
+	// Someone who gives a choice: two ways to help, and their own tale, which decides nothing.
+	r.play(r.trouble(first("thief")), nil)
+	s.next = "twist"
+	if n := len(view()["choices"].([]map[string]any)); n != 3 {
+		t.Fatal(n)
+	}
 	r.vote(p, s.step, 2, at(2))
-	if r.Phase != "battle" || s.kind != "quest" || s.curseUntil.IsZero() || p.hero.quest.Topic != "wild" || p.hero.quest.Level != "easy" {
+	if s.kind != "scene" || !s.again || len(s.scene.Choices) != 2 || len(book.Subs["thief"].Tale.Talk) != len(s.lines) || !book.Subs["thief"].Pick {
+		t.Fatal("a tale", s.kind, s.again)
+	}
+	r.vote(p, s.step, 1, at(2))
+	if r.Phase != "battle" || s.kind != "quest" || s.curseUntil.IsZero() || p.hero.quest.NPC != "thief" || !p.hero.quest.Also {
 		t.Fatal(r.Phase, s.kind, p.hero.quest)
 	}
 	r.settle(p, 0, wrong, at(3))
-	if s.hearts != 3 || r.Phase != "battle" || p.last[0].Kind != "wrong" {
+	if p.hero.hp != 165 || r.Phase != "battle" || p.last[0].Kind != "wrong" {
 		t.Fatal("a miss must be free")
 	}
 	no := p.hero.questNo
 	r.settle(p, 0, good, at(4))
-	if r.Phase != "story" || s.kind != "result" || s.curse != "" || !slices.Contains(s.allies, "guardian") || p.hero.questNo == no {
-		t.Fatal("solved", r.Phase, s.kind)
+	if r.Phase != "story" || s.kind != "result" || s.curse != "" || !slices.Contains(s.allies, "thief") || !slices.Contains(s.helped, "thief") || s.buff["skill"] != 20 || p.hero.questNo == no {
+		t.Fatal("solved", r.Phase, s.kind, s.buff)
 	}
-	hp := s.hearts
 	r.settle(p, 0, good, at(5)) // a second answer that was still being judged
-	if s.hearts != hp || s.kind != "result" {
+	if s.buff["skill"] != 20 || s.kind != "result" {
 		t.Fatal("solved twice")
 	}
-	s.hearts = 1
+	// Someone who gives none: one way on, with the whole tale before it.
+	r.play(r.trouble(first("orc")), nil)
+	if len(s.scene.Choices) != 1 || len(s.lines) != len(book.Subs["orc"].Say)+len(book.Subs["orc"].Tale.Talk) {
+		t.Fatal("orc", len(s.scene.Choices), len(s.lines))
+	}
+	r.vote(p, s.step, 0, at(6))
+	if p.hero.quest.NPC != "orc" {
+		t.Fatal(p.hero.quest.Slug)
+	}
+	r.settle(p, 0, good, at(6))
+	if p.hero.maxHP != 240 || p.hero.hp != 205 {
+		t.Fatal("more life", p.hero.hp, p.hero.maxHP)
+	}
+	p.hero.hp = 20
 	stage(r, "storm")
-	for s.scene.ID == "storm" && s.kind == "scene" {
+	for s.kind == "scene" {
 		s.rng = rand.New(rand.NewPCG(uint64(s.step), 1))
 		r.vote(p, s.step, 0, at(6))
 		if s.roll != nil && s.roll.OK {
-			s.hearts = 1
+			p.hero.hp = 20
 			stage(r, "storm")
 		}
 	}
 	if s.ending == nil || s.ending.ID != "fallen" {
-		t.Fatal("no hearts left, but no ending", s.hearts)
+		t.Fatal("no HP left, but no ending", p.hero.hp)
 	}
 	r.vote(p, s.step, 0, at(7))
 	if r.Phase != "done" || r.reason != "ending:fallen" || r.raid.won {
@@ -462,10 +534,105 @@ func TestStoryChoices(t *testing.T) {
 		t.Fatal("recap")
 	}
 }
+
+// Everyone's quest can be reached, at every level, and the two ways to help never show the same one.
+func TestStoryOwnQuests(t *testing.T) {
+	for id := range book.Subs {
+		for _, lv := range []string{"easy", "medium"} {
+			seen := map[string]bool{}
+			for _, way := range []string{"npc:", "also:"} {
+				r := tale(2, lv, "thief")
+				r.play(r.trouble(&Scene{NPC: id}), nil)
+				r.story.picked, r.story.path = 0, []PathStep{{}}
+				r.startQuest(way + id)
+				q := r.players[0].hero.quest
+				if q.NPC != id || q.Also != (way == "also:") {
+					t.Error(id, lv, way, q.Slug)
+				}
+				if seen[q.Slug] {
+					t.Error(id, "same quest twice")
+				}
+				seen[q.Slug] = true
+			}
+		}
+	}
+}
+func TestStoryBoss(t *testing.T) {
+	ready := func(who ...string) (*Room, *StoryRun) {
+		r := tale(9, "easy", who...)
+		r.story.next = "boss"
+		return r, &r.story
+	}
+	r, s := ready("warrior", "bishop")
+	a, b := r.players[0], r.players[1]
+	r.advance()
+	full, pace := r.raid.bossHP, r.pace()
+	if r.Phase != "battle" || s.kind != "boss" || full != int(float64(book.Boss.HP)*1.9/10)*10 || a.hero.quest.Slug == b.hero.quest.Slug || a.hero.quest.Level != "easy" {
+		t.Fatal(r.Phase, s.kind, full, a.hero.quest.Slug)
+	}
+	r.settle(a, 0, good, at(3))
+	if full-r.raid.bossHP != 140 {
+		t.Fatal("warrior", full-r.raid.bossHP)
+	}
+	r, s = ready("warrior", "bishop") // the same battle, with friends
+	a, b = r.players[0], r.players[1]
+	for k, n := range map[string]int{"power": 50, "skill": 50, "guard": 30, "slow": 20, "weaken": 10} {
+		s.buff[k] = n
+	}
+	a.hero.hp = 1
+	r.advance()
+	if r.raid.bossHP != full*9/10 || r.pace() != pace*12/10 || a.hero.shield != 30 || a.hero.hp != 126 {
+		t.Fatal("buffs", r.raid.bossHP, r.pace(), a.hero.shield, a.hero.hp)
+	}
+	was := r.raid.bossHP
+	r.settle(a, 0, good, at(3))
+	if was-r.raid.bossHP != 240 { // 100 * (1 + .4*1.5) * 1.5
+		t.Fatal("power", was-r.raid.bossHP)
+	}
+	r.settle(b, 0, good, at(4))
+	if a.hero.hp != 193 { // 45 * 1.5
+		t.Fatal("skill", a.hero.hp)
+	}
+	r.tick(r.raid.nextHit.Add(time.Second))
+	if a.hero.hp != 193 || a.hero.shield != 30-book.Boss.Hit {
+		t.Fatal("guard", a.hero.hp, a.hero.shield)
+	}
+	for r.raid.bossHP > 0 && r.Phase == "battle" {
+		r.settle(a, 0, good, at(5))
+	}
+	if r.Phase != "story" || s.scene.ID != "verdict" || s.kind != "scene" {
+		t.Fatal("won", r.Phase, s.scene.ID)
+	}
+	r.vote(a, s.step, 0, at(6))
+	r.vote(b, s.step, 0, at(6))
+	r.vote(a, s.step, 0, at(7))
+	r.vote(b, s.step, 0, at(7))
+	if r.Phase != "done" || s.ending.ID != "demonfall" || !r.raid.won {
+		t.Fatal(r.Phase, s.ending)
+	}
+	for _, friends := range []int{0, 3} { // losing alone, and losing among friends
+		r, s = ready("thief")
+		s.allies = []string{"goblin", "orc", "elf"}[:friends]
+		r.advance()
+		for i := 0; r.Phase == "battle" && i < 99; i++ {
+			r.tick(r.raid.nextHit.Add(time.Second))
+		}
+		if s.ending == nil || s.ending.ID != map[int]string{0: "ashes", 3: "carried"}[friends] {
+			t.Fatal(friends, s.ending)
+		}
+	}
+	r, s = ready("thief", "bishop") // one leaves during the battle
+	r.advance()
+	r.remove(r.players[0])
+	if r.Phase != "battle" || s.kind != "boss" {
+		t.Fatal("the other fights on", r.Phase)
+	}
+}
 func TestStoryGiveUpAndLeave(t *testing.T) {
 	r := tale(6, "medium", "warrior", "bishop", "thief")
 	s := &r.story
-	stage(r, "demon-gate")
+	r.play(r.trouble(&Scene{NPC: "scholar"}), nil)
+	s.next = "twist"
 	for _, p := range r.players[:2] {
 		r.vote(p, s.step, 0, at(1))
 	}
@@ -475,8 +642,8 @@ func TestStoryGiveUpAndLeave(t *testing.T) {
 	if r.vote(r.players[0], s.step, 0, at(2)); s.kind != "quest" {
 		t.Fatal("one player can't give up for three")
 	}
-	if r.vote(r.players[1], s.step, 0, at(3)); s.kind != "result" || s.hearts != 3 || r.Phase != "story" {
-		t.Fatal(s.kind, s.hearts)
+	if r.vote(r.players[1], s.step, 0, at(3)); s.kind != "result" || r.players[0].hero.hp != 175 || len(s.helped) != 0 || r.Phase != "story" {
+		t.Fatal(s.kind, r.players[0].hero.hp)
 	}
 	r.remove(r.players[0]) // the others go on without them
 	if r.Phase != "story" {
@@ -497,7 +664,7 @@ func TestStorySecrets(t *testing.T) {
 	stage(r, "storm")
 	stage(r, "guardian-toll")
 	stage(r, "demonking-dream")
-	if s := fmt.Sprint(r.storyView(t0)); strings.Contains(s, "{hero}") || !strings.Contains(s, "only warrior can move") {
+	if s := fmt.Sprint(r.storyView(t0)); strings.Contains(s, "{hero}") || !strings.Contains(s, "towards warrior") {
 		t.Fatal("the name is missing", s)
 	}
 	stage(r, "storm")

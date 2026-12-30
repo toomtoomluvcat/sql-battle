@@ -1,16 +1,16 @@
-/** Pixel art. Each row is the left half of the drawing and is mirrored to the right. */
-export const PAL: Record<string, string> = { k: "#2a120c", b: "#ffeed9", p: "#f08a6c", r: "#a5182a", g: "#ffd166", w: "#ffffff", u: "#2c56c4", l: "#7fa2ff", s: "#1b3785", o: "#d97757", d: "#6d3a22", f: "#ffcf9e", m: "#b9b4c4", h: "#7a3f1d", y: "#f6c453", v: "#7fa63a", c: "#e58fb0", n: "#4a6b30", t: "#3fb0a0", x: "#7b4fa8", e: "#4a3568", a: "#46384a", i: "#e3e8f2", j: "#d9995f", q: "#8b73ad", z: "#ff9a3c" };
+/** Pixel art. A short row is the left half of the drawing and is mirrored to the right. A row of 16 is drawn as it is. */
+export const PAL: Record<string, string> = { k: "#2a120c", b: "#ffeed9", p: "#f08a6c", r: "#a5182a", g: "#ffd166", w: "#ffffff", u: "#2c56c4", l: "#7fa2ff", s: "#1b3785", o: "#d97757", d: "#6d3a22", f: "#ffcf9e", m: "#b9b4c4", h: "#7a3f1d", y: "#f6c453", v: "#7fa63a", c: "#e58fb0", n: "#4a6b30", t: "#3fb0a0", x: "#7b4fa8", e: "#4a3568", a: "#46384a", i: "#e3e8f2", j: "#d9995f", q: "#8b73ad", z: "#ff9a3c", A: "#2f2c3d", B: "#8fb36b", C: "#93c4f0", D: "#5f97d8", E: "#ece5d6", F: "#c9bea8", H: "#c4973f", J: "#94692a", K: "#d3cec3", L: "#9c978d", M: "#bdb1dc", N: "#2f4fa8" };
 export const ART: Record<string, string[]> = {
   hero: ["........","...kkkkk","..khhhhh",".khhhhhh",".khhhhhh",".khhffff",".khfkfff","..kfkfff","..kfffff","...kkkkk","..kuuuug",".kfkuuuu",".kfkgggg","..kkuukk","...kuuk.","...kkkk."],
-  warrior: ["......kr",".....krr","...kkkkr","..kmmmmm","..kmmmmm","..kmkkkk","..kmfkff","..kmfkff","...kffff","..krrkkk",".kmmmrrg",".kmkmrrr",".kfkmmmm","..kkmmkk","...kmmk.","...kkkk."],
-  shieldbearer: ["........","...kkkkk","..kmmmmm",".kmmmmmm",".kmmmmmm",".kmkkkkk",".kmkgkkk",".kmmmmmk","..kmmmmk",".kkkkkkk",".kuuuuug",".kuuuugg",".kuuuuug","..kuuuug","...kuuuu","....kkkk"],
-  bishop: [".......k","......kw",".....kww","....kwwg","...kwwgg","...kwwwg","..kggggg","..kfkfff","..kfkfff","..kffwww","...kwwww","..kwwwwg",".kwwwggg",".kfkwwwg","..kkwwww","...kkkkk"],
+  warrior: ["....kkkk", "..kkCCCC", ".kCCCCCC", ".kCDCCCC", ".kCCCfCC", ".kCffffC", ".kCfkfff", ".kCfkfff", "..kkffff", ".kEEEEmm", "kEEFNNNw", "kEFkNNff", "kEFkNggg", "kEFkNNkm", "kEFkwwkm", ".kkkkkkm"],
+  shieldbearer: ["................", "k..........k....", "kKk......kKk....", "kKKkkkkkkKKk....", ".kkKKLLKKkk.....", "..kKKLLKKk....k.", "..kKKKKKKk...kLk", "..kfkLLkfk...kLk", ".kKHHHHHHKk..kAk", "kKKHJHHJHKKk.kAk", "krkHHJJHHkrkkfAk", "krkHJHHJHkrkkkAk", "krrkHJJHkrkkiLik", "krrkdHHdkrkiiLii", "krrkddddkrkkiLik", ".kkddkkddkk.kkk."],
+  bishop: ["....kkkk", "...kBBBB", "..kBBBBB", "..kBBfff", "..kBffff", "..kfgggf", "..kfgkgg", "..kfgggf", "...kffff", ".kkAgAgw", "kAAAAgww", "kAAAAAgw", "kAkAAAgA", "kfkAAAgA", ".kkAAAgA", "..kkkkkk"],
   princess: ["...k...k","...kg.kg","...kgggg","..kyyyyy",".kyyyyyy",".kyyffff",".kyfkfff",".kyfkfff",".kypffff",".kyykkkk",".kykcccc",".kykcccw","..kkcccc","..kccccc",".kcccccc",".kkkkkkk"],
   prince: ["...k...k","...kg.kg","...kgggg","..khhhhh","..khffff","..kfkfff","..kfkfff","..kfffff","...kkkkk","..kwwwwg",".krkwwwg",".kfkwwww","..kkgggg","..kkwwkk","...kwwk.","...kkkk."],
   thief: ["........","....kkkk","...kdddd","..kddddd",".kdddddd",".kddkkkk",".kdkgkkk",".kdkkkkk",".kddrrrr","..kkrrrr","..kddddd",".kfkddgg",".kkkdddd","...kddk.","...kkkk.","........"],
   goblin: ["........","....kkkk","...kvvvv","..kvvvvv","kkkvvvvv","kvvvkgvv",".kvvkkvv","..kvvvvv","..kvvwkk","...kvvvv","...kkkkk","..kddddd",".kvkdddg",".kkkdddd","...kvvk.","...kkkk."],
   merchant: ["........","....kkkk","...koooo","..kooooo","..kooogg",".kkkkkkk","..kfkfff","..kfkfff","..khhfff","..khhhkk","...khhhh","..kvvkhh",".kfkvvgg",".kkkvvvv","..kvvvvv","..kkkkkk"],
-  wizard: [".......k","......ku",".....kuu","....kuug","...kuuuu",".kkkkkkk","..kfkfff","..kfkfff","..kwwfww","..kwwwww","..kuwwww",".kfkuwww",".kkkuuww","..kuuuuw",".kuuuuuu",".kkkkkkk"],
+  wizard: ["...kkkkkkk...kk.", "..kiiiiiiik.kggk", ".kiMiiiiiMikkgrg", ".kiiiiiiiiikkgrg", "kkifffffffikkkgk", "ffiftffftfiffkrk", ".kifffffffik.krk", ".kiikfffkiik.krk", "kMikggrggkiMkkrk", "kMkwwgwgwwkMkfrk", "kMkwwgkgwwkMkkrk", "kkgggkwkgggkkkrk", ".kkwwwwwwwkk.krk", ".kwwwwwwwwwk.krk", ".kgggggggggk.krk", "..kddkkkddk...k."],
   bard: ["........","....kkkk","..kkrrrr",".krrrrrr",".kkkkkkk","..khffff","..kfkfff","..kfkfff","..kfffff","...kkkkk","..kvvvvy",".kfkvvyy",".kkkvvvv","..kkddkk","...kddk.","...kkkk."],
 };
 Object.assign(ART, {
@@ -65,8 +65,9 @@ export const ICON: Record<string, string[]> = {
   courage: ["....k","...kw","...kw","...kw","...kw","...kw",".kkkk",".kggg","...kd","...kk"],
 };
 export type Ctx = CanvasRenderingContext2D;
+export const wide = (r: string) => r.length > 8 ? r : r + [...r].reverse().join("");
 export function draw(c: Ctx, art: string[], x: number, y: number, s: number, flash = false) {
-  art.forEach((r, j) => [...r, ...[...r].reverse()].forEach((ch, i) => { if (ch !== ".") { c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(x + i * s, y + j * s, s, s); } }));
+  art.forEach((r, j) => [...wide(r)].forEach((ch, i) => { if (ch !== ".") { c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(x + i * s, y + j * s, s, s); } }));
 }
 /** The characters people can play. Everyone else is met in the story. */
 export const HEROES: [string, string][] = [["warrior", "Warrior"], ["bishop", "Bishop"], ["shieldbearer", "Shieldbearer"], ["wizard", "Wizard"], ["thief", "Thief"]];

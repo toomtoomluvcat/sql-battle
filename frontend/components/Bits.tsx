@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ART, ICON, draw } from "@/lib/sprites";
+import { ART, ICON, draw, wide } from "@/lib/sprites";
 import { useApp } from "@/store";
 import type { Mode } from "@/lib/types";
 import { randomTip } from "@/lib/tips";
 export function Sprite({ id, className = "" }: { id: string; className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null), art = ART[id] ?? ICON[id] ?? ART.hero, w = art[0].length * 2;
+  const ref = useRef<HTMLCanvasElement>(null), art = ART[id] ?? ICON[id] ?? ART.hero, w = wide(art[0]).length;
   useEffect(() => { const c = ref.current!.getContext("2d")!; c.clearRect(0, 0, w, art.length); draw(c, art, 0, 0, 1); }, [art, w]);
   return <canvas ref={ref} width={w} height={art.length} className={"sprite " + className} aria-hidden="true" />;
 }

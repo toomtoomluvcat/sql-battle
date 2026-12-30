@@ -91,7 +91,7 @@ func (h *Hub) save(r *Room) {
 	for _, q := range r.quests {
 		slugs = append(slugs, q.Slug)
 	}
-	if r.Mode == "raid" { // each hero draws their own quests
+	if r.solo() { // each hero draws their own quests
 		for _, p := range r.players {
 			for q := range p.hero.seen {
 				if !slices.Contains(slugs, q) {
