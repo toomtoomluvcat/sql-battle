@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Roguelike cards</title>
+<meta name="claude:search" content="A playable preview of the roguelike cards for the endless mode of an 8-bit SQL game. Before every boss room you choose one of three cards. It shows 41 fantasy cards in four rarities, three special cards for each of five classes, the stats of every class, and how luck changes the chance of rare cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#2a120c;--paper:#f6e3c0;--cream:#ffeed9;--gold:#ffd166}
+body{margin:0;background:#33264d;color:var(--cream);color-scheme:dark;font:21px/1.25 VT323,ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3{font-family:"Press Start 2P",monospace;font-weight:400;margin:0;text-wrap:balance}h1{font-size:26px;line-height:1.4}h2{font-size:19px;line-height:1.5}
+p{margin:0;max-width:66ch}button{font:inherit;color:var(--ink);cursor:pointer;border:0}button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.wrap{padding-inline:max(4vw,16px)}.btn{min-height:44px;padding:4px 16px;background:var(--cream);box-shadow:inset 0 -4px #d9b48c}.btn[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -4px #c4973f}.btn:disabled{opacity:.5;cursor:default}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* the draft */
+.draft{background:#1c1430;min-height:100dvh;padding-block:20px 26px;display:grid;gap:18px;align-content:center;position:relative}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}.top p{font-size:23px;color:#d9c8f0}
+.hands{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;perspective:900px}
+.foot{display:flex;flex-wrap:wrap;gap:16px 34px;justify-content:space-between;align-items:center}
+.me{display:flex;gap:14px;align-items:center}.me canvas{width:64px;height:64px;image-rendering:pixelated}
+.nums{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none}.nums li span{color:#c9b6e6}.nums b{font-weight:400;font-size:24px}.nums .up{color:#9ee67a}.nums .down{color:#ff9a8a}
+.next{display:flex;flex-wrap:wrap;gap:10px}.boss{display:grid;grid-template-columns:48px auto;gap:0 10px;align-items:center;text-align:left;background:#33264d;color:var(--cream);padding:6px 12px 6px 6px}.boss canvas{grid-row:span 2;width:48px;height:48px;image-rendering:pixelated}.boss small{font-size:18px;color:#d9c8f0}button.boss{background:#4a386e}button.boss[aria-pressed=true]{background:var(--gold);color:var(--ink)}button.boss[aria-pressed=true] small{color:var(--ink)}
+.bag{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;min-height:40px;align-items:center}.bag li{position:relative}.bag canvas{display:block;width:56px;height:44px;image-rendering:pixelated;border:3px solid var(--c)}.bag i{position:absolute;right:-4px;bottom:-6px;background:var(--ink);color:#fff;font-style:normal;font-size:17px;line-height:1;padding:2px 5px}
+/* one card. --c is the rarity, --d its shade */
+.card{position:relative;width:252px;display:flex;flex-direction:column;text-align:center;padding:10px;color:var(--ink);background:var(--c);
+ box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),inset 0 4px var(--h),inset 4px 0 var(--h),inset 0 -4px var(--d),inset -4px 0 var(--d);font:inherit}
+.common{--c:#b9a68c;--h:#e6d8c0;--d:#7a6750}.rare{--c:#4f86dc;--h:#a9ccff;--d:#274b96}.epic{--c:#a45ad8;--h:#e0b0ff;--d:#5f2a92}.legendary{--c:#f0ac34;--h:#fff0a8;--d:#a8641a}
+.card::before,.card::after{content:"";position:absolute;width:16px;height:16px;background:var(--h);box-shadow:0 0 0 4px var(--ink),inset -4px -4px var(--d);top:-6px;z-index:1}.card::before{left:-6px}.card::after{right:-6px}
+.pic{display:block;width:232px;aspect-ratio:56/44;image-rendering:pixelated;border:4px solid var(--ink)}
+.gem{position:relative;z-index:1;align-self:center;margin:-15px 0 -13px;padding:3px 12px 2px;background:var(--ink);color:var(--h);font-size:19px;line-height:1.1;box-shadow:0 0 0 4px var(--c),0 0 0 8px var(--ink)}
+.sheet{flex:1;display:flex;flex-direction:column;gap:8px;border:4px solid var(--ink);background:var(--paper);box-shadow:inset 0 0 0 4px #e3c999;padding:24px 12px 12px;min-height:196px}
+.sheet h3{font-size:14px;line-height:1.5;min-height:42px;display:grid;place-items:center}.sheet p{flex:1;display:grid;place-content:center;font-size:22px;line-height:1.15}.sheet em{font-style:normal}
+.hit{color:#a31d12}.heal{color:#1f6420}.def{color:#1d4796}.fate{color:#74268f}.mag{white-space:nowrap}.mag::after{content:"";display:inline-block;width:7px;height:7px;background:#74268f;rotate:45deg;margin:0 1px 5px 3px}
+.info{display:flex;justify-content:space-between;gap:8px;font-size:18px;color:#6d4a2c}.own{position:absolute;z-index:2;left:10px;top:10px;background:var(--ink);color:#fff;padding:2px 9px;font-size:19px}
+button.card{transition:translate .12s steps(3);cursor:pointer}button.card:hover,button.card:focus-visible{translate:0 -10px}button.card:focus-visible{outline-offset:8px}
+.legendary .pic{animation:shine 1.4s steps(2) infinite}@keyframes shine{50%{border-color:#fff3b8}}
+.deal .card{animation:deal .32s steps(6) backwards}.deal .card:nth-child(2){animation-delay:.1s}.deal .card:nth-child(3){animation-delay:.2s}.deal .card:nth-child(4){animation-delay:.3s}@keyframes deal{from{translate:0 60px;rotate:y 90deg;opacity:0}}
+.hands.took .card{opacity:.25;translate:0 14px}.hands.took .card.mine{opacity:1;translate:0 -14px}
+/* the rest */
+section{padding-block:46px 10px;display:grid;gap:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,252px);gap:30px 26px;padding:8px 6px;justify-content:center}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:700px;font-size:22px}th,td{padding:9px 14px 9px 0;text-align:left;border-bottom:4px dotted #5a4a7c;vertical-align:middle;font-weight:400}th{color:#d9c8f0}td.who{white-space:nowrap}td canvas{width:48px;height:48px;image-rendering:pixelated;vertical-align:middle;margin-right:10px}
+.meter{display:block;height:8px;width:88px;background:#1c1430;margin-top:3px}.meter i{display:block;height:100%;background:var(--k)}
+.odds{display:grid;gap:10px;max-width:760px}.odds label{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.odds input{flex:1 1 220px;accent-color:var(--gold);height:32px}.bar{display:flex;height:44px;border:4px solid var(--ink)}.bar span{background:var(--c);transition:flex-basis .15s steps(4)}.keys{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;padding:0;list-style:none}.keys i{display:inline-block;width:14px;height:14px;background:var(--c);margin-right:8px}
+.rules{margin:0;padding-left:22px;max-width:70ch;display:grid;gap:6px}footer{padding-block:40px}
+@media(max-width:700px){h1{font-size:19px}.draft{align-content:start;gap:14px;padding-block:14px 20px}.hands{gap:18px;padding-inline:4px}.hands .card{width:100%;display:grid;grid-template-columns:132px 1fr;padding:8px}.hands .pic{width:132px;height:auto;align-self:start}.hands .gem{grid-row:2;grid-column:1;margin:-10px 0 0;justify-self:center;align-self:start}.hands .sheet{grid-row:1/3;grid-column:2;min-height:148px;padding:10px 9px;margin-left:-4px;gap:4px}.hands .sheet h3{font-size:12px;min-height:0}.hands .sheet p{font-size:20px}.hands .own{top:8px;left:8px}.grid{gap:26px 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<div class="draft wrap" id="draft">
+  <div class="top"><div><h1 id="room"></h1><p id="sub"></p></div><div class="row" id="who" role="group" aria-label="Class"></div></div>
+  <div class="hands" id="hands"></div>
+  <div class="foot"><div class="me"><canvas id="face" width="16" height="16"></canvas><ul class="nums" id="nums"></ul></div><div class="row"><button class="btn" id="redraw">Use Dice of the Fae</button><button class="btn" id="again">Start over</button></div></div>
+  <div class="foot"><ul class="bag" id="bag" aria-label="Your cards"></ul><div class="next" id="next"></div></div>
+</div>
+<section class="wrap" id="all"><h2>All 41 cards</h2><div class="row" id="byclass" role="group" aria-label="Filter by class"></div><div class="row" id="byrare" role="group" aria-label="Filter by rarity"></div><p>A number with a purple diamond grows with magic. The numbers below are for the class that owns the card, or for 100 magic.</p><div class="grid" id="grid"></div></section>
+<section class="wrap"><h2>The five heroes</h2><div class="scroll"><table><thead><tr><th>Hero</th><th>HP</th><th>Attack</th><th>Dodge</th><th>Luck</th><th>Magic</th><th>Skill from the start</th></tr></thead><tbody id="stats"></tbody></table></div></section>
+<section class="wrap"><h2>What luck does</h2><div class="odds"><label for="luck"><span id="lucktext"></span><input type="range" id="luck" min="0" max="100" value="25"></label><div class="bar" id="bar" aria-hidden="true"></div><ul class="keys" id="keys"></ul></div></section>
+<section class="wrap"><h2>Rules</h2><ul class="rules">
+<li>Every hero gets their own three cards before every boss room, the first one too. The boss waits until all have chosen, for 25 seconds at most. After that a card is picked for you.</li>
+<li>The same card can come back. Its copies add up, until you have as many as it allows.</li>
+<li>Only a solved quest can finish a boss. Thorns and lightning leave it at least 1 HP, so nobody wins by waiting.</li>
+<li>Dodge stops at 60%, shields at 90 HP and critical hits at 60%.</li>
+<li>Bosses grow a little faster in deep rooms, to keep up with your cards.</li>
+<li>Cards last for one run. The next run starts with an empty hand.</li></ul></section>
+</main><footer class="wrap"><p>A mock-up for review. None of this is in the game yet.</p></footer>
+<script src="game.js"></script><script src="bosses.js"></script><script src="cards.js"></script><script src="art.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c="",x="")=>{const e=document.createElement(t);if(c)e.className=c;if(x!=="")e.textContent=x;return e};
+const KIND={"[":"hit","(":"heal","<":"def","~":"fate"},CLOSE={"[":"]","(":")","<":">","~":"~"};
+/** Card text: brackets colour a part, {name} is a number of the card, and a * after it means magic. */
+function say(p,c,magic){const t=c.text;let on=null,buf="";const flush=(cls,mag)=>{if(!buf)return;const s=el(cls||mag?"em":"span",[cls,mag?"mag":""].join(" ").trim(),buf);p.append(s);buf=""},box=el("span");const out=p;p=box;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(on&&ch===CLOSE[on]){flush(KIND[on]);on=null}else if(!on&&KIND[ch]){flush();on=ch}else if(ch==="{"){const j=t.indexOf("}",i),v=c.e[t.slice(i+1,j)];i=j;if(t[i+1]==="*"){buf+=Math.max(1,Math.round(v*magic/100));i++;flush(on?KIND[on]:"",true)}else buf+=v}else buf+=ch}flush();out.append(box)}
+function cardOf(c,{tag="div",have=0,magic=100}={}){const b=el(tag,"card "+c.r),pic=el("canvas","pic");pic.width=AW;pic.height=AH;pic.getContext("2d").drawImage(picture(c.art),0,0);pic.setAttribute("aria-hidden","true");const s=el("span","sheet"),h=el("h3","",c.name),p=el("p"),i=el("span","info");say(p,c,magic);
+  i.append(el("span","",c.of?CLASSES[c.of].name+" only":c.party?"With friends only":"Everyone"),el("span","",c.once?"Used once":c.max===1?"One copy":`Up to ${c.max}`));s.append(h,p,i);b.append(pic,el("span","gem",RARITY[c.r].name),s);if(tag==="button")b.append(el("span","own",have?`You have ${have}`:"New"));return b}
+const face=(cv,id)=>{const a=G.sprites.ART[id].map(G.sprites.wide),x=cv.getContext("2d");cv.width=a[0].length;cv.height=a.length;a.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=="."){x.fillStyle=G.sprites.PAL[ch];x.fillRect(i,j,1,1)}}));return cv};
+const bossFace=id=>{const a=G.bosses.bossArt(id),cv=el("canvas");if(!a)return face(cv,id);const w=Math.max(...a.map(r=>r.length));cv.width=w;cv.height=a.length;const x=cv.getContext("2d");a.forEach((r,j)=>[...r].forEach((ch,i)=>{const f=G.sprites.PAL[ch];if(ch!=="."&&f){x.fillStyle=f;x.fillRect(i,j,1,1)}}));return cv};
+// ---- the draft, playable
+const S={cls:"thief",have:{},room:1,offer:[],queue:[],pick:0,busy:false},sum=k=>CARDS.reduce((n,c)=>n+(c.e[k]??0)*(S.have[c.id]??0),0),rand=a=>a[Math.floor(Math.random()*a.length)];
+const stats=()=>{const k=CLASSES[S.cls];let hp=k.hp+sum("hp");if(S.have.pact)hp=Math.round(hp*(1-sum("cost")/100));return{HP:hp,Attack:k.attack+sum("attack"),Dodge:Math.min(CAP.dodge,k.dodge+sum("dodge")),Luck:Math.min(CAP.luck,k.luck+sum("luck")),Magic:k.magic+sum("magic")}};
+function fresh(){S.offer=draft(S.cls,S.have,stats().Luck,true,S.have.fan?4:3)}
+function bosses(){while(S.queue.length<5){const b=rand(BOSSES);if(!S.queue.includes(b))S.queue.push(b)}}
+function reset(cls=S.cls){Object.assign(S,{cls,have:{},room:1,queue:[],pick:0,busy:false});bosses();fresh();paint()}
+function take(c,b){if(S.busy)return;S.busy=true;$("hands").classList.add("took");b.classList.add("mine");setTimeout(()=>{const before=stats();S.have[c.id]=(S.have[c.id]??0)+1;S.room++;const i=S.have.compass?S.pick:0;S.queue.splice(i,1);S.pick=0;S.busy=false;bosses();fresh();paint(before);$("hands").querySelector("button").focus({preventScroll:true})},matchMedia("(prefers-reduced-motion: reduce)").matches?250:650)}
+function paint(before){
+  $("room").textContent=S.room===1?"Choose your first card":`Room ${S.room}: choose a card`;$("sub").textContent=S.room===1?"Then the first boss drops in.":"The boss waits until everyone has chosen.";
+  const h=$("hands");h.className="hands deal";h.replaceChildren(...S.offer.map(c=>{const b=cardOf(c,{tag:"button",have:S.have[c.id]??0,magic:stats().Magic});b.onclick=()=>take(c,b);return b}));
+  face($("face"),S.cls);const now=stats(),n=$("nums");n.replaceChildren(...Object.entries(now).map(([k,v])=>{const li=el("li"),b=el("b","",v+(/Attack|Dodge|Magic/.test(k)?"%":""));if(before&&before[k]!==v)b.className=v>before[k]?"up":"down";li.append(el("span","",k+" "),b);return li}));
+  const own=CARDS.filter(c=>S.have[c.id]);$("bag").replaceChildren(...(own.length?own.map(c=>{const li=el("li",c.r),cv=el("canvas");cv.width=AW;cv.height=AH;cv.getContext("2d").drawImage(picture(c.art),0,0);cv.setAttribute("role","img");cv.setAttribute("aria-label",c.name);li.title=c.name;li.append(cv);if(S.have[c.id]>1)li.append(el("i","",S.have[c.id]));return li}):[el("li","","Your cards will be here.")]));
+  $("redraw").textContent=S.have.dice?`Use Dice of the Fae (${S.have.dice})`:"No Dice of the Fae";$("redraw").disabled=!S.have.dice;
+  const N=$("next"),see=S.have.candle?3:0,choose=S.have.compass?2:0,list=S.queue.slice(0,Math.max(see,choose));N.replaceChildren(...list.map((b,i)=>{const x=el(i<choose?"button":"div","boss");x.append(bossFace(b.id),el("span","",b.name),el("small","",see?b.about.join(", ")||"All kinds of quests":"Fight this one"));if(i<choose){x.setAttribute("aria-pressed",S.pick===i);x.onclick=()=>{S.pick=i;paint()}}return x}));
+  document.querySelectorAll("#who .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===S.cls));
+}
+for(const id in CLASSES){const b=el("button","btn",CLASSES[id].name);b.dataset.id=id;b.onclick=()=>reset(id);$("who").append(b)}
+$("again").onclick=()=>reset();$("redraw").onclick=()=>{if(S.busy)return;S.have.dice--;fresh();paint()};
+// ---- the gallery
+const F={of:"all",r:"all"};function gallery(){$("grid").replaceChildren(...CARDS.filter(c=>(F.of==="all"||(c.of??"any")===F.of)&&(F.r==="all"||c.r===F.r)).map(c=>cardOf(c,{magic:c.of?CLASSES[c.of].magic:100})));for(const [box,k] of [["byclass","of"],["byrare","r"]])$(box).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F[k]))}
+const filter=(box,k,l)=>l.forEach(([v,n])=>{const b=el("button","btn",n);b.dataset.v=v;b.onclick=()=>{F[k]=v;gallery()};$(box).append(b)});
+filter("byclass","of",[["all","All"],...Object.entries(CLASSES).map(([k,c])=>[k,c.name]),["any","Everyone"]]);filter("byrare","r",[["all","All"],...Object.entries(RARITY).map(([k,r])=>[k,r.name])]);
+// ---- the numbers
+const COL={hp:["#8fe07a",270],attack:["#ff8a6a",140],dodge:["#8fc4ff",40],luck:["#ffd166",25],magic:["#d9a0ff",140]};
+for(const [id,c] of Object.entries(CLASSES)){const tr=el("tr"),who=el("td","who");who.append(face(el("canvas"),id),c.name);tr.append(who);for(const k in COL){const td=el("td","",c[k]+(k==="hp"||k==="luck"?"":"%")),m=el("span","meter"),i=el("i");m.style.setProperty("--k",COL[k][0]);i.style.width=Math.min(100,c[k]/COL[k][1]*100)+"%";m.append(i);td.append(m);tr.append(td)}tr.append(el("td","",`${c.skill}: ${c.text.replace(/\{(\w+)\}/g,(_,k)=>c.e[k])}`));$("stats").append(tr)}
+function luck(){const l=+$("luck").value,o=odds(l);$("lucktext").textContent=`${l} luck`;$("bar").replaceChildren(...Object.entries(o).map(([k,v])=>{const s=el("span",k);s.style.flex=`0 0 ${v}%`;return s}));$("keys").replaceChildren(...Object.entries(o).map(([k,v])=>{const li=el("li",k);li.append(el("i"),`${RARITY[k].name} ${v.toFixed(1)}%`);return li}))}$("luck").oninput=luck;
+reset();gallery();luck();window.demo={S,paint};
+}
+</script></body></html>
