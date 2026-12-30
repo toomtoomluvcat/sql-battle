@@ -33,9 +33,10 @@ export function Cards({ hand, tip }: { hand: Hand; tip?: (id: string) => void })
 /** One card out of three, before every boss room. */
 export function Draft() {
   const go = useGo(), now = useNow(), m = useApp(s => s.game.match)!, { deck, classes, bosses } = useApp(s => s.game), me = m.players[m.seat], offer = m.me.offer ?? [], taken = me.picked ?? "", friends = m.players.map((p, i) => ({ ...p, i })).filter(p => p.maxHp > 0 && p.i !== m.seat), [tip, setTip] = useState("");
-  const key = offer.join(); useEffect(() => { if (!taken) document.querySelector<HTMLElement>(".draft .card")?.focus({ preventScroll: true }); }, [key, taken]);
+  const key = offer.join(), opened = useRef(0); useEffect(() => { opened.current = performance.now(); }, [key]); useEffect(() => { if (!taken) document.querySelector<HTMLElement>(".draft .card")?.focus({ preventScroll: true }); }, [key, taken]);
   const base = classes.find(c => c.id === me.class), past = m.raid.past ?? [], beaten = bosses.find(b => b.id === past.at(-1))?.name, card = (id: string) => deck.cards.find(c => c.id === id), ahead = m.me.ahead ?? [], choose = me.cards?.compass && taken !== "compass" ? 2 : 0, dice = me.cards?.dice ?? 0, shown = card(tip);
-  const pick = (i: number) => { if (!taken && send("card", { q: i })) SFX.good(); };
+  // The cards can appear while you are still typing a query, so the first moment does not count.
+  const pick = (i: number) => { if (!taken && performance.now() - opened.current > 800 && send("card", { q: i })) SFX.good(); };
   const stats: [string, number, number | undefined, string][] = [["HP", me.hp, undefined, `/${me.maxHp}`], ["Attack", me.attack ?? 0, base?.attack, "%"], ["Dodge", me.dodge ?? 0, base?.dodge, "%"], ["Luck", me.luck ?? 0, base?.luck, ""], ["Magic", me.magic ?? 0, base?.magic, "%"]];
   return <main className="draft"><header><div><h2>{beaten ? `${beaten} is beaten` : "Choose your first card"}</h2><p>{taken ? friends.some(p => !p.picked && p.online) ? "Waiting for your friends" : "The door opens" : `${beaten ? `Everyone rests. Choose a card for boss ${m.raid.room + 1}. ` : "You keep it for the whole run. "}${left(m.raid.draftUntil, now)} seconds left`}</p></div>
       <div className="row">{dice > 0 && <button className="btn" id="redraw" disabled={!!taken} onClick={() => { send("redraw"); SFX.open(); }}>Use Dice of the Fae{dice > 1 ? ` (${dice})` : ""}</button>}<button className="btn alt" onClick={() => go(U.set({ modal: "pause" }))}>Menu</button></div></header>

@@ -6,7 +6,7 @@ const CLASSES = {
   warrior: { name: "Warrior", hp: 210, attack: 140, dodge: 3, luck: 5, magic: 70, skill: "Heavy Blade", text: "The strongest arm in the party. The 140 attack is the skill." },
   bishop: { name: "Bishop", hp: 180, attack: 100, dodge: 3, luck: 15, magic: 130, skill: "Healing Hymn", text: "Every clear heals the party for {heal} HP and raises one fallen ally.", e: { heal: 45 } },
   shieldbearer: { name: "Shieldbearer", hp: 270, attack: 90, dodge: 0, luck: 5, magic: 90, skill: "Shield Wall", text: "Every clear gives the party a {wall} HP shield.", e: { wall: 22 } },
-  wizard: { name: "Wizard", hp: 205, attack: 115, dodge: 5, luck: 10, magic: 140, skill: "Frost Hex", text: "Every clear delays the boss's next attack. The delay shrinks as you go deeper.", e: { delay: 60 } },
+  wizard: { name: "Wizard", hp: 200, attack: 115, dodge: 5, luck: 10, magic: 140, skill: "Frost Hex", text: "Every clear delays the boss's next attack. The delay shrinks as you go deeper.", e: { delay: 60 } },
   thief: { name: "Thief", hp: 190, attack: 100, dodge: 30, luck: 25, magic: 80, skill: "Quick Hands", text: "{twice}% of clears strike twice.", e: { twice: 25 } },
 };
 /** The most that stats can reach, whatever you collect. */
