@@ -9,8 +9,7 @@ import (
 )
 
 func endless(level string, cls ...string) *Room {
-	r := newRoom("WILD", "raid", level, nil, nil)
-	r.Endless = true
+	r := newRoom("WILD", "endless", level, nil, nil)
 	for _, c := range cls {
 		r.players = append(r.players, &Player{Token: c, Name: c, Class: c, Avatar: c, ready: true, conn: fakeConn()})
 	}
@@ -25,20 +24,20 @@ func TestWildBosses(t *testing.T) {
 		t.Fatal(err)
 	}
 	art, _ := os.ReadFile("../frontend/lib/bosses.ts")
-	if len(wild) != 30 || len(bossQuests) != 60 {
-		t.Fatal(len(wild), len(bossQuests))
+	if len(bosses) != 35 || len(bossQuests) != 60 {
+		t.Fatal(len(bosses), len(bossQuests))
 	}
-	for _, b := range wild {
+	for _, b := range bosses {
 		var lv []string
 		for _, q := range bossQuests {
 			if q.Boss == b.ID {
 				lv = append(lv, q.Level)
 			}
 		}
-		if slices.Sort(lv); !slices.Equal(lv, []string{"easy", "medium"}) {
+		if slices.Sort(lv); len(lv) > 0 && !slices.Equal(lv, []string{"easy", "medium"}) {
 			t.Error(b.ID, "needs one easy and one medium quest", lv)
 		}
-		if b.Intro == "" || !strings.Contains(string(themes), "\n  "+b.Place+": {") || !strings.Contains(string(art), "\n  "+b.ID+": (g, p)") {
+		if b.Intro == "" || !strings.Contains(string(themes), "\n  "+b.Place+": {") || b.HP < 215 || len(lv) > 0 != strings.Contains(string(art), "\n  "+b.ID+": (g, p)") {
 			t.Error(b.ID, "needs an intro, a place and a drawing")
 		}
 	}
@@ -65,7 +64,7 @@ func TestEndlessRules(t *testing.T) {
 				own++
 			}
 		}
-		if own != 2 && slices.ContainsFunc(wild, func(x Boss) bool { return x.ID == b.ID }) {
+		if own != 2 && slices.ContainsFunc(bossQuests, func(q Quest) bool { return q.Boss == b.ID }) {
 			t.Fatal(b.ID, "asks both of its own quests first", asked)
 		}
 		if r.Phase != "rest" || len(r.raid.past) != floor+1 {
@@ -82,7 +81,7 @@ func TestEndlessRules(t *testing.T) {
 	if r.tick(r.raid.nextHit); r.Phase != "done" || r.reason != "wiped" || r.raid.won {
 		t.Fatal(r.Phase, r.reason)
 	}
-	if r.again(a) != "" || r.start(a, at(s)) != "" || len(r.raid.past) != 0 || !r.Endless {
+	if r.again(a) != "" || r.start(a, at(s)) != "" || len(r.raid.past) != 0 {
 		t.Fatal("again starts from the first floor")
 	}
 	r = endless("easy", "bishop", "wizard", "thief")
@@ -95,11 +94,23 @@ func TestEndlessRules(t *testing.T) {
 	if r.players[0].hero.quest.Slug == r.players[1].hero.quest.Slug {
 		t.Error("two heroes hold the same quest")
 	}
-	for range 9 { // a wizard cannot put the attack off forever
-		r.settle(r.players[1], 0, good, at(3))
+	if r.raid.room = 40; r.delay() != leastDelay {
+		t.Error("the wizard's delay runs out")
 	}
-	if r.raid.nextHit.After(at(3).Add(r.pace() * 5 / 4)) {
-		t.Error("the wizard stalls the boss")
+	if n := depth(t, "mixed", 12, .05, "wizard"); n < 10 {
+		t.Error("an expert should get far", n)
+	}
+	depth(t, "mixed", 12, .05, "wizard", "wizard", "bishop") // must end too
+}
+func TestEndlessRecord(t *testing.T) {
+	r := endless("mixed", "warrior", "bishop")
+	if r.endlessRun() != nil {
+		t.Error("a run without a win is not a record")
+	}
+	r.raid.past = []string{"gloop", "peeper"}
+	r.remove(r.players[1]) // whoever left still helped to get this far
+	if x := r.endlessRun(); x == nil || x.beaten != 2 || x.last != r.raid.foe.Name || len(x.names) != 2 || len(x.clients) != 1 {
+		t.Error(x)
 	}
 }
 func TestSkins(t *testing.T) {

@@ -68,7 +68,6 @@ func (p *Player) cleared() (n int) {
 type Room struct {
 	mu                sync.Mutex
 	Code, Mode, Level string
-	Endless           bool   // a raid without a last boss
 	Phase             string // lobby, count, battle, done
 	players           []*Player
 	startAt, endAt    time.Time
@@ -143,8 +142,8 @@ func (r *Room) begin(now time.Time) {
 		r.beginStory(now)
 		return
 	}
-	if r.Mode == "raid" {
-		r.beginRaid(now)
+	if r.Mode == "endless" {
+		r.beginEndless(now)
 		return
 	}
 	r.draw()
@@ -174,7 +173,7 @@ func (r *Room) settle(p *Player, q int, v Verdict, at time.Time) {
 		}
 		return
 	}
-	if r.Mode == "raid" {
+	if r.Mode == "endless" {
 		if r.Phase == "battle" && !p.down() {
 			r.settleRaid(p, v, at)
 		}
@@ -299,7 +298,7 @@ func (r *Room) tick(now time.Time) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	duel := r.Phase
-	if r.Mode == "raid" {
+	if r.Mode == "endless" {
 		r.tickRaid(now)
 		duel = ""
 	}
@@ -410,7 +409,7 @@ func (r *Room) broadcast(now time.Time) {
 			}
 		}
 		p.conn.send(map[string]any{"t": "state", "code": r.Code, "mode": r.Mode, "level": r.Level, "phase": r.Phase, "round": r.round, "now": ms(now), "startAt": ms(r.startAt), "peaceUntil": ms(r.startAt.Add(peace)), "endAt": ms(r.endAt),
-			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "restUntil": ms(r.raid.restUntil), "won": r.raid.won, "endless": r.Endless, "boss": foe, "next": next, "past": r.raid.past},
+			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "restUntil": ms(r.raid.restUntil), "won": r.raid.won, "boss": foe, "next": next, "past": r.raid.past},
 			"story": tale, "winner": r.winner, "reason": r.reason, "size": r.size(),
 			"me": map[string]any{"gold": int(p.gold), "cool": cool, "nextUse": ms(p.nextUse), "blessed": p.blessed, "courage": p.courage, "shieldUntil": ms(p.shieldUntil), "hints": hints, "busy": p.busy}})
 	}
@@ -489,7 +488,7 @@ func (r *Room) run(p *Player, q int, sql string) string {
 	case r.Phase != "battle" || q < 0 || (r.Mode == "duel" && q >= len(r.quests)) || (r.solo() && q != 0):
 		r.mu.Unlock()
 		return "The battle isn't running."
-	case (r.Mode == "raid" || r.story.kind == "boss") && p.down():
+	case (r.Mode == "endless" || r.story.kind == "boss") && p.down():
 		r.mu.Unlock()
 		return "You have fallen. An ally can raise you, or you wake in the next room."
 	case p.got[q] > 0:

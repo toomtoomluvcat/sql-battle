@@ -4,7 +4,7 @@
   "name": "Gloop the Crowned",
   "place": "cave",
   "intro": "The puddle at the end of the Crooked Cave stands up. It is wearing somebody's crown.",
-  "hp": 180,
+  "hp": 220,
   "hit": 12,
   "every": 26
  },
@@ -13,7 +13,7 @@
   "name": "The Great Peeper",
   "place": "tower",
   "intro": "The moon over the tower blinks. It was never the moon.",
-  "hp": 190,
+  "hp": 230,
   "hit": 13,
   "every": 28
  },
@@ -22,7 +22,7 @@
   "name": "Queen Honeysting",
   "place": "forest",
   "intro": "The Greenhollow hums louder with every step. Then the hum turns around and looks at you.",
-  "hp": 190,
+  "hp": 230,
   "hit": 12,
   "every": 24
  },
@@ -31,7 +31,7 @@
   "name": "Old Oneye",
   "place": "peaks",
   "intro": "Snow slides off a boulder on the Ashen Peaks. The boulder has antlers and one very good eye.",
-  "hp": 210,
+  "hp": 250,
   "hit": 15,
   "every": 32
  },
@@ -40,7 +40,7 @@
   "name": "Jack Hollowgourd",
   "place": "road",
   "intro": "Somebody left a lantern in the middle of the King's Road. It grins and gets up.",
-  "hp": 190,
+  "hp": 230,
   "hit": 13,
   "every": 27
  },
@@ -49,7 +49,7 @@
   "name": "Grumblepine",
   "place": "forest",
   "intro": "One tree in the Greenhollow is decorated. It hates that, and it blames you.",
-  "hp": 220,
+  "hp": 260,
   "hit": 14,
   "every": 34
  },
@@ -58,7 +58,7 @@
   "name": "Sir Rollo",
   "place": "castle",
   "intro": "A small knight blocks the castle gate. Behind him he rolls something large, round and unfortunate.",
-  "hp": 200,
+  "hp": 240,
   "hit": 13,
   "every": 29
  },
@@ -67,7 +67,7 @@
   "name": "Chompers",
   "place": "market",
   "intro": "There is a treasure chest in the empty market. It is breathing.",
-  "hp": 180,
+  "hp": 220,
   "hit": 15,
   "every": 28
  },
@@ -76,7 +76,7 @@
   "name": "Lumi the Drifter",
   "place": "harbor",
   "intro": "Something soft and glowing floats in with the tide. Every fish swims the other way.",
-  "hp": 170,
+  "hp": 220,
   "hit": 12,
   "every": 24
  },
@@ -85,7 +85,7 @@
   "name": "Shardback",
   "place": "cave",
   "intro": "The crystals in the cave wall take a step to the left. There are legs under them.",
-  "hp": 230,
+  "hp": 270,
   "hit": 13,
   "every": 33
  },
@@ -94,7 +94,7 @@
   "name": "Gritwing",
   "place": "cathedral",
   "intro": "The cathedral has always had seven gargoyles. Tonight you count eight.",
-  "hp": 210,
+  "hp": 250,
   "hit": 14,
   "every": 30
  },
@@ -103,7 +103,7 @@
   "name": "Baron Brine",
   "place": "harbor",
   "intro": "The harbor bell rings by itself. A very round fin circles the pier, wearing a tiny crown.",
-  "hp": 210,
+  "hp": 250,
   "hit": 14,
   "every": 29
  },
@@ -112,7 +112,7 @@
   "name": "Moonwing",
   "place": "camp",
   "intro": "Your campfire goes dim. The biggest moth in the world has come to see the light.",
-  "hp": 180,
+  "hp": 220,
   "hit": 12,
   "every": 25
  },
@@ -121,7 +121,7 @@
   "name": "Rosamaw",
   "place": "swamp",
   "intro": "One perfect rose grows by the Rotten Bridge. It smells of roses and old boots.",
-  "hp": 200,
+  "hp": 240,
   "hit": 14,
   "every": 29
  },
@@ -130,7 +130,7 @@
   "name": "Brassbull",
   "place": "gallows",
   "intro": "The town square is empty except for the bull. He was hired to guard it, and nobody told him to stop.",
-  "hp": 230,
+  "hp": 270,
   "hit": 16,
   "every": 34
  },
@@ -139,7 +139,7 @@
   "name": "The Long Worm",
   "place": "barrow",
   "intro": "The Barrow Hills are not hills. One of them just moved up and to the left.",
-  "hp": 230,
+  "hp": 270,
   "hit": 14,
   "every": 31
  },
@@ -148,7 +148,7 @@
   "name": "The Grand Noggin",
   "place": "library",
   "intro": "In the library's last room a jar stands broken. What was in it has read every book.",
-  "hp": 190,
+  "hp": 230,
   "hit": 14,
   "every": 27
  },
@@ -157,7 +157,7 @@
   "name": "Skullkeeper",
   "place": "crypt",
   "intro": "The biggest skull in the Sunken Crypt is on the floor. It asks if you made an appointment.",
-  "hp": 220,
+  "hp": 260,
   "hit": 15,
   "every": 31
  },
@@ -166,7 +166,7 @@
   "name": "The Hungry Wall",
   "place": "abyss",
   "intro": "The corridor below has only one wall. It is getting closer, and it has a tongue.",
-  "hp": 250,
+  "hp": 290,
   "hit": 15,
   "every": 34
  },
@@ -175,7 +175,7 @@
   "name": "Blink and Glare",
   "place": "tower",
   "intro": "Two brass eyes hang over the tower stairs. One never blinks. The other never stops.",
-  "hp": 200,
+  "hp": 240,
   "hit": 13,
   "every": 26
  },
@@ -184,7 +184,7 @@
   "name": "The Sunstone Idol",
   "place": "keep",
   "intro": "The statue in the old keep has sat still for nine hundred years. You touched the gold.",
-  "hp": 250,
+  "hp": 290,
   "hit": 15,
   "every": 36
  },
@@ -193,7 +193,7 @@
   "name": "Lady Prism",
   "place": "cathedral",
   "intro": "Light falls through the cathedral window and forgets to stop. It has wings and strong opinions.",
-  "hp": 190,
+  "hp": 230,
   "hit": 14,
   "every": 25
  },
@@ -202,7 +202,7 @@
   "name": "The Drowned Duchess",
   "place": "harbor",
   "intro": "A ship sails out of the fog without a crew. The ship says good evening.",
-  "hp": 230,
+  "hp": 270,
   "hit": 15,
   "every": 32
  },
@@ -211,7 +211,7 @@
   "name": "Frostine",
   "place": "peaks",
   "intro": "The wind on the peaks holds its breath. Someone has been waiting a very long time for guests.",
-  "hp": 210,
+  "hp": 250,
   "hit": 14,
   "every": 29
  },
@@ -220,7 +220,7 @@
   "name": "The Mantis Duke",
   "place": "hall",
   "intro": "The duke bows before every duel. He has never had to do it twice for the same person.",
-  "hp": 200,
+  "hp": 240,
   "hit": 16,
   "every": 28
  },
@@ -229,7 +229,7 @@
   "name": "Maestro Vermil",
   "place": "lantern",
   "intro": "Every lamp in the Lantern House goes red. The show is about to start, and you are in it.",
-  "hp": 200,
+  "hp": 240,
   "hit": 14,
   "every": 27
  },
@@ -238,7 +238,7 @@
   "name": "The Cinder Weaver",
   "place": "volcano",
   "intro": "Threads of hot glass cross the path up the volcano. At the center somebody hums and weaves.",
-  "hp": 220,
+  "hp": 260,
   "hit": 15,
   "every": 30
  },
@@ -247,7 +247,7 @@
   "name": "Greyfang",
   "place": "barrow",
   "intro": "An old wolf lies beside a grave, with his master's sword in his teeth. He will not let you pass.",
-  "hp": 210,
+  "hp": 250,
   "hit": 15,
   "every": 27
  },
@@ -256,7 +256,7 @@
   "name": "The Iron Warden",
   "place": "castle",
   "intro": "The armor beside the gate has been empty for a century. It salutes, then it lifts its axe.",
-  "hp": 250,
+  "hp": 290,
   "hit": 15,
   "every": 35
  },
@@ -265,8 +265,53 @@
   "name": "Old Three-Mask",
   "place": "library",
   "intro": "Three voices argue behind the shelves about who sees you first. They share one coat.",
-  "hp": 210,
+  "hp": 250,
   "hit": 14,
   "every": 28
+ },
+ {
+  "id": "snaggle",
+  "name": "Snaggle the Shaman",
+  "place": "cave",
+  "intro": "Green light flickers in the Crooked Cave. A goblin shaman rattles his bones at you.",
+  "hp": 220,
+  "hit": 14,
+  "every": 22
+ },
+ {
+  "id": "mossback",
+  "name": "Mossback the Troll",
+  "place": "swamp",
+  "intro": "The Rotten Bridge creaks. What you took for a boulder opens one yellow eye.",
+  "hp": 240,
+  "hit": 15,
+  "every": 30
+ },
+ {
+  "id": "hollow",
+  "name": "The Hollow Lord",
+  "place": "crypt",
+  "intro": "Cold candles light themselves in the Sunken Crypt. Something in the last coffin sits up.",
+  "hp": 250,
+  "hit": 15,
+  "every": 32
+ },
+ {
+  "id": "ember",
+  "name": "Ember the Dragon",
+  "place": "volcano",
+  "intro": "The Ashen Peak shakes. The gold under your boots is warm, and it is breathing.",
+  "hp": 250,
+  "hit": 15,
+  "every": 34
+ },
+ {
+  "id": "mogul",
+  "name": "King Mogul",
+  "place": "keep",
+  "intro": "The doors of Mogul Keep slam shut. The goblin king closes his ledger and picks up his axe.",
+  "hp": 250,
+  "hit": 15,
+  "every": 34
  }
 ]

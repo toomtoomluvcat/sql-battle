@@ -1,5 +1,6 @@
 import { G, U, store } from "@/store";
-import { SFX, any, burst, feel, shoot, signal } from "./fx";
+import { SFX, burst, feel, shoot, signal } from "./fx";
+import { busy, taunt } from "./taunts";
 import { keepBest } from "./best";
 import type { Ev, Msg } from "./types";
 let ws: WebSocket | null = null, tries = 0, started = false, waiting: string | null = null, answer: ReturnType<typeof setTimeout> | undefined;
@@ -44,12 +45,13 @@ function handle(m: Msg) {
     case "gone": seat.set(null); d(G.gone()); if (waiting) { deliver(); break; } d(U.wipe()); d(U.set({ screen: "title", modal: null })); break;
     case "state": {
       const old = store.getState().game.match?.phase; d(G.match(m));
-      if (old && old !== m.phase) { if (m.phase === "rest") signal("flush"); d(U.set({ modal: null })); if (m.phase === "done") { signal("flush"); if (m.raid.endless) keepBest(m.level, m.raid.past?.length ?? 0); (m.winner === m.seat || m.raid.won ? SFX.good : SFX.foe)(); } }
+      if (old && old !== m.phase) { if (m.phase === "rest") signal("flush"); d(U.set({ modal: null })); if (m.phase === "done") { signal("flush"); if (m.mode === "endless") keepBest(m.level, m.raid.past?.length ?? 0); (m.winner === m.seat || m.raid.won ? SFX.good : SFX.foe)(); } }
       break;
     }
     case "quests": if (store.getState().game.questRound !== m.round) d(U.wipe()); d(G.quests(m)); break;
     case "runs": d(G.runs({ runs: m.runs, last: m.last })); break;
     case "answers": d(G.answers(m.answers)); break;
+    case "board": d(G.board(m)); break;
     case "book": d(G.book(m.tables ? m.quests.map(q => ({ ...q, tables: Object.fromEntries(q.order.map(t => [t, m.tables![t]])) })) : m.quests)); break;
     case "help": d(G.help(m)); break;
     case "tried":
@@ -66,13 +68,13 @@ function event(e: Ev) {
   const s = store.getState().game, me = e.seat === s.match?.seat, tone = me ? "me" : "foe", who = me ? "You" : e.name;
   const item = s.items.find(i => i.id === e.item), foe = s.match?.players.find((_, i) => i !== e.seat)?.name ?? "";
   switch (e.kind) {
-    case "strike": shoot(e.seat, 9); feel(any((s.match?.raid.bossHp ?? 0) / (s.match?.raid.bossMax || 1) < .55 ? ["sweat", "tear", "alert"] : ["anger", "alert", "sad"]), .55); SFX.good(); if (me) burst(innerWidth * .7, innerHeight * .45, 30); say(e.avatar, `${who} hit the boss for ${e.delta}`, e.first ? "Quick hands: two strikes at once" : me ? "" : `Solved ${e.quest}`, tone); break;
-    case "bosshit": feel(any(["laugh", "smile", "star"]), .3); e.targets?.forEach(x => shoot(9, x)); SFX.bad(); break;
-    case "failed": feel(any(["laugh", "ask", "cool"])); if (me) SFX.bad(); break;
+    case "strike": shoot(e.seat, 9); busy(); taunt("strike", .55); SFX.good(); if (me) burst(innerWidth * .7, innerHeight * .45, 30); say(e.avatar, `${who} hit the boss for ${e.delta}`, e.first ? "Quick hands: two strikes at once" : me ? "" : `Solved ${e.quest}`, tone); break;
+    case "bosshit": taunt("bosshit", .3); e.targets?.forEach(x => shoot(9, x)); SFX.bad(); break;
+    case "failed": busy(); taunt("wrong"); if (me) SFX.bad(); break;
     case "storysolve": SFX.good(); burst(innerWidth * .5, innerHeight * .45, 30); say(e.avatar, `${who} solved ${e.quest}`, "", tone); break;
-    case "dodge": feel("ask", .2); say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "Quick hands", tone); break;
-    case "down": feel("skull", .4); SFX.foe(); say(e.avatar, me ? "You have fallen" : `${e.name} has fallen`, "A bishop can raise them. Everyone wakes in the next room.", "foe"); break;
-    case "raise": feel("anger", .4); SFX.open(); say(e.avatar, `${who} raised ${e.who}`, "Healing hymn", tone); break;
+    case "dodge": taunt("dodge", .2); say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "Quick hands", tone); break;
+    case "down": taunt("down", .4); SFX.foe(); say(e.avatar, me ? "You have fallen" : `${e.name} has fallen`, "A bishop can raise them. Or you wake when the boss is beaten.", "foe"); break;
+    case "raise": taunt("raise", .4); SFX.open(); say(e.avatar, `${who} raised ${e.who}`, "Healing hymn", tone); break;
     case "bossdown": feel("tear"); SFX.good(); break;
     case "cleared":
       shoot(e.seat); (me ? SFX.good : SFX.foe)();

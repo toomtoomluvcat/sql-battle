@@ -217,7 +217,9 @@ ALTER ROLE battle_player SET idle_in_transaction_session_timeout = '10s'; ALTER 
 	run(app, `REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO battle_app;
 CREATE TABLE IF NOT EXISTS matches (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, room text NOT NULL, mode text NOT NULL, level text NOT NULL, quests text[] NOT NULL, started_at timestamptz NOT NULL, ended_at timestamptz NOT NULL DEFAULT now(), reason text NOT NULL);
 CREATE TABLE IF NOT EXISTS match_players (match_id bigint REFERENCES matches, seat int, name text NOT NULL, avatar text NOT NULL, class text NOT NULL, score int NOT NULL, cleared int NOT NULL, misses int NOT NULL, won boolean NOT NULL, PRIMARY KEY (match_id, seat));
-GRANT SELECT, INSERT ON matches, match_players TO battle_app`)
+CREATE TABLE IF NOT EXISTS endless_runs (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, level text NOT NULL, names text[] NOT NULL, looks text[] NOT NULL, beaten int NOT NULL, last_boss text NOT NULL, secs int NOT NULL, ended_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS endless_best ON endless_runs (level, beaten DESC);
+GRANT SELECT, INSERT ON matches, match_players, endless_runs TO battle_app`)
 	return err
 }
 

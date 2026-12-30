@@ -7,29 +7,28 @@ import (
 	"time"
 )
 
-// An endless raid has the rules of a normal raid, but the bosses are random and never run out.
+// In endless mode the bosses are random and never run out.
 // Every floor is harder than the one before it. The party rests, but does not heal fully.
 const (
 	floorHP, floorHit, floorPace = .08, .07, .02 // added per floor
 	fastest                      = .6            // the attack timer never gets shorter than this share
 	restHeal, wakeHeal           = .5, .4        // share of the HP that a rest gives back
+	tiring, leastDelay           = .02, .15      // the wizard's delay shrinks per floor, or a fast wizard would never be hit
 	squireMedium                 = 5             // the first floor where a Squire meets medium quests
 )
 
-// roster is every boss that can turn up: the new ones, and the five of the normal raid at the same size.
-func roster() []Boss {
-	l := slices.Clone(wild)
-	for _, b := range bosses {
-		b.HP, b.Hit, b.Every = min(b.HP, 250), min(b.Hit, 15), min(b.Every, 34)
-		l = append(l, b)
+// delay is the share of the attack timer that a wizard adds with a clear.
+func (r *Room) delay() float64 {
+	if r.Mode == "endless" {
+		return max(leastDelay, wizardDelay-tiring*float64(r.raid.room))
 	}
-	return l
+	return wizardDelay
 }
 
 // drawBoss takes the next boss from a shuffled bag, so nobody comes back before everyone had a turn.
 func (r *Room) drawBoss() Boss {
 	if len(r.raid.bag) == 0 {
-		r.raid.bag = roster()
+		r.raid.bag = slices.Clone(bosses)
 		rand.Shuffle(len(r.raid.bag), func(a, b int) { r.raid.bag[a], r.raid.bag[b] = r.raid.bag[b], r.raid.bag[a] })
 		if last := len(r.raid.bag) - 1; r.raid.bag[last].ID == r.raid.foe.ID {
 			r.raid.bag[0], r.raid.bag[last] = r.raid.bag[last], r.raid.bag[0]
@@ -50,6 +49,7 @@ func grow(b Boss, floor int) Boss {
 	return b
 }
 func (r *Room) enterFloor(i int, start time.Time) {
+	r.raid.room = i
 	r.raid.foe = grow(r.raid.next, i)
 	r.raid.next = r.drawBoss()
 	r.raid.bossMax = int(math.Round(float64(r.raid.foe.HP)*partyHP[len(r.players)]/10) * 10)
@@ -113,20 +113,9 @@ func (r *Room) nextWild(p *Player) {
 
 // bossView is what players may know about the boss in front of them and the next one.
 func (r *Room) bossView() (now, next *Boss) {
-	if r.Mode != "raid" {
+	if r.Mode != "endless" || r.raid.foe.ID == "" {
 		return
 	}
-	i := r.raid.room
-	if r.Endless {
-		if r.raid.foe.ID == "" {
-			return
-		}
-		b, n := r.raid.foe, grow(r.raid.next, i+1)
-		return &b, &n
-	}
-	b := bosses[i]
-	if i+1 < len(bosses) {
-		next = &bosses[i+1]
-	}
-	return &b, next
+	b, n := r.raid.foe, grow(r.raid.next, r.raid.room+1)
+	return &b, &n
 }

@@ -9,7 +9,8 @@ body{margin:0;background:#4c3f78;color:#ffeed9;color-scheme:dark;font:21px/1.35 
 header{padding:28px max(5vw,16px) 20px}h1,h2{font:400 26px/1.35 "Press Start 2P",monospace;margin:0;text-wrap:balance}h2{font-size:17px}p{margin:8px 0 0;max-width:62ch}
 nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px max(5vw,16px);background:#2a120c}
 button{font:inherit;min-height:44px;padding:4px 16px;border:0;background:#ffd166;color:#2a120c;cursor:pointer;box-shadow:inset 0 -4px #c4973f}button[aria-pressed=true]{background:#ffeed9}button:focus-visible{outline:4px solid #fff;outline-offset:3px}output{min-width:9ch}
-section{padding:30px max(5vw,16px) 38px}section:nth-of-type(1){background:#8a3a52}section:nth-of-type(2){background:#a8432f}section:nth-of-type(3){background:#3f6f8c}section:nth-of-type(4){background:#46703f}
+section{padding:30px max(5vw,16px) 38px}section:nth-of-type(1){background:#6b3f78}section:nth-of-type(2){background:#8a3a52}section:nth-of-type(3){background:#a8432f}section:nth-of-type(4){background:#3f6f8c}section:nth-of-type(5){background:#46703f}
+.when{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}.when li{text-align:left;background:none;padding:10px 14px}.when div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.when canvas{width:51px;margin:0}
 ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
 li{background:linear-gradient(#0000 0 72%,#0003 72%);box-shadow:0 0 0 4px #2a120c;text-align:center;padding:6px 6px 10px}canvas{width:144px;max-width:100%;image-rendering:pixelated;display:block;margin:auto}
 @media(max-width:420px){ul{grid-template-columns:1fr 1fr}h1{font-size:20px}}
@@ -24,6 +25,9 @@ const S=36,POSES=["Rest","Stretch","Lean","Squash"],main=document.querySelector(
 for(const [title,text,list] of CAST){const s=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p"),u=document.createElement("ul");h.textContent=`${title} (${list.length})`;p.textContent=text;s.append(h,p,u);
   for(const w of list){const li=document.createElement("li"),c=document.createElement("canvas"),n=document.createElement("div");c.width=S+8;c.height=S+8;c.setAttribute("role","img");c.setAttribute("aria-label",w.name);n.textContent=w.name;li.append(c,n);u.append(li);all.push({w,c:c.getContext("2d"),i:all.length,key:""})}
   main.append(s)}
+{const s=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p"),u=document.createElement("ul");u.className="when";h.textContent="Boss taunts";p.textContent="The boss picks one of these at random when something happens. Most of the time there is no bubble.";s.append(h,p,u);
+  for(const [when,icons] of TAUNTS){const li=document.createElement("li"),d=document.createElement("div");li.append(when,d);for(const k of icons){const c=document.createElement("canvas"),x=c.getContext("2d");c.width=17;c.height=21;c.setAttribute("role","img");c.setAttribute("aria-label",k);BUBBLES[k].forEach((r,y)=>r.forEach((q,a)=>{if(q){x.fillStyle=q;x.fillRect(a,y,1,1)}}));d.append(c)}u.append(li)}
+  main.prepend(s)}
 const $=i=>document.getElementById(i);
 function paint(){for(const o of all){const {w,c,i}=o,big=w.fr[0].length===24,beat=big?.253:.22,t=clock+i*.37,f=paused?still:Math.floor(t/beat)%4,shut=!paused&&(t+i)%3.9<.16,k=(clock+i*1.7)%7,mood=w.moods.length&&k<2.6?w.moods[Math.floor((clock+i*1.7)/7)%w.moods.length]:"",grow=paused||k>.14,key=f+"|"+shut+"|"+mood+grow;
   if(key===o.key)continue;o.key=key;c.clearRect(0,0,99,99);const art=w.fr[f*2+(shut?1:0)],x0=Math.floor((S+8-art[0].length)/2)-(w.moods.length?5:0),y0=S+4-art.length;

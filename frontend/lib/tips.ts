@@ -1,7 +1,7 @@
 import type { Mode } from "./types";
 /* All help text lives here. Add a line to any list and it shows up in the game. */
 
-/** Shown on the loading screen before a match, and between raid rooms. One random tip shows at a time. */
+/** Shown on the loading screen before a match, and between bosses. One random tip shows at a time. */
 export const TIPS: Record<"all" | Mode, string[]> = {
   all: [
     "Ctrl + Enter runs your query without leaving the keyboard.",
@@ -19,7 +19,11 @@ export const TIPS: Record<"all" | Mode, string[]> = {
     "Holy Water washes away every curse on you.",
     "Point at an item to read what it does.",
   ],
-  raid: [
+  endless: [
+    "Every boss asks two quests of its own first. After that it takes them from the whole quest book.",
+    "You heal only half between bosses, so a bishop or a shield goes a long way.",
+    "A boss does not come back until you have met all the others.",
+    "Watch the speech bubbles. A boss that sweats or cries is almost beaten.",
     "A failed query costs no HP, so test your ideas. Only the clock is against you.",
     "Medium quests hit harder: 150 damage instead of 100.",
     "A bishop raises a fallen ally by clearing a quest.",
@@ -31,14 +35,6 @@ export const TIPS: Record<"all" | Mode, string[]> = {
   ],
 };
 
-/** Raid tips that are only true for one kind of raid. */
-const FIVE = ["The party heals fully between rooms, and fallen heroes wake up."];
-const ENDLESS = [
-  "Every boss asks two quests of its own first. After that it takes them from the whole quest book.",
-  "You heal only half between bosses, so a bishop or a shield goes a long way.",
-  "A boss does not come back until you have met all the others.",
-  "Watch the speech bubbles. A boss that sweats or cries is almost beaten.",
-];
 /** The boss attack timer is not shown in battle, so this line tells players what to expect. */
 export const bossTip = (name: string, seconds: number, hit: number) => `${name} attacks everyone every ${Math.round(seconds)} seconds for ${hit} HP.`;
 
@@ -52,11 +48,13 @@ export const RULES: Record<Mode, { title: string; lines: string[] }> = {
     "You earn gold over time and for each clear. Spend it on items to help yourself or curse your rival.",
     "Your query is also checked on hidden rows, so copying the expected values won't work.",
   ] },
-  raid: { title: "How the raid works", lines: [
-    "Five rooms, five bosses. Each quest you clear is one strike: 100 damage for easy, 150 for medium.",
-    "The boss attacks everyone on a timer. Beat it before the whole party falls.",
+  endless: { title: "How endless works", lines: [
+    "A random boss waits in every room. There is no last one: see how many you can beat before the party falls.",
+    "Each quest you clear is one strike: 100 damage for easy, 150 for medium.",
+    "Every boss is stronger than the one before. It has more HP, hits harder and attacks more often.",
+    "The top 10 of each difficulty keeps the best run of every party. If two are equal, the faster one wins.",
+    "The party heals half between bosses, and fallen heroes wake up with less HP.",
     "A wrong result or an error costs no HP, only time.",
-    "The party heals fully between rooms, and fallen heroes wake up.",
     "Fight alone or with up to two friends. Bosses get more HP for each friend.",
   ] },
   story: { title: "How the story works", lines: [
@@ -67,23 +65,13 @@ export const RULES: Record<Mode, { title: string; lines: string[] }> = {
     "Some choices go to a vote. More than half wins, and the dice settle a tie. Others belong to one player, and the turn moves around.",
     "A choice with a percentage is a roll of a 20-sided die. Characters who are good at it add 4.",
     "At 0 HP a character has fallen. If everyone falls, the story ends early. You all heal a little every morning.",
-    "The last battle works like a boss raid. Your friends decide how the story can end.",
+    "The last battle works like the fights in endless mode. Your friends decide how the story can end.",
   ] },
 };
 
-/** The rules of an endless raid. */
-export const ENDLESS_RULES = { title: "How endless works", lines: [
-  "A random boss waits in every room. There is no last one: see how many you can beat before the party falls.",
-  "Each quest you clear is one strike: 100 damage for easy, 150 for medium.",
-  "Every boss is stronger than the one before. It has more HP, hits harder and attacks more often.",
-  "The party heals half between bosses, and fallen heroes wake up with less HP.",
-  "A wrong result or an error costs no HP, only time.",
-  "Fight alone or with up to two friends. Bosses get more HP for each friend.",
-] };
-
 /** One random tip that is not the one shown last. `extra` joins the draw, such as a line about the next boss. */
 let shown = "";
-export function randomTip(mode: Mode, extra: string[] = [], endless = false): string {
-  const l = [...extra, ...TIPS[mode], ...(mode === "raid" ? (endless ? ENDLESS : FIVE) : []), ...TIPS.all].filter(t => t !== shown);
+export function randomTip(mode: Mode, extra: string[] = []): string {
+  const l = [...extra, ...TIPS[mode], ...TIPS.all].filter(t => t !== shown);
   return shown = l[Math.floor(Math.random() * l.length)];
 }

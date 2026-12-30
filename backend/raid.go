@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// Boss is one raid room. A normal easy clear deals 100 and a medium one 150.
+// Boss is one monster of endless mode, or the Demon King of story mode. A normal easy clear deals 100 and a medium one 150.
 type Boss struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
@@ -18,14 +18,6 @@ type Boss struct {
 	Hit   int    `json:"hit"`   // damage to each hero, who start with about 200 HP
 	Every int    `json:"every"` // seconds between attacks
 	Level string `json:"level"`
-}
-
-var bosses = []Boss{
-	{"snaggle", "Snaggle the Shaman", "cave", "Green light flickers in the Crooked Cave. A goblin shaman rattles his bones at you.", 200, 14, 22, "easy"},
-	{"mossback", "Mossback the Troll", "swamp", "The Rotten Bridge creaks. What you took for a boulder opens one yellow eye.", 240, 16, 30, "easy"},
-	{"hollow", "The Hollow Lord", "crypt", "Cold candles light themselves in the Sunken Crypt. Something in the last coffin sits up.", 300, 18, 32, "medium"},
-	{"ember", "Ember the Dragon", "volcano", "The Ashen Peak shakes. The gold under your boots is warm, and it is breathing.", 420, 22, 44, "medium"},
-	{"mogul", "King Mogul", "keep", "The doors of Mogul Keep slam shut. The goblin king closes his ledger and picks up his axe.", 560, 24, 56, "medium"},
 }
 
 type Class struct {
@@ -61,13 +53,10 @@ func (r *Room) boss() Boss {
 	if r.Mode == "story" {
 		return book.Boss
 	}
-	if r.Endless {
-		return r.raid.foe
-	}
-	return bosses[r.raid.room]
+	return r.raid.foe
 }
 
-// boon is a buff earned in story mode, as a share. It is 0 in a raid.
+// boon is a buff earned in story mode, as a share. It is 0 in endless mode.
 func (r *Room) boon(k string) float64 { return float64(r.story.buff[k]) / 100 }
 
 func classBy(id string) Class {
@@ -93,7 +82,7 @@ func lookOf(class, want string) string {
 	return class
 }
 
-// Hero is the raid side of a player.
+// Hero is the boss fight side of a player.
 type Hero struct {
 	hp, maxHP, shield, damage, healed, clears int
 	quest                                     Quest
@@ -107,12 +96,12 @@ type Raid struct {
 	nextHit, restUntil    time.Time
 	won                   bool
 	questNo               int
-	foe, next             Boss     // endless only
+	foe, next             Boss
 	bag                   []Boss   // endless bosses still to come
 	past                  []string // endless bosses beaten, oldest first
 }
 
-func (r *Room) beginRaid(now time.Time) {
+func (r *Room) beginEndless(now time.Time) {
 	r.round++
 	r.raid = Raid{}
 	r.winner, r.reason = -1, ""
@@ -122,50 +111,28 @@ func (r *Room) beginRaid(now time.Time) {
 		p.hero = Hero{hp: c.HP, maxHP: c.HP, seen: map[string]bool{}}
 	}
 	r.Phase, r.startAt, r.lastTick = "count", now.Add(countdown), now
-	if r.Endless {
-		r.raid.next = r.drawBoss()
-	}
-	r.enterRoom(0, r.startAt)
+	r.raid.next = r.drawBoss()
+	r.enterFloor(0, r.startAt)
 }
 func (r *Room) pace() time.Duration {
 	return time.Duration(float64(r.boss().Every) * raidPace[r.Level] * (1 + r.boon("slow")) * float64(time.Second))
 }
 
-// enterRoom rests the party, wakes the fallen and brings in the next boss.
-func (r *Room) enterRoom(i int, start time.Time) {
-	r.raid.room = i
-	if r.Endless {
-		r.enterFloor(i, start)
-		return
-	}
-	r.raid.bossMax = int(math.Round(float64(bosses[i].HP)*partyHP[len(r.players)]/10) * 10)
-	r.raid.bossHP = r.raid.bossMax
-	r.raid.nextHit = start.Add(r.pace())
-	for _, p := range r.players {
-		p.hero.hp, p.hero.shield = p.hero.maxHP, 0
-		r.nextQuest(p)
-	}
-}
-
 // nextQuest gives a hero a quest that they have not seen and no ally is holding.
 func (r *Room) nextQuest(p *Player) {
-	if r.Endless {
+	if r.Mode == "endless" {
 		r.nextWild(p)
 		return
 	}
-	book := quests
-	if r.Mode == "raid" {
-		book = slices.Concat(quests, storyQuests)
-	}
 	lv := r.boss().Level
-	if r.Level == "easy" && (r.raid.room < 4 || r.Mode == "story") {
+	if r.Level == "easy" {
 		lv = "easy"
 	} else if r.Level == "medium" {
 		lv = "medium"
 	}
 	pick := func(ok func(Quest) bool) []Quest {
 		var out []Quest
-		for _, q := range book {
+		for _, q := range quests {
 			if ok(q) {
 				out = append(out, q)
 			}
@@ -177,7 +144,7 @@ func (r *Room) nextQuest(p *Player) {
 	}
 	pool := pick(func(q Quest) bool { return q.Level == lv && !p.hero.seen[q.Slug] && !held(q) })
 	if len(pool) == 0 {
-		for _, q := range book {
+		for _, q := range quests {
 			if q.Level == lv && q.Slug != p.hero.quest.Slug {
 				delete(p.hero.seen, q.Slug)
 			}
@@ -255,10 +222,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 			d *= 2
 		}
 	case "wizard":
-		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * wizardDelay * skill))
-		if far := now.Add(r.pace() * 5 / 4); r.Endless && r.raid.nextHit.After(far) {
-			r.raid.nextHit = far // or a fast wizard would never be hit, and the run would never end
-		}
+		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * r.delay() * skill))
 	case "shieldbearer":
 		for _, x := range r.players {
 			if !x.down() {
@@ -297,13 +261,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 		r.endBoss(true)
 		return
 	}
-	if r.Endless {
-		r.raid.past = append(r.raid.past, boss.ID)
-	} else if r.raid.room == len(bosses)-1 {
-		r.raid.won = true
-		r.finish("victory")
-		return
-	}
+	r.raid.past = append(r.raid.past, boss.ID)
 	r.Phase, r.raid.restUntil = "rest", now.Add(restFor)
 }
 func (r *Room) tickRaid(now time.Time) {
@@ -315,7 +273,7 @@ func (r *Room) tickRaid(now time.Time) {
 	case "rest":
 		if !now.Before(r.raid.restUntil) {
 			r.Phase = "battle"
-			r.enterRoom(r.raid.room+1, now)
+			r.enterFloor(r.raid.room+1, now)
 		}
 	case "battle":
 		if now.Before(r.raid.nextHit) {

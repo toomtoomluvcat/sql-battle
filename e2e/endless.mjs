@@ -1,21 +1,28 @@
-/* Endless raid: random bosses, their own quests, skins, a refresh in the middle. MODE=party for three browsers.
+/* Endless: random bosses, their own quests, skins, a refresh in the middle. MODE=party for three browsers.
    MODE=lost needs a TEST_FAST server and plays until the party falls. */
-import fs from "fs"; import { launch, player, ok, finish, host, join, strike, title, SHOTS } from "./lib.mjs";
+import fs from "fs"; import { launch, player, ok, finish, host, join, strike, title, write, SHOTS } from "./lib.mjs";
 const own = JSON.parse(fs.readFileSync(new URL("../backend/data/boss_quests.json", import.meta.url))), M = process.env.MODE ?? "solo", [w, h] = (process.env.SIZE ?? "1280x720").split("x").map(Number), tag = `${M}${w}`, b = await launch(), a = await player(b, "Ann", { width: w, height: h }), all = [a], shot = n => a.screenshot({ path: `${SHOTS}/endless-${tag}-${n}.png` });
-const room = await host(a, { mode: "raid", endless: true, level: "easy", hero: "Wizard" });
+const name = "E2E " + Math.random().toString(36).slice(2, 8), room = await host(a, { mode: "endless", level: "easy", hero: "Wizard", name });
 ok("classic look first", await a.getAttribute(".looks button:nth-child(1)", "aria-checked") === "true"); await a.click(".looks button:nth-child(2)"); await a.waitForSelector(".looks button:nth-child(2)[aria-checked=true]"); ok("the second skin can be chosen", true); await a.waitForTimeout(300); await shot("lobby");
 await a.click(".tier:has-text('Thief')"); await a.waitForTimeout(200); ok("no skin choice for the thief", await a.locator(".looks").count() === 0); await a.click(`.tier:has-text("${M === "lost" ? "Thief" : "Wizard"}")`); if (M !== "lost") { await a.waitForSelector(".looks"); await a.click(".looks button:nth-child(2)"); }
 if (M === "party") for (const [n, c] of [["Ben", "Bishop"], ["Cat", "Warrior"]]) { const p = await player(b, n); await join(p, room, c, true); all.push(p); }
 await a.click("#ready:not(:disabled)"); for (const p of all) await p.waitForSelector(".cm-content", { timeout: 15000 });
+const hp = async () => +(await a.locator(".party .hp").first().getAttribute("aria-valuenow")), bhp = async () => +(await a.getAttribute(".bossbar .hp", "aria-valuenow"));
+if (M === "solo") {
+  const h = await hp(); await write(a, "SELECT 1"); await a.click("#run"); await a.waitForSelector(".out h3:has-text('Wrong')"); await a.waitForTimeout(750); ok("a failed query costs no HP", await hp() === h);
+  const x = await bhp(); await strike(a); ok("one clear is one strike", x - await bhp() === 100, `${x} to ${await bhp()}`);
+  await a.click("text=Logs"); ok("logs tell the story", /wrong result/.test(await a.textContent(".logs")) && /hit the boss for 100/.test(await a.textContent(".logs"))); await a.click("text=Description");
+}
+if (M === "lost") { await a.click("text=Logs"); await a.waitForSelector("text=You dodged the boss attack"); ok("attacks and dodges are logged", /The boss attacked you for \d+/.test(await a.textContent(".logs"))); await a.click("text=Description"); }
 const boss = () => a.textContent(".bossbar b"), met = [], n = M === "party" ? 2 : 3; let asked = 0;
-if (M === "lost") { await strike(a).catch(() => {}); await a.waitForSelector("#again", { timeout: 60000 }); ok("the run ends when the party falls", /beaten|fallen/.test(await a.textContent("h2")), await a.textContent(".lead")); await shot("lost"); await a.click("#again"); await a.waitForSelector("#ready"); ok("again opens the camp", true); }
+if (M === "lost") { const play = async () => { for (let i = 0; i < 40 && !await a.isVisible("#again"); i++) { if (await a.isVisible(".rest")) await a.waitForTimeout(500); else await Promise.race([strike(a).catch(() => {}), a.waitForSelector("#again").catch(() => {})]); } await a.waitForSelector("#again", { timeout: 60000 }); }; await play(); for (let k = 0; k < 5 && /fallen/.test(await a.textContent("h2")); k++) { await a.click("#again"); await a.waitForSelector("#ready"); await a.click("#ready"); await a.waitForSelector(".cm-content", { timeout: 15000 }); await play(); } const beat = parseInt(await a.textContent("h2")); await a.waitForSelector(".board tr.mine"); const line = await a.textContent(".board tr.mine"), nums = (await a.locator(".board tbody b").allTextContents()).map(Number); ok("the run is on the board", line.includes(name + " (this run)") && line.includes(String(beat)), line); ok("ten at most, furthest first", nums.length <= 10 && nums.every((x, i) => !i || nums[i - 1] >= x), nums.join()); ok("the run ends when the party falls", /beaten|fallen/.test(await a.textContent("h2")), await a.textContent(".lead")); await shot("lost"); await a.click("#again"); await a.waitForSelector("#ready"); ok("again opens the camp", true); await a.click("text=Top 10"); await a.waitForSelector(".modal .board tbody tr"); ok("the board opens from the camp", true); await a.waitForTimeout(250); await shot("board"); }
 else for (let f = 0; f < n; f++) {
-  const name = await boss(), quests = await Promise.all(all.map(title)); met.push(name); await a.waitForTimeout(1100); await shot("floor" + f);
+  const foe = await boss(), quests = await Promise.all(all.map(title)); met.push(foe); await a.waitForTimeout(1100); await shot("floor" + f);
   if (own.some(q => quests.includes(q.title))) asked++; if (M === "party") ok("everyone has a different quest", new Set(quests).size === 3);
-  ok(`floor ${f + 1}`, (await a.textContent(".floor b")) === `Boss ${f + 1}`, `${name}: ${quests.join(" / ")}`);
-  if (f === 1 && M === "solo") { await a.reload(); await a.waitForSelector(".cm-content"); ok("a refresh keeps the boss", await boss() === name); }
+  ok(`floor ${f + 1}`, (await a.textContent(".floor b")) === `Boss ${f + 1}`, `${foe}: ${quests.join(" / ")}`);
+  if (f === 1 && M === "solo") { await a.reload(); await a.waitForSelector(".cm-content"); ok("a refresh keeps the boss", await boss() === foe); }
   for (let i = 0; i < 9 && !await a.isVisible(".rest"); i++) { await Promise.all(all.map(p => strike(p).catch(() => {}))); if (i === 0) { await a.waitForTimeout(500); await shot("hit" + f); } }
   await a.waitForSelector(".rest"); await a.waitForTimeout(250); const next = await a.textContent(".rest h3"); await shot("rest" + f); await a.waitForSelector(".rest", { state: "detached", timeout: 13000 }); await a.waitForTimeout(300); ok("the announced boss comes", next.endsWith(await boss()), next);
 }
-if (M !== "lost") { ok("every boss is a new one", new Set(met).size === n, met.join(", ")); ok("bosses ask their own quests", asked >= n - 1, String(asked)); }
-ok("no sideways scroll", await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok("no page errors", all.every(p => !p.errs.length), JSON.stringify(all.flatMap(p => p.errs))); await finish(b);
+if (M !== "lost") { ok("every boss is a new one", new Set(met).size === n, met.join(", ")); ok("bosses ask their own quests", asked >= n - 2, String(asked)); }
+ok("the word raid is gone", !/raid/i.test(await a.textContent("body"))); ok("no sideways scroll", await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok("no page errors", all.every(p => !p.errs.length), JSON.stringify(all.flatMap(p => p.errs))); await finish(b);

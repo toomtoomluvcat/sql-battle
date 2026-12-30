@@ -30,8 +30,8 @@ func (h *Hub) practice(c *Client, m inbound) bool {
 				v := questView(q, 0, h.judge)
 				delete(v, "tables") // sent once for all quests, or the book would be ten times larger
 				v["from"] = from
-				if i := slices.IndexFunc(wild, func(b Boss) bool { return b.ID == q.Boss }); i >= 0 {
-					v["place"] = wild[i].Place
+				if i := slices.IndexFunc(bosses, func(b Boss) bool { return b.ID == q.Boss }); i >= 0 {
+					v["place"] = bosses[i].Place
 				}
 				list = append(list, v)
 			}

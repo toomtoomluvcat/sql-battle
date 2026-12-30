@@ -18,6 +18,17 @@ const ICONS: Record<string, string> = {
   skull: "..kkkkk.. .kwwwwwk. kwwwwwwwk kwrrwrrwk kwrrwrrwk kwwwkwwwk .kwwwwwk. .kwkwkwk. ..kkkkk..",
   star: "....y.... ....y.... ...yyy... yyyywyyyy .yywyyyy. ..yyyyy.. ..yyyyy.. .yyy.yyy. .yy...yy.",
   hush: "....k.... ....k.... .kk.k.kk. k...k...k ....k.... ....k.... ...kkk... ...k.k... ...kkk...",
+  // The boss makes fun of you with these.
+  tongue: "......... kkk...k.. ......k.. ......... k.......k .kkkkkkk. ...rrr... ...rpr... ....r....",
+  roll: ".kkk.kkk. kwkwkwkwk kwwwkwwwk kwwwkwwwk .kkk.kkk. ......... ......... ..kkkkk.. .........",
+  lol: "......... r..rrr.r. r..r.r.r. r..r.r.r. r..r.r.r. rr.rrr.rr ......... .k.k.k.k. k.k.k.k.k",
+  clown: "rr.kkk.rr rrkwwwkrr rkwwwwwkr .kwkwkwk. .kwwrwwk. .kwrrrwk. .kwwrwwk. .kkrrrkk. ...kkk...",
+  snail: "......k.k ..kkk.k.k .kyyyk.k. kykkyykgk kykyykkgk kyykkykgk .kyyykggk kkkkkgggk .kggggkk.",
+  popcorn: ".y.yy.y.. ywyywywy. yyywyyyyy rwrwrwrwr rwrwrwrwr .rwrwrwr. .rwrwrwr. .rwrwrwr. ..rrrrr..",
+  trash: "...kkk... kkkkkkkkk ......... .kkkkkkk. .ksksksk. .ksksksk. .ksksksk. .ksksksk. ..kkkkk..",
+  thumb: "kkkkkkk.. kyyyyykk. kyyyyyykk kyyyyyyyk kkkyyykk. ..kyyk... ..kyyk... ..kyyk... ...kk....",
+  bottle: "...kkk... ...kpk... ..kpppk.. .kkkkkkk. .klllllk. .kwwwwwk. .kwwkkwk. .kwwwwwk. .kkkkkkk.",
+  meh: "......... ......... kkkk.kkkk .kk...kk. ......... ......... ..kkkkkk. ......... .........",
 };
 const FACES: [string, string][] = [["smile", "😀😄😁😊🙂😌🤗😋"], ["laugh", "😂😜🤪"], ["star", "🤩🤓"], ["note", "🥳"], ["heart", "😍🥰🥹"], ["anger", "😡😠🤬😤😒👿"], ["tear", "😢😭🥲"], ["sad", "😔😞🥺😟😣😩😥"], ["alert", "😱😳😮🤯"], ["sweat", "😨😰😬😖😧😅😵"], ["ask", "🤔🧐🤨"], ["cool", "😏😎"], ["skull", "😈"], ["hush", "🤫"], ["sleep", "🥱😴😑"], ["dots", "😶😐"]];
 /** The icon for the emoji a line starts with in story.json. */

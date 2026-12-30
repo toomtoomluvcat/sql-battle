@@ -4,20 +4,23 @@ import { THEMES } from "@/lib/themes";
 import { U, useApp, useGo } from "@/store";
 import { send } from "@/lib/socket";
 import { Idle, Sprite } from "./Bits";
+import { Board } from "./Board";
 import { best } from "@/lib/best";
 import { Scene } from "./Scene";
 function Again({ label }: { label: string }) {
   const m = useApp(s => s.game.match)!, host = m.host === m.seat;
   return <button className="btn" id="again" data-first disabled={!host} onClick={() => send("again")}>{host ? label : `Waiting for ${m.players[m.host]?.name ?? "the host"}`}</button>;
 }
-export function RaidResults() {
-  const go = useGo(), m = useApp(s => s.game.match)!, bosses = useApp(s => s.game.bosses), wild = useApp(s => s.game.wild), b = m.raid.boss ?? bosses[m.raid.room], past = m.raid.past ?? [], n = past.length, record = best(m.level), all = [...wild, ...bosses];
+export function EndlessResults() {
+  const go = useGo(), m = useApp(s => s.game.match)!, bosses = useApp(s => s.game.bosses), b = m.raid.boss, past = m.raid.past ?? [], n = past.length, record = best(m.level);
   useEffect(() => { document.querySelector<HTMLElement>("[data-first]")?.focus(); }, []);
-  return <main className="page" style={{ "--field": THEMES[m.raid.won ? "castle" : b.place].field } as CSSProperties}><div className="wrap"><h2>{m.raid.endless ? (n ? `${n} ${n === 1 ? "boss" : "bosses"} beaten` : "The party has fallen") : m.raid.won ? "The goblin king has fallen" : "The party has fallen"}</h2>
-    <p className="lead">{m.raid.endless ? `${b.name} ended the run with ${m.raid.bossHp} HP left. ${n && n >= record ? "That is your best run on this level." : record ? `Your best on this level is ${record}.` : "The next one will go better."}` : m.raid.won ? "Five bosses are down and Oakvale can sleep tonight." : `${b.name} held room ${m.raid.room + 1} with ${m.raid.bossHp} HP left.`}</p>
-    {m.raid.endless ? <ol className="rooms large">{past.map((x, i) => <li key={i} className="won" title={all.find(y => y.id === x)?.name}><Sprite id={x} /></li>)}<li className="now" title={b.name}><Sprite id={b.id} /></li></ol> : <ol className="rooms large">{bosses.map((x, i) => <li key={x.id} className={i < m.raid.room || m.raid.won ? "won" : i === m.raid.room ? "now" : ""}><Sprite id={x.id} /></li>)}</ol>}
-    <div className="box scroll gap"><table><thead><tr><th>Hero</th><th className="num">Damage</th><th className="num">Clears</th><th className="num">Healed</th><th className="num">Misses</th></tr></thead><tbody>{m.players.map((p, i) => <tr key={i}><td>{p.name}, {p.class}</td><td className="num">{p.damage}</td><td className="num">{p.clears}</td><td className="num">{p.healed}</td><td className="num">{p.misses}</td></tr>)}</tbody></table></div>
-    <div className="row gap"><Again label={m.raid.won ? "Raid again" : "Try again"} /><button className="btn alt" onClick={() => go(U.set({ modal: "leave" }))}>Main menu</button></div></div><Scene className="foot" theme={m.raid.won ? "castle" : b.place} /></main>;
+  if (!b) return null;
+  return <main className="page" style={{ "--field": THEMES[b.place].field } as CSSProperties}><div className="wrap"><h2>{n ? `${n} ${n === 1 ? "boss" : "bosses"} beaten` : "The party has fallen"}</h2>
+    <p className="lead">{b.name} ended the run with {m.raid.bossHp} HP left. {n && n >= record ? "That is your best run on this level." : record ? `Your best on this level is ${record}.` : "The next one will go better."}</p>
+    <ol className="rooms large">{past.map((x, i) => <li key={i} className="won" title={bosses.find(y => y.id === x)?.name}><Sprite id={x} /></li>)}<li className="now" title={b.name}><Sprite id={b.id} /></li></ol>
+    <div className="row gap"><Again label="Try again" /><button className="btn alt" onClick={() => go(U.set({ modal: "leave" }))}>Main menu</button></div>
+    <div className="box gap"><h3>Top 10</h3><Board start={m.level} /></div>
+    <div className="box scroll gap"><table><thead><tr><th>Hero</th><th className="num">Damage</th><th className="num">Clears</th><th className="num">Healed</th><th className="num">Misses</th></tr></thead><tbody>{m.players.map((p, i) => <tr key={i}><td>{p.name}, {p.class}</td><td className="num">{p.damage}</td><td className="num">{p.clears}</td><td className="num">{p.healed}</td><td className="num">{p.misses}</td></tr>)}</tbody></table></div></div><Scene className="foot" theme={b.place} /></main>;
 }
 export function Results() {
   const go = useGo(), m = useApp(s => s.game.match)!, { quests, answers } = useApp(s => s.game), order = [m.seat, 1 - m.seat].filter(s => m.players[s]), foe = m.players[1 - m.seat] as (typeof m.players)[number] | undefined, won = m.winner === m.seat;

@@ -33,7 +33,7 @@ var (
 	quests      []Quest
 	storyQuests []Quest
 	bossQuests  []Quest
-	wild        []Boss // the endless bosses
+	bosses      []Boss
 	book        StoryBook
 	schema      map[string][][2]string
 	world       rowsByTable // the rows players see
@@ -55,7 +55,7 @@ func init() {
 	load("quests.json", &quests)
 	load("story_quests.json", &storyQuests)
 	load("boss_quests.json", &bossQuests)
-	load("bosses.json", &wild)
+	load("bosses.json", &bosses)
 	load("story.json", &book)
 	load("schema.json", &schema)
 	load("world.json", &world)

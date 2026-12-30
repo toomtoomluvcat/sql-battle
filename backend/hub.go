@@ -111,7 +111,11 @@ func (h *Hub) save(r *Room) {
 		rows = append(rows, row{p.Name, p.Avatar, p.Class, p.score + p.hero.damage, p.cleared() + p.hero.clears, p.misses, i, r.won(i)})
 	}
 	code, mode, level, reason, started := r.Code, r.Mode, r.Level, r.reason, r.startAt
+	run := r.endlessRun()
 	go func() {
+		if run != nil {
+			h.saveRun(run)
+		}
 		ctx, stop := context.WithTimeout(context.Background(), 5*time.Second)
 		defer stop()
 		tx, err := h.db.Begin(ctx)
@@ -163,7 +167,6 @@ func cleanName(s string) string {
 
 type inbound struct {
 	T, Name, Avatar, Class, Mode, Level, Code, Token, SQL, Item, Slug string
-	Endless                                                           bool
 	Q, Lines, Step                                                    int
 }
 
@@ -173,7 +176,7 @@ func (h *Hub) enter(c *Client, r *Room, m inbound) {
 		av = avatars[0]
 	}
 	p := &Player{Token: randToken(), Name: cleanName(m.Name), Avatar: av}
-	if r.Mode == "raid" {
+	if r.Mode == "endless" {
 		p.Class = classBy(baseOf(m.Class)).ID
 		p.Avatar = lookOf(p.Class, m.Avatar)
 	}
@@ -187,6 +190,10 @@ func (h *Hub) enter(c *Client, r *Room, m inbound) {
 
 func (h *Hub) handle(c *Client, m inbound) {
 	fail := func(s string) { c.send(map[string]any{"t": "error", "message": s}) }
+	if m.T == "board" {
+		go h.sendBoard(m.Level, 0, c)
+		return
+	}
 	if c.room == nil {
 		if h.practice(c, m) {
 			return
@@ -207,11 +214,10 @@ func (h *Hub) handle(c *Client, m inbound) {
 				code = randCode()
 			}
 			mode := "duel"
-			if m.Mode == "raid" || m.Mode == "story" {
+			if m.Mode == "endless" || m.Mode == "story" {
 				mode = m.Mode
 			}
 			r := newRoom(code, mode, m.Level, h.judge, h.save)
-			r.Endless = mode == "raid" && m.Endless
 			h.rooms[code] = r
 			h.mu.Unlock()
 			r.mu.Lock()
@@ -295,7 +301,7 @@ func (h *Hub) handle(c *Client, m inbound) {
 	case "pick":
 		if r.Phase != "lobby" || p.ready {
 			fail("Your character is locked in.")
-		} else if r.Mode == "raid" {
+		} else if r.Mode == "endless" {
 			p.Class = classBy(baseOf(m.Class)).ID
 			p.Avatar = lookOf(p.Class, m.Avatar)
 		} else if okLook(m.Avatar) {
@@ -409,7 +415,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}()
-	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "wild": wild, "skins": skins, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
+	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "skins": skins, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
 	tokens, last := 40.0, time.Now()
 	for {
 		_, b, err := ws.Read(ctx)
