@@ -1,0 +1,132 @@
+package main
+
+import (
+	"math"
+	"math/rand/v2"
+	"slices"
+	"time"
+)
+
+// An endless raid has the rules of a normal raid, but the bosses are random and never run out.
+// Every floor is harder than the one before it. The party rests, but does not heal fully.
+const (
+	floorHP, floorHit, floorPace = .08, .07, .02 // added per floor
+	fastest                      = .6            // the attack timer never gets shorter than this share
+	restHeal, wakeHeal           = .5, .4        // share of the HP that a rest gives back
+	squireMedium                 = 5             // the first floor where a Squire meets medium quests
+)
+
+// roster is every boss that can turn up: the new ones, and the five of the normal raid at the same size.
+func roster() []Boss {
+	l := slices.Clone(wild)
+	for _, b := range bosses {
+		b.HP, b.Hit, b.Every = min(b.HP, 250), min(b.Hit, 15), min(b.Every, 34)
+		l = append(l, b)
+	}
+	return l
+}
+
+// drawBoss takes the next boss from a shuffled bag, so nobody comes back before everyone had a turn.
+func (r *Room) drawBoss() Boss {
+	if len(r.raid.bag) == 0 {
+		r.raid.bag = roster()
+		rand.Shuffle(len(r.raid.bag), func(a, b int) { r.raid.bag[a], r.raid.bag[b] = r.raid.bag[b], r.raid.bag[a] })
+		if last := len(r.raid.bag) - 1; r.raid.bag[last].ID == r.raid.foe.ID {
+			r.raid.bag[0], r.raid.bag[last] = r.raid.bag[last], r.raid.bag[0]
+		}
+	}
+	last := len(r.raid.bag) - 1
+	b := r.raid.bag[last]
+	r.raid.bag = r.raid.bag[:last]
+	return b
+}
+
+// grow makes a boss as strong as its floor, counted from 0.
+func grow(b Boss, floor int) Boss {
+	n := float64(floor)
+	b.HP = int(math.Round(float64(b.HP) * (1 + floorHP*n)))
+	b.Hit = int(math.Round(float64(b.Hit) * (1 + floorHit*n)))
+	b.Every = int(math.Round(float64(b.Every) * max(fastest, 1-floorPace*n)))
+	return b
+}
+func (r *Room) enterFloor(i int, start time.Time) {
+	r.raid.foe = grow(r.raid.next, i)
+	r.raid.next = r.drawBoss()
+	r.raid.bossMax = int(math.Round(float64(r.raid.foe.HP)*partyHP[len(r.players)]/10) * 10)
+	r.raid.bossHP = r.raid.bossMax
+	r.raid.nextHit = start.Add(r.pace())
+	for _, p := range r.players {
+		h := &p.hero
+		if h.maxHP == 0 { // left the raid
+			continue
+		}
+		if h.shield = 0; h.hp <= 0 {
+			h.hp = int(float64(h.maxHP) * wakeHeal)
+		} else {
+			h.hp = min(h.maxHP, h.hp+int(float64(h.maxHP)*restHeal))
+		}
+		for _, q := range bossQuests { // a boss that returns asks its own quests again
+			if q.Boss == r.raid.foe.ID {
+				delete(h.seen, q.Slug)
+			}
+		}
+		r.nextQuest(p)
+	}
+}
+
+// nextWild gives a hero one of the boss's own two quests, in random order. After those it draws from all the others.
+func (r *Room) nextWild(p *Player) {
+	floor := r.raid.room
+	free := func(q Quest) bool {
+		return !p.hero.seen[q.Slug] && !slices.ContainsFunc(r.players, func(x *Player) bool { return x != p && x.hero.quest.Slug == q.Slug })
+	}
+	var pool []Quest
+	for _, q := range bossQuests {
+		if q.Boss == r.raid.foe.ID && free(q) && (r.Level != "easy" || q.Level == "easy" || floor >= squireMedium) {
+			pool = append(pool, q)
+		}
+	}
+	if len(pool) == 0 {
+		hard := map[string]float64{"easy": .08 * float64(max(0, floor-squireMedium+1)), "mixed": .2 + .08*float64(floor), "medium": 1}[r.Level]
+		lv := "easy"
+		if rand.Float64() < min(hard, 1) {
+			lv = "medium"
+		}
+		others := slices.Concat(quests, storyQuests)
+		for try := 0; try < 2 && len(pool) == 0; try++ {
+			for _, q := range others {
+				if q.Level == lv && free(q) {
+					pool = append(pool, q)
+				}
+			}
+			if len(pool) == 0 { // everything has been solved once: start over
+				for _, q := range others {
+					if q.Slug != p.hero.quest.Slug {
+						delete(p.hero.seen, q.Slug)
+					}
+				}
+			}
+		}
+	}
+	r.give(p, pool[rand.IntN(len(pool))])
+}
+
+// bossView is what players may know about the boss in front of them and the next one.
+func (r *Room) bossView() (now, next *Boss) {
+	if r.Mode != "raid" {
+		return
+	}
+	i := r.raid.room
+	if r.Endless {
+		if r.raid.foe.ID == "" {
+			return
+		}
+		b, n := r.raid.foe, grow(r.raid.next, i+1)
+		return &b, &n
+	}
+	b := bosses[i]
+	if i+1 < len(bosses) {
+		next = &bosses[i+1]
+	}
+	return &b, next
+}

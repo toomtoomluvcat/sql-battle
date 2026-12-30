@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"encoding/json"
+	"slices"
 )
 
 //go:embed data
@@ -12,6 +13,7 @@ type Quest struct {
 	Slug    string   `json:"slug"`
 	Topic   string   `json:"topic"` // story mode only
 	Also    bool     `json:"also"`  // the second quest of a character
+	Boss    string   `json:"boss"`  // an endless boss's own quest
 	Level   string   `json:"level"`
 	Title   string   `json:"title"`
 	NPC     string   `json:"npc"`
@@ -30,12 +32,14 @@ type rowsByTable map[string][][]any
 var (
 	quests      []Quest
 	storyQuests []Quest
+	bossQuests  []Quest
+	wild        []Boss // the endless bosses
 	book        StoryBook
 	schema      map[string][][2]string
 	world       rowsByTable // the rows players see
 	trial       rowsByTable // a hidden second copy with other rows
 	ddl         string
-	tables      = []string{"guilds", "heroes", "items", "bags", "monsters", "battles", "folk", "ships", "contracts", "golems", "graves", "hoard"}
+	tables      = []string{"guilds", "heroes", "items", "bags", "monsters", "battles", "folk", "ships", "contracts", "golems", "graves", "hoard", "spells", "foes", "hunts"}
 )
 
 func init() {
@@ -50,6 +54,8 @@ func init() {
 	}
 	load("quests.json", &quests)
 	load("story_quests.json", &storyQuests)
+	load("boss_quests.json", &bossQuests)
+	load("bosses.json", &wild)
 	load("story.json", &book)
 	load("schema.json", &schema)
 	load("world.json", &world)
@@ -58,5 +64,5 @@ func init() {
 	ddl = string(b)
 }
 
-// allQuests is every quest the judge knows: the quest book and story mode.
-func allQuests() []Quest { return append(append([]Quest{}, quests...), storyQuests...) }
+// allQuests is every quest in the game: the quest book, the bosses and story mode.
+func allQuests() []Quest { return slices.Concat(quests, bossQuests, storyQuests) }

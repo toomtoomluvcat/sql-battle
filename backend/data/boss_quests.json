@@ -1,0 +1,1098 @@
+[
+ {
+  "slug": "things-stuck-in-slime",
+  "boss": "gloop",
+  "level": "easy",
+  "title": "Things Stuck in Slime",
+  "npc": "gloop",
+  "skill": "WHERE",
+  "story": "Gloop wobbles, and you can see what he has swallowed. Only cheap things slide out of him easily. Pull those out and he shrinks.",
+  "about": "Everything he ate is in `items`, with its `price`. An item that costs exactly 100 stays stuck.",
+  "task": "Show the name and price of every item that costs less than 100, cheapest first.",
+  "example": "The Red Potion costs 24, so it slides out first. The Thorn Dagger costs 150 and stays inside.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, price FROM items WHERE price < 100 ORDER BY price",
+  "hint": "Use WHERE price < 100, then ORDER BY price."
+ },
+ {
+  "slug": "the-slime-remembers",
+  "boss": "gloop",
+  "level": "medium",
+  "title": "The Slime Remembers",
+  "npc": "gloop",
+  "skill": "GROUP BY",
+  "story": "Gloop splits in two, and both halves start stealing from your bags. Count what he can grab and you know which half to hit.",
+  "about": "`bags` says how many pieces (`qty`) of an item a hero carries. `items` says what `kind` each one is.",
+  "task": "For each kind of item, show the total quantity in all bags. Largest total first, ties by kind from A to Z.",
+  "example": "Potions are the favorite: add up the quantity of every red, blue and golden potion in the bags.",
+  "tables": [
+   "bags",
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT i.kind, SUM(b.qty) AS pieces FROM bags b JOIN items i ON i.id = b.item_id GROUP BY i.kind ORDER BY pieces DESC, i.kind",
+  "hint": "JOIN items to bags, GROUP BY kind and use SUM(qty)."
+ },
+ {
+  "slug": "where-it-cannot-look",
+  "boss": "peeper",
+  "level": "easy",
+  "title": "Where It Cannot Look",
+  "npc": "peeper",
+  "skill": "LIKE",
+  "story": "The Great Peeper sees everything, except for places with a peak in the way. Find out who hides up there and it will lose sleep over it.",
+  "about": "`foes` lists the great monsters, and `lair` is where each one lives. Some lairs have the word Peak in their name.",
+  "task": "Show the name and lair of every foe whose lair contains the word Peak, sorted by name.",
+  "example": "The Cinder Weaver lives on the Ashen Peak and Old Oneye in the Ashen Peaks. Both names contain Peak.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, lair FROM foes WHERE lair LIKE '%Peak%' ORDER BY name",
+  "hint": "Use LIKE with a % on both sides of Peak."
+ },
+ {
+  "slug": "eye-to-eye",
+  "boss": "peeper",
+  "level": "medium",
+  "title": "Eye to Eye",
+  "npc": "peeper",
+  "skill": "SUBQUERY",
+  "story": "The Peeper is proud of its size. Tell it exactly who is bigger and it starts to cry, which is very bad for an eye.",
+  "about": "Every foe has its `hp` in `foes`. The Great Peeper is in there too, and its number is the one to beat.",
+  "task": "Show the name and hp of every foe with more hp than The Great Peeper, lowest hp first. Ties go by name.",
+  "example": "The Great Peeper has 240 hp. Old Oneye has 260, so he is the first one above it.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, hp FROM foes WHERE hp > (SELECT hp FROM foes WHERE name = 'The Great Peeper') ORDER BY hp, name",
+  "hint": "Compare hp with a subquery that finds the hp of The Great Peeper."
+ },
+ {
+  "slug": "the-royal-swarm",
+  "boss": "honey",
+  "level": "easy",
+  "title": "The Royal Swarm",
+  "npc": "honey",
+  "skill": "COUNT",
+  "story": "Queen Honeysting calls her relatives. Before you panic, find out how many that really is.",
+  "about": "Each row in `foes` is one monster. The `kind` column says what it is.",
+  "task": "Count the foes whose kind is insect.",
+  "example": "The queen counts herself as well, together with the moth, the mantis and the weaver.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": false,
+  "sql": "SELECT COUNT(*) AS insects FROM foes WHERE kind = 'insect'",
+  "hint": "COUNT(*) with a WHERE on kind."
+ },
+ {
+  "slug": "bees-can-count",
+  "boss": "honey",
+  "level": "medium",
+  "title": "Bees Can Count",
+  "npc": "honey",
+  "skill": "HAVING",
+  "story": "The bees only respect families. A monster without relatives is a snack. Show the queen that you know the difference.",
+  "about": "Foes with the same `kind` in `foes` belong to one family. A family needs more than one member.",
+  "task": "Show each kind that has more than one foe, and how many it has. Largest first, ties by kind.",
+  "example": "There are four insects, so they come first. A kind with only one member is not a family, so it is left out.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT kind, COUNT(*) AS members FROM foes GROUP BY kind HAVING COUNT(*) > 1 ORDER BY members DESC, kind",
+  "hint": "GROUP BY kind, then filter the groups with HAVING COUNT(*) > 1."
+ },
+ {
+  "slug": "tracks-in-the-snow",
+  "boss": "oneye",
+  "level": "easy",
+  "title": "Tracks in the Snow",
+  "npc": "oneye",
+  "skill": "LIMIT",
+  "story": "Old Oneye has walked away from many hunters. The longest hunts tell you how he gets tired.",
+  "about": "Every hunt is one row in `hunts`, and `hours` says how long it took.",
+  "task": "Show the id and hours of the three longest hunts, longest first. Ties go by id.",
+  "example": "Hunts 7 and 12 both took 9 hours. Hunt 7 comes first, because its id is lower.",
+  "tables": [
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, hours FROM hunts ORDER BY hours DESC, id LIMIT 3",
+  "hint": "ORDER BY hours DESC, id and then LIMIT 3."
+ },
+ {
+  "slug": "who-came-back-down",
+  "boss": "oneye",
+  "level": "medium",
+  "title": "Who Came Back Down",
+  "npc": "oneye",
+  "skill": "JOIN",
+  "story": "He lowers his antlers. A beast like this only fears hunters who win. Call out their names.",
+  "about": "`hunts` has one row per hunt, with `won` and the `hero_id`. The names are in `heroes`.",
+  "task": "For each hero who won at least one hunt, show the name and the number of wins. Most wins first, ties by name.",
+  "example": "Aldric won three hunts, so his name is called first. Heroes who never won are not on the list.",
+  "tables": [
+   "hunts",
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT h.name, COUNT(*) AS wins FROM hunts x JOIN heroes h ON h.id = x.hero_id WHERE x.won GROUP BY h.name ORDER BY wins DESC, h.name",
+  "hint": "JOIN heroes on hero_id, keep only won hunts and GROUP BY the name."
+ },
+ {
+  "slug": "fear-of-fire",
+  "boss": "jack",
+  "level": "easy",
+  "title": "Fear of Fire",
+  "npc": "jack",
+  "skill": "WHERE",
+  "story": "There is a candle inside Jack's head, and he is scared of it. He wants to know if he is the only one.",
+  "about": "The `weakness` column in `foes` says what hurts each monster the most.",
+  "task": "List the names of all foes whose weakness is fire, sorted by name.",
+  "example": "Frostine is on the list, because ice and fire do not get along. Jack is on it too.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name FROM foes WHERE weakness = 'fire' ORDER BY name",
+  "hint": "Filter on weakness = 'fire' and sort by name."
+ },
+ {
+  "slug": "trick-or-treat",
+  "boss": "jack",
+  "level": "medium",
+  "title": "Trick or Treat",
+  "npc": "jack",
+  "skill": "CASE",
+  "story": "Jack knocks on every monster's door tonight, but he needs a plan for each one. Give him a bad plan and he walks into the wrong house.",
+  "about": "A foe in `foes` with 300 `hp` or more means run. From 220 up to 299 means trick. Anyone below 220 gets a treat.",
+  "task": "Show each foe's name and the plan for it: run, trick or treat. Sort by name.",
+  "example": "Frostine has 330 hp, so the plan is run. Gloop has 200 hp and gets a treat.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, CASE WHEN hp >= 300 THEN 'run' WHEN hp >= 220 THEN 'trick' ELSE 'treat' END AS plan FROM foes ORDER BY name",
+  "hint": "Use CASE WHEN and check the largest limit first."
+ },
+ {
+  "slug": "names-on-the-ornaments",
+  "boss": "grumble",
+  "level": "easy",
+  "title": "Names on the Ornaments",
+  "npc": "grumble",
+  "skill": "DISTINCT",
+  "story": "Someone hung a glass ball on Grumblepine for every school of magic. There are far too many copies. Take off the extra ones and he calms down.",
+  "about": "Each spell in `spells` belongs to a `school`, and many spells share the same one.",
+  "task": "List every school of magic once, sorted from A to Z.",
+  "example": "Dark magic has several spells but shows up only once in the list.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT DISTINCT school FROM spells ORDER BY school",
+  "hint": "SELECT DISTINCT keeps one of each."
+ },
+ {
+  "slug": "the-heaviest-ornament",
+  "boss": "grumble",
+  "level": "medium",
+  "title": "The Heaviest Ornament",
+  "npc": "grumble",
+  "skill": "SUBQUERY",
+  "story": "The heaviest ornament of each color bends his branches. Pull off just those and the tree snaps upright, right into its own face.",
+  "about": "In `spells` the `mana` is what a spell costs. Every `school` has one spell that costs the most.",
+  "task": "For each school, show its most expensive spell: name, school and mana. Most mana first, ties by name.",
+  "example": "Long Night costs 60, more than any other dark spell. Gloom is dark too, but it costs only 18.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, school, mana FROM spells s WHERE mana = (SELECT MAX(mana) FROM spells x WHERE x.school = s.school) ORDER BY mana DESC, name",
+  "hint": "Compare mana with the MAX(mana) of the same school in a subquery."
+ },
+ {
+  "slug": "a-knights-good-days",
+  "boss": "rollo",
+  "level": "easy",
+  "title": "A Knight's Good Days",
+  "npc": "rollo",
+  "skill": "WHERE",
+  "story": "Sir Rollo only fights people who win quickly. Anything else, he says, is just standing around in a field.",
+  "about": "Each row in `hunts` has the `hours` it took and whether it was `won`.",
+  "task": "Show the id and day of every won hunt that took less than 4 hours. Sort by day, then by id.",
+  "example": "Hunt 1 was won in 2 hours on day 1. A hunt of exactly 4 hours is too slow for him.",
+  "tables": [
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, day FROM hunts WHERE won AND hours < 4 ORDER BY day, id",
+  "hint": "Two conditions with AND: won, and hours < 4."
+ },
+ {
+  "slug": "rollos-round-list",
+  "boss": "rollo",
+  "level": "medium",
+  "title": "Rollo's Round List",
+  "npc": "rollo",
+  "skill": "LEFT JOIN",
+  "story": "He keeps a list of monsters that nobody has ever dared to hunt. He is quite hurt that you do not know it.",
+  "about": "All great monsters are in `foes`. Every hunt in `hunts` names one of them with `foe_id`. Some are never named.",
+  "task": "List the names of the foes that nobody has ever hunted, sorted by name.",
+  "example": "The Great Peeper has no hunt in the table, so its name is on the list.",
+  "tables": [
+   "foes",
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name FROM foes f LEFT JOIN hunts h ON h.foe_id = f.id WHERE h.id IS NULL ORDER BY f.name",
+  "hint": "LEFT JOIN hunts and keep the rows where the hunt IS NULL."
+ },
+ {
+  "slug": "what-fits-between-the-teeth",
+  "boss": "chompers",
+  "level": "easy",
+  "title": "What Fits Between the Teeth",
+  "npc": "chompers",
+  "skill": "BETWEEN",
+  "story": "Chompers is picky. Cheap things taste of tin, and expensive things break his teeth. Feed him only the middle shelf.",
+  "about": "The shop's stock is in `items`. The middle shelf goes from 100 to 500, and both ends count.",
+  "task": "Show the name and price of every item that costs from 100 to 500, most expensive first. Ties go by name.",
+  "example": "The Holy Censer costs 450 and is the best thing on the middle shelf. The Moonblade costs 620, which is too much.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, price FROM items WHERE price BETWEEN 100 AND 500 ORDER BY price DESC, name",
+  "hint": "BETWEEN 100 AND 500 includes both ends."
+ },
+ {
+  "slug": "false-bottom",
+  "boss": "chompers",
+  "level": "medium",
+  "title": "False Bottom",
+  "npc": "chompers",
+  "skill": "COALESCE",
+  "story": "There is a false bottom in him, full of things that do nothing. He tells you they are priceless. Put a number on them.",
+  "about": "Items in `items` have a `power`, but for some it is NULL, which means that nobody ever measured it. Here that counts as 0. Armor is not in the chest.",
+  "task": "Show the name and power of every item that is not armor, with 0 when there is no power. Strongest first, ties by name.",
+  "example": "The Moonblade has 38 power and comes first. The Red Potion has no power, so it shows 0.",
+  "tables": [
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, COALESCE(power, 0) AS power FROM items WHERE kind <> 'armor' ORDER BY power DESC, name",
+  "hint": "COALESCE(power, 0) turns NULL into 0."
+ },
+ {
+  "slug": "lights-in-the-water",
+  "boss": "lumi",
+  "level": "easy",
+  "title": "Lights in the Water",
+  "npc": "lumi",
+  "skill": "IS NULL",
+  "story": "Lumi glows, but her light does not hurt. She likes other gentle magic too. Name it and she drifts away from you.",
+  "about": "A spell in `spells` that does no harm has no `power`. The value is missing, so it is NULL.",
+  "task": "Show the name and mana of every spell without power, cheapest mana first.",
+  "example": "Mend costs 10 mana and has no power at all. It only heals.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, mana FROM spells WHERE power IS NULL ORDER BY mana",
+  "hint": "A missing value is found with IS NULL, not with = NULL."
+ },
+ {
+  "slug": "drifting-apart",
+  "boss": "lumi",
+  "level": "medium",
+  "title": "Drifting Apart",
+  "npc": "lumi",
+  "skill": "JOIN",
+  "story": "She speaks in light: one flash for every letter. Two names of the same length look identical to her, and she gets them mixed up. Sort it out.",
+  "about": "Ships are in `ships` and monsters are in `foes`. LENGTH(name) counts the characters of a name, spaces included.",
+  "task": "Show every ship name next to each foe name of the same length. Sort by ship, then by foe.",
+  "example": "Iron Duck has 9 characters, and so does Old Oneye. Lumi cannot tell them apart.",
+  "tables": [
+   "ships",
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT s.name, f.name AS foe FROM ships s JOIN foes f ON LENGTH(s.name) = LENGTH(f.name) ORDER BY s.name, f.name",
+  "hint": "You can JOIN on any condition, also LENGTH(a) = LENGTH(b)."
+ },
+ {
+  "slug": "a-clear-average",
+  "boss": "shard",
+  "level": "easy",
+  "title": "A Clear Average",
+  "npc": "shard",
+  "skill": "AVG",
+  "story": "The crystals on Shardback ring when you name the right number. He wants to know how tough a normal monster is.",
+  "about": "The `hp` of every great monster is in `foes`. ROUND(x, 1) keeps one digit after the point.",
+  "task": "Show the average hp of all foes, rounded to 1 decimal.",
+  "example": "Add up all the hp, divide by the number of foes, and round it.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": false,
+  "sql": "SELECT ROUND(AVG(hp), 1) AS average FROM foes",
+  "hint": "ROUND(AVG(hp), 1)."
+ },
+ {
+  "slug": "harder-than-most",
+  "boss": "shard",
+  "level": "medium",
+  "title": "Harder Than Most",
+  "npc": "shard",
+  "skill": "CTE",
+  "story": "A crystal only cracks when it is hit harder than its neighbors. Find the monsters that stand out from their own kind.",
+  "about": "In `foes` every monster has a `kind` and `hp`. Compare each one with the average of its own kind, not with everyone.",
+  "task": "Show the name, kind and hp of every foe with more hp than the average of its kind. Highest hp first, ties by name.",
+  "example": "The Cinder Weaver has 350 hp, far above the average insect. A monster that is alone in its kind equals the average, so it is left out.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "WITH a AS (SELECT kind, AVG(hp) AS typical FROM foes GROUP BY kind) SELECT f.name, f.kind, f.hp FROM foes f JOIN a ON a.kind = f.kind WHERE f.hp > a.typical ORDER BY f.hp DESC, f.name",
+  "hint": "Work out AVG(hp) per kind first, then JOIN it back to foes."
+ },
+ {
+  "slug": "seven-quiet-gargoyles",
+  "boss": "gritwing",
+  "level": "easy",
+  "title": "Seven Quiet Gargoyles",
+  "npc": "gritwing",
+  "skill": "WHERE",
+  "story": "Gritwing sits among other things made of stone and hopes that you will not notice. The real stone ones weigh something. Check them.",
+  "about": "`golems` lists walking statues, with the `material` and the `weight` in kilos.",
+  "task": "Show the name and weight of every golem made of granite, heaviest first.",
+  "example": "Seven is granite and weighs 900. Anvil is heavier, but it is made of iron.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, weight FROM golems WHERE material = 'granite' ORDER BY weight DESC",
+  "hint": "Filter on material = 'granite'."
+ },
+ {
+  "slug": "bells-and-stones",
+  "boss": "gritwing",
+  "level": "medium",
+  "title": "Bells and Stones",
+  "npc": "gritwing",
+  "skill": "GROUP BY",
+  "story": "Before he can fly, he has to know what is heavier than him. He counts out loud, and he counts badly. Do it better.",
+  "about": "Every golem in `golems` has one `material` and a `weight`.",
+  "task": "For each material, show how many golems there are and the weight of the heaviest one. Heaviest first, ties by material.",
+  "example": "There is one iron golem and it weighs 1200, so iron comes first.",
+  "tables": [
+   "golems"
+  ],
+  "ordered": true,
+  "sql": "SELECT material, COUNT(*) AS golems, MAX(weight) AS heaviest FROM golems GROUP BY material ORDER BY heaviest DESC, material",
+  "hint": "GROUP BY material, with COUNT(*) and MAX(weight)."
+ },
+ {
+  "slug": "ships-worth-sinking",
+  "boss": "brine",
+  "level": "easy",
+  "title": "Ships Worth Sinking",
+  "npc": "brine",
+  "skill": "ORDER BY",
+  "story": "Baron Brine wants the ship with the most people to shout at. Ships that are already lost do not count, because nobody aboard shouts anymore.",
+  "about": "In `ships`, `lost_day` is NULL for a ship that is still sailing. `crew` is the number of sailors.",
+  "task": "Show the name and crew of every ship that is still sailing. Largest crew first, ties by name.",
+  "example": "Queen's Patience still sails with a crew of 30. The Second Wind was lost on day 6, so it is left out.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, crew FROM ships WHERE lost_day IS NULL ORDER BY crew DESC, name",
+  "hint": "lost_day IS NULL, then ORDER BY crew DESC, name."
+ },
+ {
+  "slug": "the-barons-harbor-tax",
+  "boss": "brine",
+  "level": "medium",
+  "title": "The Baron's Harbor Tax",
+  "npc": "brine",
+  "skill": "SUM",
+  "story": "The baron taxes every harbor with more than 20 sailors. He wrote the list himself, with a fin. Nobody can read it.",
+  "about": "Every ship in `ships` has a home `harbor` and a `crew`.",
+  "task": "For each harbor with more than 20 sailors in total, show the number of ships and the number of sailors. Most sailors first, ties by harbor.",
+  "example": "The three ships of Pearl Quay carry 63 sailors together. Seal Bay has only 12, so it pays nothing.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT harbor, COUNT(*) AS ships, SUM(crew) AS sailors FROM ships GROUP BY harbor HAVING SUM(crew) > 20 ORDER BY sailors DESC, harbor",
+  "hint": "GROUP BY harbor and filter with HAVING SUM(crew) > 20."
+ },
+ {
+  "slug": "closest-to-the-flame",
+  "boss": "moonwing",
+  "level": "easy",
+  "title": "Closest to the Flame",
+  "npc": "moonwing",
+  "skill": "IN",
+  "story": "Moonwing cannot stay away from anything bright. Say the names of the bright spells and she will fly in circles.",
+  "about": "Fire and light are the two bright schools. Each spell in `spells` has its `school`.",
+  "task": "Show the name and school of every spell from the schools fire and light, sorted by name.",
+  "example": "Dawnsong is a light spell and Ember Rain is a fire spell. Gloom is dark, so she does not even look.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, school FROM spells WHERE school IN ('fire', 'light') ORDER BY name",
+  "hint": "WHERE school IN ('fire', 'light')."
+ },
+ {
+  "slug": "wings-by-night",
+  "boss": "moonwing",
+  "level": "medium",
+  "title": "Wings by Night",
+  "npc": "moonwing",
+  "skill": "SELF JOIN",
+  "story": "A moth never travels alone. She wants to know which monsters share a home, so that she can visit two at once.",
+  "about": "Two foes are neighbors if they have the same `lair` in `foes`. Each pair should appear one time only.",
+  "task": "Show every pair of foes that share a lair. The name that comes first in the alphabet goes on the left. Sort by the left name.",
+  "example": "Queen Honeysting and The Mantis Duke both live in the Greenhollow, so they are a pair.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT a.name, b.name AS neighbor FROM foes a JOIN foes b ON a.lair = b.lair AND a.name < b.name ORDER BY a.name, b.name",
+  "hint": "JOIN foes to itself on lair, with a.name < b.name."
+ },
+ {
+  "slug": "flowers-for-everyone",
+  "boss": "rosamaw",
+  "level": "easy",
+  "title": "Flowers for Everyone",
+  "npc": "rosamaw",
+  "skill": "SUM",
+  "story": "Rosamaw is angry about the cut flowers on Crow Hill. She says there are hundreds. Give her the real number.",
+  "about": "`graves` says on which `hill` each grave lies and how many `flowers` were left there.",
+  "task": "Show the total number of flowers on the graves of Crow Hill.",
+  "example": "Old Tam has 3, Ida Vane has none and Ysra has 9.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": false,
+  "sql": "SELECT SUM(flowers) AS flowers FROM graves WHERE hill = 'Crow Hill'",
+  "hint": "SUM(flowers) with a WHERE on hill."
+ },
+ {
+  "slug": "roots-and-rumors",
+  "boss": "rosamaw",
+  "level": "medium",
+  "title": "Roots and Rumors",
+  "npc": "rosamaw",
+  "skill": "EXISTS",
+  "story": "She only eats losers. Heroes who never lost a hunt taste bitter. Hand her the list of who to spit out.",
+  "about": "Every lost hunt is a row in `hunts` where `won` is false. Heroes in `heroes` who never hunted have not lost either.",
+  "task": "List the names of the heroes who never lost a hunt, sorted by name.",
+  "example": "Seraphine hunted twice and won both times. Aldric is not on the list, because he lost hunt 5.",
+  "tables": [
+   "heroes",
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT name FROM heroes h WHERE NOT EXISTS (SELECT 1 FROM hunts x WHERE x.hero_id = h.id AND NOT x.won) ORDER BY name",
+  "hint": "NOT EXISTS with a subquery that looks for lost hunts of that hero."
+ },
+ {
+  "slug": "the-bulls-price-list",
+  "boss": "brassbull",
+  "level": "easy",
+  "title": "The Bull's Price List",
+  "npc": "brassbull",
+  "skill": "MAX",
+  "story": "Brassbull works for money, and he wonders if there is better money in being hunted. Tell him the best and the worst price.",
+  "about": "The `bounty` in `monsters` is what someone pays for a monster.",
+  "task": "Show the highest and the lowest bounty in one row.",
+  "example": "Ember the dragon is worth 2000, more than anyone. Nib is worth 40.",
+  "tables": [
+   "monsters"
+  ],
+  "ordered": false,
+  "sql": "SELECT MAX(bounty) AS highest, MIN(bounty) AS lowest FROM monsters",
+  "hint": "MAX(bounty) and MIN(bounty) in the same SELECT."
+ },
+ {
+  "slug": "overtime",
+  "boss": "brassbull",
+  "level": "medium",
+  "title": "Overtime",
+  "npc": "brassbull",
+  "skill": "JOIN",
+  "story": "Nobody paid him for overtime. He starts to calculate how many hours other monsters were bothered, and steam comes out of his nose.",
+  "about": "`hunts` has the `hours` of each hunt and the `foe_id`. The names are in `foes`.",
+  "task": "For each foe that was hunted for 8 hours or more in total, show the name and the hours. Most hours first, ties by name.",
+  "example": "The Mantis Duke was hunted twice, and the hours of both hunts count together.",
+  "tables": [
+   "hunts",
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, SUM(x.hours) AS hours FROM hunts x JOIN foes f ON f.id = x.foe_id GROUP BY f.name HAVING SUM(x.hours) >= 8 ORDER BY hours DESC, f.name",
+  "hint": "JOIN foes, GROUP BY name, then HAVING SUM(hours) >= 8."
+ },
+ {
+  "slug": "the-longest-name",
+  "boss": "longworm",
+  "level": "easy",
+  "title": "The Longest Name",
+  "npc": "longworm",
+  "skill": "LENGTH",
+  "story": "The Long Worm is sure that nobody is longer. Not in body, and not in name. Prove it wrong.",
+  "about": "LENGTH(name) counts the characters of a name in `foes`, spaces included.",
+  "task": "Show the three longest foe names and their length, longest first. Ties go by name.",
+  "example": "The Drowned Duchess has 19 characters, spaces included. The Long Worm has only 13.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, LENGTH(name) AS letters FROM foes ORDER BY letters DESC, name LIMIT 3",
+  "hint": "ORDER BY LENGTH(name) DESC, name and LIMIT 3."
+ },
+ {
+  "slug": "one-hill-after-another",
+  "boss": "longworm",
+  "level": "medium",
+  "title": "One Hill After Another",
+  "npc": "longworm",
+  "skill": "WINDOW",
+  "story": "It crawls under every hill and pops up at the grave with the most flowers. Know the order on each hill and you know where it comes up next.",
+  "about": "`graves` has the `hill` and the `flowers` of each grave. The places start again at 1 on every hill. Equal flowers share a place.",
+  "task": "For each grave show the name, the hill and its place on that hill by number of flowers, most flowers first. Sort by hill, place and name.",
+  "example": "Ysra has 9 flowers, the most on Crow Hill, so she is in place 1 there.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, hill, RANK() OVER (PARTITION BY hill ORDER BY flowers DESC) AS place FROM graves ORDER BY hill, place, name",
+  "hint": "RANK() OVER (PARTITION BY hill ORDER BY flowers DESC)."
+ },
+ {
+  "slug": "cheap-thoughts",
+  "boss": "noggin",
+  "level": "easy",
+  "title": "Cheap Thoughts",
+  "npc": "noggin",
+  "skill": "ORDER BY",
+  "story": "The Grand Noggin thinks about five spells at the same time. It always starts with the cheapest. Think them first.",
+  "about": "The `mana` column in `spells` is what a spell costs to cast.",
+  "task": "Show the name and mana of the five cheapest spells, cheapest first. Ties go by name.",
+  "example": "Kettle Boil costs 2 mana. It only makes tea, but it is quick.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, mana FROM spells ORDER BY mana, name LIMIT 5",
+  "hint": "ORDER BY mana, name LIMIT 5."
+ },
+ {
+  "slug": "more-power-per-drop",
+  "boss": "noggin",
+  "level": "medium",
+  "title": "More Power per Drop",
+  "npc": "noggin",
+  "skill": "EXPRESSION",
+  "story": "\"You waste mana,\" says a voice inside your own head. It wants a list of what each drop is worth, and it wants it with decimals.",
+  "about": "Divide `power` by `mana` for each spell in `spells`. Spells without power do not count. Dividing two whole numbers drops the decimals, so multiply by 1.0 first.",
+  "task": "For every spell with power, show the name and the power per mana, rounded to 2 decimals. Best first, ties by name.",
+  "example": "Spark gives 12 power for 5 mana, which is 2.40 per drop.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, ROUND(power * 1.0 / mana, 2) AS strength FROM spells WHERE power IS NOT NULL ORDER BY strength DESC, name",
+  "hint": "ROUND(power * 1.0 / mana, 2)."
+ },
+ {
+  "slug": "the-restless-ones",
+  "boss": "skullkeep",
+  "level": "easy",
+  "title": "The Restless Ones",
+  "npc": "skullkeep",
+  "skill": "BOOLEAN",
+  "story": "Skullkeeper complains that some of his neighbors keep walking around. Tell him who, starting with the one who does it the longest.",
+  "about": "In `graves`, `restless` is true for the dead who get up at night. `died` is the year they died.",
+  "task": "Show the name and year of death of everyone who is restless, earliest year first.",
+  "example": "Fen Otter died in the year 120 and still cannot sleep. Old Tam sleeps well.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, died FROM graves WHERE restless ORDER BY died",
+  "hint": "A true or false column can stand alone: WHERE restless."
+ },
+ {
+  "slug": "appointments-with-death",
+  "boss": "skullkeep",
+  "level": "medium",
+  "title": "Appointments with Death",
+  "npc": "skullkeep",
+  "skill": "LEFT JOIN",
+  "story": "He opens his calendar with one bony finger. He wants to know how many visitors the dead and the ghosts had. An empty page counts as zero.",
+  "about": "The foes with the `kind` undead or spirit are in `foes`. Each visit is a row in `hunts`.",
+  "task": "For each foe that is undead or a spirit, show the name and how often it was hunted, also when that is 0. Most visits first, ties by name.",
+  "example": "Skullkeeper himself was hunted twice.",
+  "tables": [
+   "foes",
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, COUNT(h.id) AS visits FROM foes f LEFT JOIN hunts h ON h.foe_id = f.id WHERE f.kind IN ('undead', 'spirit') GROUP BY f.name ORDER BY visits DESC, f.name",
+  "hint": "LEFT JOIN keeps foes without hunts, and COUNT(h.id) counts them as 0."
+ },
+ {
+  "slug": "what-is-left-to-eat",
+  "boss": "hungry",
+  "level": "easy",
+  "title": "What Is Left to Eat",
+  "npc": "hungry",
+  "skill": "WHERE",
+  "story": "The Hungry Wall smells your backpack. It will not chase just one of something. Hide the piles and it slows down.",
+  "about": "Each row in `bags` is one kind of item in the bag of one hero. `qty` is the number of pieces.",
+  "task": "Show the hero_id, item_id and qty of every row with 2 pieces or more. Most pieces first, then by hero_id and item_id.",
+  "example": "Hero 7 carries 5 pieces of item 10, the biggest pile there is.",
+  "tables": [
+   "bags"
+  ],
+  "ordered": true,
+  "sql": "SELECT hero_id, item_id, qty FROM bags WHERE qty >= 2 ORDER BY qty DESC, hero_id, item_id",
+  "hint": "WHERE qty >= 2, then sort by three columns."
+ },
+ {
+  "slug": "a-balanced-meal",
+  "boss": "hungry",
+  "level": "medium",
+  "title": "A Balanced Meal",
+  "npc": "hungry",
+  "skill": "JOIN",
+  "story": "It decides to eat the most valuable bag first. You have a moment to work out whose bag that is, and to throw it far away.",
+  "about": "A bag is worth the `qty` in `bags` times the `price` in `items`, added up per hero. The names are in `heroes`.",
+  "task": "Show the names of the three heroes with the most valuable bags, and what each bag is worth. Most valuable first, ties by name.",
+  "example": "Seraphine carries a Holy Censer for 450 and an Elixir of Dawn for 300, so her bag is worth 750.",
+  "tables": [
+   "heroes",
+   "bags",
+   "items"
+  ],
+  "ordered": true,
+  "sql": "SELECT h.name, SUM(b.qty * i.price) AS worth FROM heroes h JOIN bags b ON b.hero_id = h.id JOIN items i ON i.id = b.item_id GROUP BY h.name ORDER BY worth DESC, h.name LIMIT 3",
+  "hint": "JOIN three tables and add up qty * price for each hero."
+ },
+ {
+  "slug": "two-of-a-kind",
+  "boss": "twins",
+  "level": "easy",
+  "title": "Two of a Kind",
+  "npc": "twins",
+  "skill": "OR",
+  "story": "Blink only sees other eyes. Glare only sees things that are very strong. Together they see both. Know what they see and stay out of it.",
+  "about": "Blink looks for the `kind` eye in `foes`, and Glare looks for more than 340 `hp`. One of the two is enough.",
+  "task": "Show the name, kind and hp of every foe that is an eye or has more than 340 hp, sorted by name.",
+  "example": "The Iron Warden is not an eye, but with 360 hp Glare sees him.",
+  "tables": [
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, kind, hp FROM foes WHERE kind = 'eye' OR hp > 340 ORDER BY name",
+  "hint": "Use OR between the two conditions."
+ },
+ {
+  "slug": "double-vision",
+  "boss": "twins",
+  "level": "medium",
+  "title": "Double Vision",
+  "npc": "twins",
+  "skill": "JOIN",
+  "story": "They always cast two spells at once, one each, and always from the same school. List the pairs and you can dodge both.",
+  "about": "Pairs come from `spells`: two different spells with the same `school`, and both must have `power`. The spell with the lower `id` goes on the left, so each pair shows up once.",
+  "task": "Show the names of every such pair. Sort by the left name, then the right name.",
+  "example": "Spark and Ember Rain are both fire spells with power. Mend has no power, so it never joins in.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT a.name, b.name AS other FROM spells a JOIN spells b ON a.school = b.school AND a.id < b.id WHERE a.power IS NOT NULL AND b.power IS NOT NULL ORDER BY a.name, b.name",
+  "hint": "JOIN spells to itself on school, with a.id < b.id."
+ },
+ {
+  "slug": "nine-hundred-years",
+  "boss": "idol",
+  "level": "easy",
+  "title": "Nine Hundred Years",
+  "npc": "idol",
+  "skill": "ARITHMETIC",
+  "story": "The idol asks how long everyone has been gone. For the idol it is the year 900, and it will not discuss that.",
+  "about": "`died` in `graves` is a year. Take it away from 900 to get the number of years since then.",
+  "task": "For each grave show the name and how many years ago the person died, seen from the year 900. Longest ago first.",
+  "example": "Fen Otter died in the year 120, which is 780 years before 900.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, 900 - died AS years FROM graves ORDER BY years DESC",
+  "hint": "You can calculate in the SELECT: 900 - died."
+ },
+ {
+  "slug": "what-the-gold-weighs",
+  "boss": "idol",
+  "level": "medium",
+  "title": "What the Gold Weighs",
+  "npc": "idol",
+  "skill": "SUBQUERY",
+  "story": "The gold is not yours, it says, and it knows who has too much of it. A dragon with more than a normal piece's weight has to answer for it.",
+  "about": "`hoard` lists every thing a dragon keeps, with the `owner` and the `weight`. First find the average weight of a single thing.",
+  "task": "Show each owner whose things together weigh more than the average single thing, with the total weight. Heaviest first.",
+  "example": "Vharok keeps a bell of 400 and an anvil of 95, so he is far above the average.",
+  "tables": [
+   "hoard"
+  ],
+  "ordered": true,
+  "sql": "SELECT owner, SUM(weight) AS weight FROM hoard GROUP BY owner HAVING SUM(weight) > (SELECT AVG(weight) FROM hoard) ORDER BY weight DESC",
+  "hint": "Compare SUM(weight) with a subquery for AVG(weight) in the HAVING."
+ },
+ {
+  "slug": "seven-colors-two-letters",
+  "boss": "prism",
+  "level": "easy",
+  "title": "Seven Colors, Two Letters",
+  "npc": "prism",
+  "skill": "LIKE",
+  "story": "Lady Prism only sings spells that start with her two favorite letters. If you know the song, you can sing it back at her.",
+  "about": "Her favorite letters are D and G. The names are in `spells`.",
+  "task": "List the names of all spells that start with a D or a G, sorted by name.",
+  "example": "Dawnsong starts with a D. White Silence starts with a W, so she never sings it.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT name FROM spells WHERE name LIKE 'D%' OR name LIKE 'G%' ORDER BY name",
+  "hint": "LIKE 'D%' finds names that start with a D. Join two of them with OR."
+ },
+ {
+  "slug": "split-the-light",
+  "boss": "prism",
+  "level": "medium",
+  "title": "Split the Light",
+  "npc": "prism",
+  "skill": "CASE",
+  "story": "She breaks one beam into many. Every color has a gentle side and a sharp side, and only one of them stings.",
+  "about": "A spell in `spells` is gentle if its `power` is NULL. Any other spell is sharp.",
+  "task": "For each school show how many gentle and how many sharp spells it has, in that order. Sort by school.",
+  "example": "Dark magic has one gentle spell, Borrowed Face, and two sharp ones.",
+  "tables": [
+   "spells"
+  ],
+  "ordered": true,
+  "sql": "SELECT school, SUM(CASE WHEN power IS NULL THEN 1 ELSE 0 END) AS gentle, SUM(CASE WHEN power IS NOT NULL THEN 1 ELSE 0 END) AS sharp FROM spells GROUP BY school ORDER BY school",
+  "hint": "Count with SUM(CASE WHEN ... THEN 1 ELSE 0 END)."
+ },
+ {
+  "slug": "lost-with-all-hands",
+  "boss": "dutch",
+  "level": "easy",
+  "title": "Lost with All Hands",
+  "npc": "dutch",
+  "skill": "WHERE",
+  "story": "The Duchess reads out the names of the ships that sleep next to her. She reads them in order, and she hates to be interrupted.",
+  "about": "A ship in `ships` that sank has a `lost_day`. For the others it is NULL.",
+  "task": "Show the name and lost_day of every ship that was lost, earliest day first.",
+  "example": "The Lucky Eel was lost on day 2. It was not that lucky.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, lost_day FROM ships WHERE lost_day IS NOT NULL ORDER BY lost_day",
+  "hint": "IS NOT NULL keeps the rows that have a value."
+ },
+ {
+  "slug": "the-crew-below",
+  "boss": "dutch",
+  "level": "medium",
+  "title": "The Crew Below",
+  "npc": "dutch",
+  "skill": "GROUP BY",
+  "story": "Every lost sailor still guards the cargo. The larger the ghost crew, the worse the haunting. She asks you to count them for her.",
+  "about": "In `ships`, a lost ship has a `lost_day`. Add up the `crew` of the lost ships for each `cargo`.",
+  "task": "For each cargo that went down, show how many sailors went down with it. Most sailors first, ties by cargo.",
+  "example": "Two wine ships were lost, with 11 and 17 sailors, so 28 ghosts guard the wine.",
+  "tables": [
+   "ships"
+  ],
+  "ordered": true,
+  "sql": "SELECT cargo, SUM(crew) AS sailors FROM ships WHERE lost_day IS NOT NULL GROUP BY cargo ORDER BY sailors DESC, cargo",
+  "hint": "Filter the lost ships with WHERE before you GROUP BY cargo."
+ },
+ {
+  "slug": "a-guest-list",
+  "boss": "frostine",
+  "level": "easy",
+  "title": "A Guest List",
+  "npc": "frostine",
+  "skill": "AND",
+  "story": "Frostine set the table for guests a hundred years ago. She only wants strong ones, and only from Highspire, where the manners are good.",
+  "about": "Every hero in `heroes` has a `level` and a `home`.",
+  "task": "Show the name and level of every hero from Highspire with level 10 or higher, highest level first.",
+  "example": "Seraphine is level 15 and comes from Highspire. Mirela has level 17, but she lives in Oakvale.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, level FROM heroes WHERE level >= 10 AND home = 'Highspire' ORDER BY level DESC",
+  "hint": "Two conditions with AND."
+ },
+ {
+  "slug": "cold-hands",
+  "boss": "frostine",
+  "level": "medium",
+  "title": "Cold Hands",
+  "npc": "frostine",
+  "skill": "SUBQUERY",
+  "story": "Anyone who stays out in the snow for more than 5 hours gets cold hands. She can only shake the warm ones.",
+  "about": "`hunts` has the `hours` of each hunt and the `hero_id`. One hunt of more than 5 hours is enough for cold hands.",
+  "task": "Show the name and level of every hero who never went on a hunt of more than 5 hours. Highest level first, ties by name.",
+  "example": "Princess Elowen's only hunt took 4 hours, so her hands are warm.",
+  "tables": [
+   "heroes",
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, level FROM heroes WHERE id NOT IN (SELECT hero_id FROM hunts WHERE hours > 5) ORDER BY level DESC, name",
+  "hint": "NOT IN with a subquery on the long hunts."
+ },
+ {
+  "slug": "a-proper-bow",
+  "boss": "mantis",
+  "level": "easy",
+  "title": "A Proper Bow",
+  "npc": "mantis",
+  "skill": "CONCAT",
+  "story": "The duke will not duel without a proper introduction. A name alone is an insult. He needs a name and a title.",
+  "about": "The `name` and `class` are in `heroes`. Only heroes above level 11 are worth a bow.",
+  "task": "For each hero above level 11, show one column with the name, the word the, and the class, like \"Aldric the warrior\". Sort by name.",
+  "example": "Aldric is level 12, so he is announced as Aldric the warrior.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT CONCAT(name, ' the ', class) AS title FROM heroes WHERE level > 11 ORDER BY name",
+  "hint": "CONCAT(a, b, c) glues text together. Mind the spaces around the."
+ },
+ {
+  "slug": "one-cut-each",
+  "boss": "mantis",
+  "level": "medium",
+  "title": "One Cut Each",
+  "npc": "mantis",
+  "skill": "WINDOW",
+  "story": "One cut per opponent is enough for him. For every hero he remembers only the fastest hunt. Match his memory.",
+  "about": "`hunts` has several rows for some heroes. The fastest is the one with the fewest `hours`. If two are equal, take the lower `id`.",
+  "task": "For each hero_id show the id, hero_id and hours of the fastest hunt. Shortest hunt first, ties by id.",
+  "example": "Hero 1 went on several hunts. Only the 2-hour one counts.",
+  "tables": [
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT id, hero_id, hours FROM (SELECT id, hero_id, hours, ROW_NUMBER() OVER (PARTITION BY hero_id ORDER BY hours, id) AS n FROM hunts) x WHERE n = 1 ORDER BY hours, id",
+  "hint": "Number each hero's hunts with ROW_NUMBER() and keep number 1."
+ },
+ {
+  "slug": "tonights-program",
+  "boss": "maestro",
+  "level": "easy",
+  "title": "Tonight's Program",
+  "npc": "maestro",
+  "skill": "IN",
+  "story": "The Maestro needs people for the front row. He only trusts the crowds of two towns, because they clap at the right moment.",
+  "about": "`folk` lists everyone in the kingdom with the `town` where they live.",
+  "task": "Show the name and job of everyone who lives in Mudport or Highspire, sorted by name.",
+  "example": "Brakka the fighter lives in Highspire and gets a seat. Bramwen lives in Greenhollow and does not.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, job FROM folk WHERE town IN ('Mudport', 'Highspire') ORDER BY name",
+  "hint": "WHERE town IN with both names."
+ },
+ {
+  "slug": "the-red-encore",
+  "boss": "maestro",
+  "level": "medium",
+  "title": "The Red Encore",
+  "npc": "maestro",
+  "skill": "JOIN",
+  "story": "For the encore he calls up everyone who still owes a demon something. The bigger the debt, the closer to the stage.",
+  "about": "`contracts` has a `price`, and `paid` is false while the debt is open. The `folk_id` leads to the name in `folk`.",
+  "task": "For each person with unpaid contracts, show the name and the total they still owe. Largest debt first, ties by name.",
+  "example": "Nyxara owes 300 for one contract, the biggest debt of all.",
+  "tables": [
+   "folk",
+   "contracts"
+  ],
+  "ordered": true,
+  "sql": "SELECT f.name, SUM(c.price) AS owed FROM contracts c JOIN folk f ON f.id = c.folk_id WHERE NOT c.paid GROUP BY f.name ORDER BY owed DESC, f.name",
+  "hint": "Keep the contracts that are not paid, JOIN folk and SUM the price."
+ },
+ {
+  "slug": "threads-by-the-dozen",
+  "boss": "weaver",
+  "level": "easy",
+  "title": "Threads by the Dozen",
+  "npc": "weaver",
+  "skill": "COUNT",
+  "story": "She weaves one thread for each hunt that failed, and one knot for each hour it took. Count both and the web comes apart.",
+  "about": "A failed hunt has `won` set to false in `hunts`. The `hours` say how long it took.",
+  "task": "In one row, show the number of failed hunts and the total hours they took.",
+  "example": "Hunt 2 failed after 5 hours, so it adds one thread and five knots.",
+  "tables": [
+   "hunts"
+  ],
+  "ordered": false,
+  "sql": "SELECT COUNT(*) AS hunts, SUM(hours) AS hours FROM hunts WHERE NOT won",
+  "hint": "COUNT(*) and SUM(hours), with WHERE NOT won."
+ },
+ {
+  "slug": "the-pattern-in-the-web",
+  "boss": "weaver",
+  "level": "medium",
+  "title": "The Pattern in the Web",
+  "npc": "weaver",
+  "skill": "JOIN",
+  "story": "In the middle of the web she wrote down who has beaten her family. She plans to visit them one by one. Read it before she does.",
+  "about": "`hunts` connects a hero with a foe. Names are in `heroes` and `foes`, and her family has the `kind` insect.",
+  "task": "Show the hero, the foe and the day of every won hunt on an insect. Sort by day, then by hero.",
+  "example": "A hunt on Gloop does not count, because Gloop is a slime.",
+  "tables": [
+   "heroes",
+   "hunts",
+   "foes"
+  ],
+  "ordered": true,
+  "sql": "SELECT h.name, f.name AS foe, x.day FROM hunts x JOIN heroes h ON h.id = x.hero_id JOIN foes f ON f.id = x.foe_id WHERE x.won AND f.kind = 'insect' ORDER BY x.day, h.name",
+  "hint": "JOIN both heroes and foes to hunts."
+ },
+ {
+  "slug": "the-last-loyal-friend",
+  "boss": "greyfang",
+  "level": "easy",
+  "title": "The Last Loyal Friend",
+  "npc": "greyfang",
+  "skill": "ORDER BY",
+  "story": "Greyfang guards the graves that people still visit. Name them the right way and he puts the sword down for a moment.",
+  "about": "Visitors leave `flowers`, and the count is in `graves`. A grave with 0 flowers has no visitors.",
+  "task": "Show the name and flowers of every grave with at least one flower. Most flowers first, ties by name.",
+  "example": "Ysra gets the most visits, with 9 flowers. Bertil has none, so he is left out.",
+  "tables": [
+   "graves"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, flowers FROM graves WHERE flowers > 0 ORDER BY flowers DESC, name",
+  "hint": "WHERE flowers > 0, then two columns in the ORDER BY."
+ },
+ {
+  "slug": "old-scent",
+  "boss": "greyfang",
+  "level": "medium",
+  "title": "Old Scent",
+  "npc": "greyfang",
+  "skill": "SUBQUERY",
+  "story": "The wolf smells an old friend on your cloak: Aldric. He wants to know which monsters Aldric went after.",
+  "about": "`heroes` has Aldric's `id`, and `hunts` shows which `foe_id` he hunted. The names of the monsters are in `foes`.",
+  "task": "List the names of all foes that Aldric has hunted, won or lost, sorted by name.",
+  "example": "Aldric hunted Gloop on day 1, so Gloop is on the list.",
+  "tables": [
+   "foes",
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT name FROM foes WHERE id IN (SELECT foe_id FROM hunts WHERE hero_id = (SELECT id FROM heroes WHERE name = 'Aldric')) ORDER BY name",
+  "hint": "Use IN with a subquery on hunts, or JOIN the three tables."
+ },
+ {
+  "slug": "the-changing-of-the-guard",
+  "boss": "warden",
+  "level": "easy",
+  "title": "The Changing of the Guard",
+  "npc": "warden",
+  "skill": "WHERE",
+  "story": "The Warden is tired of warriors. He wants to be replaced by someone who can read. Give him a list.",
+  "about": "The `class` in `heroes` says what each hero does. Anyone above level 8 may apply, except for warriors.",
+  "task": "Show the name, class and level of every hero above level 8 who is not a warrior. Highest level first, ties by name.",
+  "example": "Mirela the wizard is level 17 and at the top. Prince Rowan is level 8, and that is not above 8.",
+  "tables": [
+   "heroes"
+  ],
+  "ordered": true,
+  "sql": "SELECT name, class, level FROM heroes WHERE class <> 'warrior' AND level > 8 ORDER BY level DESC, name",
+  "hint": "Use <> for not equal, and AND for the second condition."
+ },
+ {
+  "slug": "dents-in-the-armor",
+  "boss": "warden",
+  "level": "medium",
+  "title": "Dents in the Armor",
+  "npc": "warden",
+  "skill": "JOIN",
+  "story": "He counts his dents, and he can still tell who made each one. A dent from a dragon is much prettier than one from a goblin.",
+  "about": "Each fight in `battles` has the `damage` and the `monster_id`. The `species` is in `monsters`.",
+  "task": "For each species show the total damage in all battles, most damage first. Ties go by species.",
+  "example": "Only one battle was against a dragon, but it did 410 damage all by itself.",
+  "tables": [
+   "battles",
+   "monsters"
+  ],
+  "ordered": true,
+  "sql": "SELECT m.species, SUM(b.damage) AS damage FROM battles b JOIN monsters m ON m.id = b.monster_id GROUP BY m.species ORDER BY damage DESC, m.species",
+  "hint": "JOIN monsters, GROUP BY species and SUM the damage."
+ },
+ {
+  "slug": "two-faces-one-name",
+  "boss": "masks",
+  "level": "easy",
+  "title": "Two Faces, One Name",
+  "npc": "masks",
+  "skill": "DISTINCT",
+  "story": "The three masks have pretended to be everybody. They argue about how many different roles that was, and in how many towns.",
+  "about": "`folk` has a `job` and a `town` for each person. Some towns appear more than once.",
+  "task": "In one row, show how many different jobs and how many different towns there are.",
+  "example": "Several people live in Highspire, but it counts as one town.",
+  "tables": [
+   "folk"
+  ],
+  "ordered": false,
+  "sql": "SELECT COUNT(DISTINCT job) AS jobs, COUNT(DISTINCT town) AS towns FROM folk",
+  "hint": "COUNT(DISTINCT column) counts each value once."
+ },
+ {
+  "slug": "three-opinions",
+  "boss": "masks",
+  "level": "medium",
+  "title": "Three Opinions",
+  "npc": "masks",
+  "skill": "CASE",
+  "story": "Each mask judges people in its own way. The pale one calls you shy, the gold one careful and the red one brave. Give everyone the right mask.",
+  "about": "Count the hunts of each hero in `hunts`. No hunts means shy, one means careful, and two or more means brave.",
+  "task": "For every hero in `heroes` show the name and the mask: shy, careful or brave. Sort by name.",
+  "example": "Princess Elowen went on one hunt, so she gets the careful mask.",
+  "tables": [
+   "heroes",
+   "hunts"
+  ],
+  "ordered": true,
+  "sql": "SELECT h.name, CASE WHEN COUNT(x.id) = 0 THEN 'shy' WHEN COUNT(x.id) = 1 THEN 'careful' ELSE 'brave' END AS mask FROM heroes h LEFT JOIN hunts x ON x.hero_id = h.id GROUP BY h.name ORDER BY h.name",
+  "hint": "LEFT JOIN hunts, GROUP BY name and put COUNT inside a CASE."
+ }
+]

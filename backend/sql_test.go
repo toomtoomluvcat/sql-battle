@@ -45,6 +45,13 @@ func TestQuestPool(t *testing.T) {
 			}
 		}
 	}
+	titles := map[string]bool{}
+	for _, q := range allQuests() {
+		if titles[q.Title] || titles[q.Slug] {
+			t.Error("used twice:", q.Title)
+		}
+		titles[q.Title], titles[q.Slug] = true, true
+	}
 	if len(quests) != 30 || easy != 15 || len(seen) != 30 {
 		t.Fatal(len(quests), easy, len(seen))
 	}

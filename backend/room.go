@@ -68,6 +68,7 @@ func (p *Player) cleared() (n int) {
 type Room struct {
 	mu                sync.Mutex
 	Code, Mode, Level string
+	Endless           bool   // a raid without a last boss
 	Phase             string // lobby, count, battle, done
 	players           []*Player
 	startAt, endAt    time.Time
@@ -391,6 +392,7 @@ func (r *Room) broadcast(now time.Time) {
 			"hp": p.hero.hp, "maxHp": p.hero.maxHP, "armor": p.hero.shield, "damage": p.hero.damage, "healed": p.hero.healed, "clears": p.hero.clears, "fogUntil": ms(p.fogUntil), "shield": now.Before(p.shieldUntil), "graceUntil": ms(p.graceUntil)}
 	}
 	tale := r.storyView(now)
+	foe, next := r.bossView()
 	for i, p := range r.players {
 		if p.conn == nil {
 			continue
@@ -408,7 +410,7 @@ func (r *Room) broadcast(now time.Time) {
 			}
 		}
 		p.conn.send(map[string]any{"t": "state", "code": r.Code, "mode": r.Mode, "level": r.Level, "phase": r.Phase, "round": r.round, "now": ms(now), "startAt": ms(r.startAt), "peaceUntil": ms(r.startAt.Add(peace)), "endAt": ms(r.endAt),
-			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "restUntil": ms(r.raid.restUntil), "won": r.raid.won},
+			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "restUntil": ms(r.raid.restUntil), "won": r.raid.won, "endless": r.Endless, "boss": foe, "next": next, "past": r.raid.past},
 			"story": tale, "winner": r.winner, "reason": r.reason, "size": r.size(),
 			"me": map[string]any{"gold": int(p.gold), "cool": cool, "nextUse": ms(p.nextUse), "blessed": p.blessed, "courage": p.courage, "shieldUntil": ms(p.shieldUntil), "hints": hints, "busy": p.busy}})
 	}

@@ -10,3 +10,6 @@ CREATE TABLE contracts (id int PRIMARY KEY, folk_id int NOT NULL, demon text NOT
 CREATE TABLE golems    (id int PRIMARY KEY, name text NOT NULL, maker_id int NOT NULL, material text NOT NULL, weight int NOT NULL, awake boolean NOT NULL);
 CREATE TABLE graves    (id int PRIMARY KEY, name text NOT NULL, hill text NOT NULL, died int NOT NULL, flowers int NOT NULL, restless boolean NOT NULL);
 CREATE TABLE hoard     (id int PRIMARY KEY, owner text NOT NULL, thing text NOT NULL, weight int NOT NULL, stolen_from text);
+CREATE TABLE spells    (id int PRIMARY KEY, name text NOT NULL, school text NOT NULL, mana int NOT NULL, power int);
+CREATE TABLE foes      (id int PRIMARY KEY, name text NOT NULL, kind text NOT NULL, lair text NOT NULL, hp int NOT NULL, weakness text);
+CREATE TABLE hunts     (id int PRIMARY KEY, hero_id int NOT NULL, foe_id int NOT NULL, day int NOT NULL, hours int NOT NULL, won boolean NOT NULL);

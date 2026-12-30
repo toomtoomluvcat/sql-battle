@@ -187,7 +187,7 @@ func (r *Room) beginStory(now time.Time) {
 	r.winner, r.reason = -1, ""
 	for _, p := range r.players {
 		p.reset()
-		p.Class = classBy(p.Avatar).ID
+		p.Class = classBy(baseOf(p.Avatar)).ID
 		hp := classBy(p.Class).HP
 		p.hero = Hero{hp: hp, maxHP: hp, seen: map[string]bool{}}
 	}
@@ -293,7 +293,7 @@ func (r *Room) hidden(c Choice) bool {
 	return slices.ContainsFunc(c.If, func(x string) bool { return !strings.Contains(x, ">=") && !r.holds(x) })
 }
 func (r *Room) bonus(stat string) int {
-	if slices.ContainsFunc(r.players, func(p *Player) bool { return p.Token != "" && slices.Contains(book.Stats[stat], p.Avatar) }) {
+	if slices.ContainsFunc(r.players, func(p *Player) bool { return p.Token != "" && slices.Contains(book.Stats[stat], baseOf(p.Avatar)) }) {
 		return skillBonus
 	}
 	return 0

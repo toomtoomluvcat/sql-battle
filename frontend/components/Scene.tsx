@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { ART, draw, type Ctx } from "@/lib/sprites";
-import { calm, hitAt, shots } from "@/lib/fx";
+import type { Ctx } from "@/lib/sprites";
+import { bossArt } from "@/lib/bosses";
+import { drawIdle } from "@/lib/idle";
+import { drawEmote } from "@/lib/emotes";
+import { calm, feels, hitAt, shots } from "@/lib/fx";
 import { THEMES } from "@/lib/themes";
 type Rect = (f: string, x: number, y: number, w: number, h: number) => void;
 /** Sky, sun, hills, props and ground. pan (0 to 1) scrolls a double-width world past the camera, for walking. */
@@ -28,10 +31,16 @@ export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, th
       const sp = W < 170 ? 1 : sprite, gy = H - ground;
       paintPlace(c, R, W, H, ground, theme, t); const cx = W / 2;
       const f = who ? who.split(",") : []; if (!f.length) return;
-      const off = Math.min(W * .3, 120), bob = calm() ? 0 : (t * 3 | 0) % 2, y = gy - 16 * sp + 3, bs = sp + 1;
+      const off = Math.min(W * .3, 120), still = calm(), y = gy - 16 * sp + 3, bs = sp + 1;
       const xs: Record<number, number> = {}; f.forEach((_, i) => { xs[i] = Math.round(boss ? W * .32 + i * 17 * sp * (W < 170 ? .95 : 1.05) - 8 * sp : cx + (i ? off : -off) - 8 * sp); }); if (boss) xs[9] = Math.round(W * .8 - 8 * bs);
-      f.forEach((id, i) => { R("#2a120c", xs[i] + sp, gy + 1, 14 * sp, 2); draw(c, ART[id] ?? ART.hero, xs[i], y - (i % 2 ? 1 - bob : bob), sp, (hitAt[i] ?? 0) > t); });
-      if (boss) { R("#2a120c", xs[9] + bs, gy + 1, 14 * bs, 2); draw(c, ART[boss], xs[9], gy - 16 * bs + 3 - bob, bs, (hitAt[9] ?? 0) > t); }
+      f.forEach((id, i) => { R("#2a120c", xs[i] + sp, gy + 1, 14 * sp, 2); drawIdle(c, id, xs[i] + 8 * sp, gy + 3, sp, t, { seed: i + 1, still, flash: (hitAt[i] ?? 0) > t }); });
+      if (boss) {
+        const big = !!bossArt(boss), s = big ? Math.max(1, Math.round(16 * bs / 24)) : bs, wide = (big ? 24 : 16) * s, hurt = (hitAt[9] ?? 0) > t, mid = xs[9] + 8 * bs;
+        const lunge = still ? 0 : hurt ? 3 : shots.some(q => q.from === 9 && t - q.t < .22) ? -5 : 0; // it leans into an attack and flinches from a hit
+        R("#2a120c", mid - wide / 2 + s + lunge, gy + 1, wide - 2 * s, 2); drawIdle(c, boss, mid + lunge, gy + 3, s, t, { still, flash: hurt });
+        const age = t - feels.t;
+        if (feels.icon && age > 0 && age < 2.6) { const right = mid + wide / 2 + 20 < W; drawEmote(R, feels.icon, right ? mid + wide / 2 + 9 : mid - wide / 2 - 9, Math.max(22, gy - 22 + (still ? 0 : Math.round(Math.sin(t * 3)))), still ? 1 : age / .14); }
+      }
       for (let i = shots.length; i--;) {
         const s = shots[i], k = (t - s.t) / .5; if (k > 1) { hitAt[s.to] = t + .25; shots.splice(i, 1); continue; }
         const a = (xs[s.from] ?? 0) + (s.from ? 0 : 14 * sp), b = xs[s.to] ?? W, x = a + (b - a) * k, yy = y + 8 * sp;

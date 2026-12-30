@@ -4,6 +4,7 @@ import { ART, PAL, wide, type Ctx } from "@/lib/sprites";
 import { calm } from "@/lib/fx";
 import { moodOf, portrait, SIZE } from "@/lib/portraits";
 import { spriteOf } from "@/lib/looks";
+import { drawIdle } from "@/lib/idle";
 import { drawEmote, emoteOf } from "@/lib/emotes";
 import { paintPlace } from "./Scene";
 /** How big each character stands next to a person. */
@@ -27,8 +28,8 @@ export function Stage({ act, floor, onArrive }: { act: Act; floor: number; onArr
       const sp = W < 150 ? 1.5 : 2, ground = Math.min(H * .7, low.current / px + 26), gy = Math.round(H - ground), walkFor = calm() ? .01 : a.travel ? 2.6 : 1.3, k = a.walk ? Math.min(1, (t - t0) / walkFor) : 1, ease = k < 1 ? 1 - (1 - k) ** 2 : 1, moving = k < .96;
       if (k >= 1 && !arrived) { arrived = true; done.current(); }
       paintPlace(c, R, W, H, Math.round(ground), a.place, t, a.walk && !a.travel ? .4 + .6 * ease : ease);
-      const who = (art: string, x: number, foot: number, s: number, lift = 0, flash = false, step = 0) => { const rows = ART[art] ?? ART.narrator, y = foot - 16 * s; R("rgba(20,8,6,.45)", x + s, foot - 1, 14 * s, 2); const X = Math.round(x), Y = Math.round(y - lift); rows.map(wide).forEach((row, j) => { const top = Math.round(j * s), h = Math.round((j + 1) * s) - top; for (let i = 0; i < 16; i++) { const ch = row[i]; if (ch === ".") continue; const l = Math.round(i * s); c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(X + l, Y + top, Math.round((i + 1) * s) - l, h); } }); if (step) R(PALE, x + (step > 1 ? 3 : 9) * s, foot - s, 4 * s, s); };
-      const PALE = "rgba(20,8,6,.5)", bob = calm() ? 0 : 1, hurt = a.fx.some(f => f.startsWith("hp-")) && t - t0 < .7, shake = hurt && !calm() ? Math.sin(t * 60) * 2 : 0;
+      const who = (art: string, x: number, foot: number, s: number, lift = 0, flash = false, step = 0) => { if (!moving) { R("rgba(20,8,6,.45)", x + s, foot - 1, 14 * s, 2); drawIdle(c, ART[art] ? art : "narrator", x + 8 * s, foot - lift, s, t, { seed: art.length + x / 40 | 0, still: calm(), flash }); return; } const rows = ART[art] ?? ART.narrator, y = foot - 16 * s; R("rgba(20,8,6,.45)", x + s, foot - 1, 14 * s, 2); const X = Math.round(x), Y = Math.round(y - lift); rows.map(wide).forEach((row, j) => { const top = Math.round(j * s), h = Math.round((j + 1) * s) - top; for (let i = 0; i < 16; i++) { const ch = row[i]; if (ch === ".") continue; const l = Math.round(i * s); c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(X + l, Y + top, Math.round((i + 1) * s) - l, h); } }); if (step) R(PALE, x + (step > 1 ? 3 : 9) * s, foot - s, 4 * s, s); };
+      const PALE = "rgba(20,8,6,.5)", bob = calm() || !moving ? 0 : 1, hurt = a.fx.some(f => f.startsWith("hp-")) && t - t0 < .7, shake = hurt && !calm() ? Math.sin(t * 60) * 2 : 0;
       // The person who speaks. New friends walk over and join the row in front.
       const joined = a.fx.find(f => f.startsWith("ally+"))?.slice(5), cast = [a.npc, a.guest].filter((x, i, l) => x && x !== "narrator" && l.indexOf(x) === i);
       if (`${a.speaker}${a.mood}` !== line) { line = `${a.speaker}${a.mood}`; lineAt = t; }

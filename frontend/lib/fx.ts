@@ -28,6 +28,10 @@ export const shots: { from: number; to: number; t: number }[] = [];
 export const hitAt: Record<number, number> = {};
 /** Seats are numbered from 0. The boss is 9. */
 export const shoot = (from: number, to = 1 - from) => { shots.push({ from, to, t: performance.now() / 1000 }); };
+/** The boss's speech bubble: one icon of emotes.ts, from a moment in time. */
+export const feels = { icon: "", t: 0 };
+export const feel = (icon: string, wait = 0) => { feels.icon = icon; feels.t = performance.now() / 1000 + wait; };
+export const any = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 /* Signals for the editor. */
 type Sig = "steal" | "flush";
 const subs = new Map<Sig, Set<() => void>>();

@@ -163,18 +163,19 @@ func cleanName(s string) string {
 
 type inbound struct {
 	T, Name, Avatar, Class, Mode, Level, Code, Token, SQL, Item, Slug string
+	Endless                                                           bool
 	Q, Lines, Step                                                    int
 }
 
 func (h *Hub) enter(c *Client, r *Room, m inbound) {
 	av := m.Avatar
-	if !slices.Contains(avatars, av) {
+	if !okLook(av) {
 		av = avatars[0]
 	}
 	p := &Player{Token: randToken(), Name: cleanName(m.Name), Avatar: av}
 	if r.Mode == "raid" {
-		p.Class = classBy(m.Class).ID
-		p.Avatar = p.Class
+		p.Class = classBy(baseOf(m.Class)).ID
+		p.Avatar = lookOf(p.Class, m.Avatar)
 	}
 	p.reset()
 	p.conn, c.room, c.p = c, r, p
@@ -210,6 +211,7 @@ func (h *Hub) handle(c *Client, m inbound) {
 				mode = m.Mode
 			}
 			r := newRoom(code, mode, m.Level, h.judge, h.save)
+			r.Endless = mode == "raid" && m.Endless
 			h.rooms[code] = r
 			h.mu.Unlock()
 			r.mu.Lock()
@@ -294,9 +296,9 @@ func (h *Hub) handle(c *Client, m inbound) {
 		if r.Phase != "lobby" || p.ready {
 			fail("Your character is locked in.")
 		} else if r.Mode == "raid" {
-			p.Class = classBy(m.Class).ID
-			p.Avatar = p.Class
-		} else if slices.Contains(avatars, m.Avatar) {
+			p.Class = classBy(baseOf(m.Class)).ID
+			p.Avatar = lookOf(p.Class, m.Avatar)
+		} else if okLook(m.Avatar) {
 			p.Avatar = m.Avatar
 		}
 	case "vote":
@@ -407,7 +409,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}()
-	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
+	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "wild": wild, "skins": skins, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
 	tokens, last := 40.0, time.Now()
 	for {
 		_, b, err := ws.Read(ctx)

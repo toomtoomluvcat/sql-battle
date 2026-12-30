@@ -1,0 +1,272 @@
+[
+ {
+  "id": "gloop",
+  "name": "Gloop the Crowned",
+  "place": "cave",
+  "intro": "The puddle at the end of the Crooked Cave stands up. It is wearing somebody's crown.",
+  "hp": 180,
+  "hit": 12,
+  "every": 26
+ },
+ {
+  "id": "peeper",
+  "name": "The Great Peeper",
+  "place": "tower",
+  "intro": "The moon over the tower blinks. It was never the moon.",
+  "hp": 190,
+  "hit": 13,
+  "every": 28
+ },
+ {
+  "id": "honey",
+  "name": "Queen Honeysting",
+  "place": "forest",
+  "intro": "The Greenhollow hums louder with every step. Then the hum turns around and looks at you.",
+  "hp": 190,
+  "hit": 12,
+  "every": 24
+ },
+ {
+  "id": "oneye",
+  "name": "Old Oneye",
+  "place": "peaks",
+  "intro": "Snow slides off a boulder on the Ashen Peaks. The boulder has antlers and one very good eye.",
+  "hp": 210,
+  "hit": 15,
+  "every": 32
+ },
+ {
+  "id": "jack",
+  "name": "Jack Hollowgourd",
+  "place": "road",
+  "intro": "Somebody left a lantern in the middle of the King's Road. It grins and gets up.",
+  "hp": 190,
+  "hit": 13,
+  "every": 27
+ },
+ {
+  "id": "grumble",
+  "name": "Grumblepine",
+  "place": "forest",
+  "intro": "One tree in the Greenhollow is decorated. It hates that, and it blames you.",
+  "hp": 220,
+  "hit": 14,
+  "every": 34
+ },
+ {
+  "id": "rollo",
+  "name": "Sir Rollo",
+  "place": "castle",
+  "intro": "A small knight blocks the castle gate. Behind him he rolls something large, round and unfortunate.",
+  "hp": 200,
+  "hit": 13,
+  "every": 29
+ },
+ {
+  "id": "chompers",
+  "name": "Chompers",
+  "place": "market",
+  "intro": "There is a treasure chest in the empty market. It is breathing.",
+  "hp": 180,
+  "hit": 15,
+  "every": 28
+ },
+ {
+  "id": "lumi",
+  "name": "Lumi the Drifter",
+  "place": "harbor",
+  "intro": "Something soft and glowing floats in with the tide. Every fish swims the other way.",
+  "hp": 170,
+  "hit": 12,
+  "every": 24
+ },
+ {
+  "id": "shard",
+  "name": "Shardback",
+  "place": "cave",
+  "intro": "The crystals in the cave wall take a step to the left. There are legs under them.",
+  "hp": 230,
+  "hit": 13,
+  "every": 33
+ },
+ {
+  "id": "gritwing",
+  "name": "Gritwing",
+  "place": "cathedral",
+  "intro": "The cathedral has always had seven gargoyles. Tonight you count eight.",
+  "hp": 210,
+  "hit": 14,
+  "every": 30
+ },
+ {
+  "id": "brine",
+  "name": "Baron Brine",
+  "place": "harbor",
+  "intro": "The harbor bell rings by itself. A very round fin circles the pier, wearing a tiny crown.",
+  "hp": 210,
+  "hit": 14,
+  "every": 29
+ },
+ {
+  "id": "moonwing",
+  "name": "Moonwing",
+  "place": "camp",
+  "intro": "Your campfire goes dim. The biggest moth in the world has come to see the light.",
+  "hp": 180,
+  "hit": 12,
+  "every": 25
+ },
+ {
+  "id": "rosamaw",
+  "name": "Rosamaw",
+  "place": "swamp",
+  "intro": "One perfect rose grows by the Rotten Bridge. It smells of roses and old boots.",
+  "hp": 200,
+  "hit": 14,
+  "every": 29
+ },
+ {
+  "id": "brassbull",
+  "name": "Brassbull",
+  "place": "gallows",
+  "intro": "The town square is empty except for the bull. He was hired to guard it, and nobody told him to stop.",
+  "hp": 230,
+  "hit": 16,
+  "every": 34
+ },
+ {
+  "id": "longworm",
+  "name": "The Long Worm",
+  "place": "barrow",
+  "intro": "The Barrow Hills are not hills. One of them just moved up and to the left.",
+  "hp": 230,
+  "hit": 14,
+  "every": 31
+ },
+ {
+  "id": "noggin",
+  "name": "The Grand Noggin",
+  "place": "library",
+  "intro": "In the library's last room a jar stands broken. What was in it has read every book.",
+  "hp": 190,
+  "hit": 14,
+  "every": 27
+ },
+ {
+  "id": "skullkeep",
+  "name": "Skullkeeper",
+  "place": "crypt",
+  "intro": "The biggest skull in the Sunken Crypt is on the floor. It asks if you made an appointment.",
+  "hp": 220,
+  "hit": 15,
+  "every": 31
+ },
+ {
+  "id": "hungry",
+  "name": "The Hungry Wall",
+  "place": "abyss",
+  "intro": "The corridor below has only one wall. It is getting closer, and it has a tongue.",
+  "hp": 250,
+  "hit": 15,
+  "every": 34
+ },
+ {
+  "id": "twins",
+  "name": "Blink and Glare",
+  "place": "tower",
+  "intro": "Two brass eyes hang over the tower stairs. One never blinks. The other never stops.",
+  "hp": 200,
+  "hit": 13,
+  "every": 26
+ },
+ {
+  "id": "idol",
+  "name": "The Sunstone Idol",
+  "place": "keep",
+  "intro": "The statue in the old keep has sat still for nine hundred years. You touched the gold.",
+  "hp": 250,
+  "hit": 15,
+  "every": 36
+ },
+ {
+  "id": "prism",
+  "name": "Lady Prism",
+  "place": "cathedral",
+  "intro": "Light falls through the cathedral window and forgets to stop. It has wings and strong opinions.",
+  "hp": 190,
+  "hit": 14,
+  "every": 25
+ },
+ {
+  "id": "dutch",
+  "name": "The Drowned Duchess",
+  "place": "harbor",
+  "intro": "A ship sails out of the fog without a crew. The ship says good evening.",
+  "hp": 230,
+  "hit": 15,
+  "every": 32
+ },
+ {
+  "id": "frostine",
+  "name": "Frostine",
+  "place": "peaks",
+  "intro": "The wind on the peaks holds its breath. Someone has been waiting a very long time for guests.",
+  "hp": 210,
+  "hit": 14,
+  "every": 29
+ },
+ {
+  "id": "mantis",
+  "name": "The Mantis Duke",
+  "place": "hall",
+  "intro": "The duke bows before every duel. He has never had to do it twice for the same person.",
+  "hp": 200,
+  "hit": 16,
+  "every": 28
+ },
+ {
+  "id": "maestro",
+  "name": "Maestro Vermil",
+  "place": "lantern",
+  "intro": "Every lamp in the Lantern House goes red. The show is about to start, and you are in it.",
+  "hp": 200,
+  "hit": 14,
+  "every": 27
+ },
+ {
+  "id": "weaver",
+  "name": "The Cinder Weaver",
+  "place": "volcano",
+  "intro": "Threads of hot glass cross the path up the volcano. At the center somebody hums and weaves.",
+  "hp": 220,
+  "hit": 15,
+  "every": 30
+ },
+ {
+  "id": "greyfang",
+  "name": "Greyfang",
+  "place": "barrow",
+  "intro": "An old wolf lies beside a grave, with his master's sword in his teeth. He will not let you pass.",
+  "hp": 210,
+  "hit": 15,
+  "every": 27
+ },
+ {
+  "id": "warden",
+  "name": "The Iron Warden",
+  "place": "castle",
+  "intro": "The armor beside the gate has been empty for a century. It salutes, then it lifts its axe.",
+  "hp": 250,
+  "hit": 15,
+  "every": 35
+ },
+ {
+  "id": "masks",
+  "name": "Old Three-Mask",
+  "place": "library",
+  "intro": "Three voices argue behind the shelves about who sees you first. They share one coat.",
+  "hp": 210,
+  "hit": 14,
+  "every": 28
+ }
+]

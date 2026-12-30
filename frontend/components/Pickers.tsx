@@ -1,12 +1,17 @@
 "use client";
 import type { KeyboardEvent, ReactNode } from "react";
 import { useApp } from "@/store";
-import { HEROES } from "@/lib/sprites";
-import { Sprite } from "./Bits";
+import { HEROES, baseOf } from "@/lib/sprites";
+import { Idle, Sprite } from "./Bits";
 /** Enter on the current choice moves on, so a player can go through setup with the keyboard alone. */
 const enter = (next?: () => void) => (e: KeyboardEvent) => { if (e.key === "Enter" && next) { e.preventDefault(); next(); } };
 export function Heroes({ value, pick, locked }: { value: string; pick: (id: string) => void; locked: boolean }) {
   return <div className={"heroes" + (locked ? " locked" : "")} role="radiogroup" aria-label="Character">{HEROES.map(([id, n]) => <button key={id} role="radio" aria-checked={value === id} aria-label={n} disabled={locked} onClick={() => pick(id)}><Sprite id={id} /><span>{n}</span></button>)}</div>;
+}
+/** The other look of a character. It changes the drawing and nothing else. */
+export function Looks({ value, pick, locked }: { value: string; pick: (id: string) => void; locked: boolean }) {
+  const skins = useApp(s => s.game.skins), base = baseOf(value); if (!skins.includes(base + "2")) return null;
+  return <div className={"heroes looks" + (locked ? " locked" : "")} role="radiogroup" aria-label="Skin">{[[base, "Classic"], [base + "2", "Second skin"]].map(([id, n]) => <button key={id} role="radio" aria-checked={value === id} disabled={locked} onClick={() => pick(id)}><Idle id={id} /><span>{n}</span></button>)}</div>;
 }
 export function Tiers({ label, value, pick, next, locked = false, list }: { locked?: boolean; label: string; value: string; pick: (id: string) => void; next?: () => void; list: { id: string; art: string; name: string; text: ReactNode }[] }) {
   return <div className={"tiers" + (locked ? " locked" : "")} role="radiogroup" aria-label={label} onKeyDown={enter(next)}>{list.map(x => <button key={x.id} className="tier" role="radio" aria-checked={value === x.id} disabled={locked} onClick={() => pick(x.id)}><Sprite id={x.art} /><span><b>{x.name}</b>{x.text}</span></button>)}</div>;

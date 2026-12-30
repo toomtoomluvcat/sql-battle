@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"time"
 )
@@ -24,16 +25,31 @@ func questView(q Quest, worth int, j *Judge) map[string]any {
 func (h *Hub) practice(c *Client, m inbound) bool {
 	if m.T == "book" {
 		list := []map[string]any{}
-		for _, q := range quests {
-			list = append(list, questView(q, 0, h.judge))
+		add := func(from string, l []Quest) {
+			for _, q := range l {
+				v := questView(q, 0, h.judge)
+				delete(v, "tables") // sent once for all quests, or the book would be ten times larger
+				v["from"] = from
+				if i := slices.IndexFunc(wild, func(b Boss) bool { return b.ID == q.Boss }); i >= 0 {
+					v["place"] = wild[i].Place
+				}
+				list = append(list, v)
+			}
 		}
-		c.send(map[string]any{"t": "book", "quests": list})
+		add("book", quests)
+		add("boss", bossQuests)
+		add("story", storyQuests)
+		all := map[string]any{}
+		for _, n := range tables {
+			all[n] = map[string]any{"cols": schema[n], "rows": world[n]}
+		}
+		c.send(map[string]any{"t": "book", "quests": list, "tables": all})
 		return true
 	}
 	if m.T != "try" && m.T != "hint" && m.T != "solution" {
 		return false
 	}
-	for _, q := range quests {
+	for _, q := range allQuests() {
 		if q.Slug != m.Slug {
 			continue
 		}

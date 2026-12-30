@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -60,6 +61,9 @@ func (r *Room) boss() Boss {
 	if r.Mode == "story" {
 		return book.Boss
 	}
+	if r.Endless {
+		return r.raid.foe
+	}
 	return bosses[r.raid.room]
 }
 
@@ -73,6 +77,20 @@ func classBy(id string) Class {
 		}
 	}
 	return classes[0]
+}
+
+// skins are second looks. Each one is the character's id plus a 2, and changes nothing but the drawing.
+var skins = []string{"warrior2", "bishop2", "shieldbearer2", "wizard2"}
+
+func okLook(a string) bool        { return slices.Contains(avatars, a) || slices.Contains(skins, a) }
+func baseOf(avatar string) string { return strings.TrimSuffix(avatar, "2") }
+
+// lookOf returns the look a player asked for, if it belongs to their class.
+func lookOf(class, want string) string {
+	if baseOf(want) == class && slices.Contains(skins, want) {
+		return want
+	}
+	return class
 }
 
 // Hero is the raid side of a player.
@@ -89,6 +107,9 @@ type Raid struct {
 	nextHit, restUntil    time.Time
 	won                   bool
 	questNo               int
+	foe, next             Boss     // endless only
+	bag                   []Boss   // endless bosses still to come
+	past                  []string // endless bosses beaten, oldest first
 }
 
 func (r *Room) beginRaid(now time.Time) {
@@ -101,6 +122,9 @@ func (r *Room) beginRaid(now time.Time) {
 		p.hero = Hero{hp: c.HP, maxHP: c.HP, seen: map[string]bool{}}
 	}
 	r.Phase, r.startAt, r.lastTick = "count", now.Add(countdown), now
+	if r.Endless {
+		r.raid.next = r.drawBoss()
+	}
 	r.enterRoom(0, r.startAt)
 }
 func (r *Room) pace() time.Duration {
@@ -110,6 +134,10 @@ func (r *Room) pace() time.Duration {
 // enterRoom rests the party, wakes the fallen and brings in the next boss.
 func (r *Room) enterRoom(i int, start time.Time) {
 	r.raid.room = i
+	if r.Endless {
+		r.enterFloor(i, start)
+		return
+	}
 	r.raid.bossMax = int(math.Round(float64(bosses[i].HP)*partyHP[len(r.players)]/10) * 10)
 	r.raid.bossHP = r.raid.bossMax
 	r.raid.nextHit = start.Add(r.pace())
@@ -121,6 +149,14 @@ func (r *Room) enterRoom(i int, start time.Time) {
 
 // nextQuest gives a hero a quest that they have not seen and no ally is holding.
 func (r *Room) nextQuest(p *Player) {
+	if r.Endless {
+		r.nextWild(p)
+		return
+	}
+	book := quests
+	if r.Mode == "raid" {
+		book = slices.Concat(quests, storyQuests)
+	}
 	lv := r.boss().Level
 	if r.Level == "easy" && (r.raid.room < 4 || r.Mode == "story") {
 		lv = "easy"
@@ -129,7 +165,7 @@ func (r *Room) nextQuest(p *Player) {
 	}
 	pick := func(ok func(Quest) bool) []Quest {
 		var out []Quest
-		for _, q := range quests {
+		for _, q := range book {
 			if ok(q) {
 				out = append(out, q)
 			}
@@ -141,14 +177,16 @@ func (r *Room) nextQuest(p *Player) {
 	}
 	pool := pick(func(q Quest) bool { return q.Level == lv && !p.hero.seen[q.Slug] && !held(q) })
 	if len(pool) == 0 {
-		for _, q := range quests {
+		for _, q := range book {
 			if q.Level == lv && q.Slug != p.hero.quest.Slug {
 				delete(p.hero.seen, q.Slug)
 			}
 		}
 		pool = pick(func(q Quest) bool { return q.Level == lv && !p.hero.seen[q.Slug] && !held(q) })
 	}
-	q := pool[rand.IntN(len(pool))]
+	r.give(p, pool[rand.IntN(len(pool))])
+}
+func (r *Room) give(p *Player, q Quest) {
 	r.raid.questNo++
 	p.hero.quest, p.hero.questNo = q, r.round*10000+r.raid.questNo
 	p.hero.seen[q.Slug] = true
@@ -218,6 +256,9 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 		}
 	case "wizard":
 		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * wizardDelay * skill))
+		if far := now.Add(r.pace() * 5 / 4); r.Endless && r.raid.nextHit.After(far) {
+			r.raid.nextHit = far // or a fast wizard would never be hit, and the run would never end
+		}
 	case "shieldbearer":
 		for _, x := range r.players {
 			if !x.down() {
@@ -256,7 +297,9 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 		r.endBoss(true)
 		return
 	}
-	if r.raid.room == len(bosses)-1 {
+	if r.Endless {
+		r.raid.past = append(r.raid.past, boss.ID)
+	} else if r.raid.room == len(bosses)-1 {
 		r.raid.won = true
 		r.finish("victory")
 		return

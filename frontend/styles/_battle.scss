@@ -61,3 +61,6 @@
 .page .tab[aria-pressed="true"] { background: $ink; color: $gold; } .helps { margin-top: 12px; gap: 8px; } pre.hint { font: 14px/1.5 $code; white-space: pre-wrap; margin-bottom: 0; } .battle > .bar:first-child + .lc { padding-bottom: 12px; }
 @include narrow { .book button { grid-template-columns: 54px minmax(0, 1fr) auto; .skill { display: none; } } }
 .brief { margin-top: 8px; display: grid; gap: 8px; .ask { margin: 0; font-weight: 700; font-size: 20px; } } .why { margin-top: 8px; } .brief code, .why code { font: 14px $code; background: $sand; padding: 0 5px; }
+.floor { display: flex; align-items: center; gap: 12px; > b { font: 400 13px/1 $big; color: $cream; white-space: nowrap; @include outline(2px); } }
+.looks { margin-top: 14px; }
+@include narrow { .floor { grid-column: 1 / -1; } }

@@ -21,7 +21,6 @@ export const TIPS: Record<"all" | Mode, string[]> = {
   ],
   raid: [
     "A failed query costs no HP, so test your ideas. Only the clock is against you.",
-    "The party heals fully between rooms, and fallen heroes wake up.",
     "Medium quests hit harder: 150 damage instead of 100.",
     "A bishop raises a fallen ally by clearing a quest.",
   ],
@@ -32,6 +31,14 @@ export const TIPS: Record<"all" | Mode, string[]> = {
   ],
 };
 
+/** Raid tips that are only true for one kind of raid. */
+const FIVE = ["The party heals fully between rooms, and fallen heroes wake up."];
+const ENDLESS = [
+  "Every boss asks two quests of its own first. After that it takes them from the whole quest book.",
+  "You heal only half between bosses, so a bishop or a shield goes a long way.",
+  "A boss does not come back until you have met all the others.",
+  "Watch the speech bubbles. A boss that sweats or cries is almost beaten.",
+];
 /** The boss attack timer is not shown in battle, so this line tells players what to expect. */
 export const bossTip = (name: string, seconds: number, hit: number) => `${name} attacks everyone every ${Math.round(seconds)} seconds for ${hit} HP.`;
 
@@ -64,9 +71,19 @@ export const RULES: Record<Mode, { title: string; lines: string[] }> = {
   ] },
 };
 
+/** The rules of an endless raid. */
+export const ENDLESS_RULES = { title: "How endless works", lines: [
+  "A random boss waits in every room. There is no last one: see how many you can beat before the party falls.",
+  "Each quest you clear is one strike: 100 damage for easy, 150 for medium.",
+  "Every boss is stronger than the one before. It has more HP, hits harder and attacks more often.",
+  "The party heals half between bosses, and fallen heroes wake up with less HP.",
+  "A wrong result or an error costs no HP, only time.",
+  "Fight alone or with up to two friends. Bosses get more HP for each friend.",
+] };
+
 /** One random tip that is not the one shown last. `extra` joins the draw, such as a line about the next boss. */
 let shown = "";
-export function randomTip(mode: Mode, extra: string[] = []): string {
-  const l = [...extra, ...TIPS[mode], ...TIPS.all].filter(t => t !== shown);
+export function randomTip(mode: Mode, extra: string[] = [], endless = false): string {
+  const l = [...extra, ...TIPS[mode], ...(mode === "raid" ? (endless ? ENDLESS : FIVE) : []), ...TIPS.all].filter(t => t !== shown);
   return shown = l[Math.floor(Math.random() * l.length)];
 }

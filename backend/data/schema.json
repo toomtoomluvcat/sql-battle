@@ -286,5 +286,28 @@
    "stolen_from",
    "text"
   ]
+ ],
+"spells": [
+  ["id", "int"],
+  ["name", "text"],
+  ["school", "text"],
+  ["mana", "int"],
+  ["power", "int"]
+ ],
+"foes": [
+  ["id", "int"],
+  ["name", "text"],
+  ["kind", "text"],
+  ["lair", "text"],
+  ["hp", "int"],
+  ["weakness", "text"]
+ ],
+"hunts": [
+  ["id", "int"],
+  ["hero_id", "int"],
+  ["foe_id", "int"],
+  ["day", "int"],
+  ["hours", "int"],
+  ["won", "bool"]
  ]
 }
