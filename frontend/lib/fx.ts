@@ -45,7 +45,7 @@ export const typedAt = { t: 0 };
 /** When the boss drops into the arena, in seconds. */
 export const entrance = { t: -9 };
 /* Signals for the editor. */
-type Sig = "steal" | "flush";
+type Sig = "steal" | "flush" | "tidy";
 const subs = new Map<Sig, Set<() => void>>();
 export const onSig = (s: Sig, f: () => void) => { const l = subs.get(s) ?? new Set(); subs.set(s, l); l.add(f); return () => { l.delete(f); }; };
 export const signal = (s: Sig) => subs.get(s)?.forEach(f => f());
