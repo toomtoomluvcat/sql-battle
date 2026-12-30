@@ -12,7 +12,7 @@ export function Desk({ quest, slot, res, run, bar, end, next, help, number = "",
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { setView("desc"); setOut(res ? "res" : "exp"); }, [slot]);
   const go = () => { if (busy) return; signal("flush"); setOut("res"); run(); };
-  return <><div className="bar">{bar}<button className="btn" id="run" disabled={busy} onClick={go}>{busy ? "Running" : "Run query"}</button><div className="row end"><span className="keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span>{end}</div></div>
+  return <><div className="bar">{bar}<button className="btn" id="run" title="Ctrl + Enter" disabled={busy} onClick={go}>{busy ? "Running" : "Run query"}</button><div className="row end">{end}</div></div>
     <div className="lc" ref={lc} style={{ "--c": cols + "%" } as CSSProperties}>
       <section className="pane"><div className="ph" role="tablist" aria-label="Quest details">{([["desc", "Description"], ["data", "Data"]] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)}>{t}</button>)}</div>
         <div className="pb">{view === "data" ? <Rows quest={quest} /> : <><div className="row between"><h3>{number}{quest.title}</h3><b>{note}</b></div><div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span></div><Brief quest={quest} /><Tables quest={quest} /><h4>Example output</h4><Grid t={quest.expected} max={3} /><Why quest={quest} />{help}</>}</div></section>

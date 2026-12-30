@@ -4,7 +4,7 @@ import type { Ctx } from "@/lib/sprites";
 import { bossArt } from "@/lib/bosses";
 import { drawIdle } from "@/lib/idle";
 import { drawEmote } from "@/lib/emotes";
-import { calm, feels, hitAt, shots } from "@/lib/fx";
+import { SFX, calm, entrance, feels, hitAt, shots } from "@/lib/fx";
 import { THEMES } from "@/lib/themes";
 type Rect = (f: string, x: number, y: number, w: number, h: number) => void;
 /** Sky, sun, hills, props and ground. pan (0 to 1) scrolls a double-width world past the camera, for walking. */
@@ -20,10 +20,10 @@ export function paintPlace(c: Ctx, R: Rect, W: number, H: number, ground: number
   c.restore();
 }
 /** The pixel landscape. With fighters it is the arena, without them it is a backdrop. */
-export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, theme = "castle", className = "" }: { theme?: string; boss?: string; px?: number; sprite?: number; ground?: number; fighters?: string[]; className?: string }) {
+export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, theme = "castle", className = "", spread = .3 }: { spread?: number; theme?: string; boss?: string; px?: number; sprite?: number; ground?: number; fighters?: string[]; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), who = fighters.join();
   useEffect(() => {
-    const cv = ref.current!; let id = 0, last = 0;
+    const cv = ref.current!; let id = 0, last = 0, landed = true;
     const paint = (t: number) => {
       const W = Math.ceil(cv.clientWidth / px), H = Math.ceil(cv.clientHeight / px); if (!W || !H) return;
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -31,15 +31,17 @@ export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, th
       const sp = W < 170 ? 1 : sprite, gy = H - ground;
       paintPlace(c, R, W, H, ground, theme, t); const cx = W / 2;
       const f = who ? who.split(",") : []; if (!f.length) return;
-      const off = Math.min(W * .3, 120), still = calm(), y = gy - 16 * sp + 3, bs = sp + 1;
-      const xs: Record<number, number> = {}; f.forEach((_, i) => { xs[i] = Math.round(boss ? W * .32 + i * 17 * sp * (W < 170 ? .95 : 1.05) - 8 * sp : cx + (i ? off : -off) - 8 * sp); }); if (boss) xs[9] = Math.round(W * .8 - 8 * bs);
+      const off = Math.min(W * spread, spread * 400), still = calm(), y = gy - 16 * sp + 3, bs = sp + 1;
+      const xs: Record<number, number> = {}; f.forEach((_, i) => { xs[i] = Math.round(boss ? W * (W < 450 ? .32 : .27) + i * 17 * sp * (W < 170 ? .95 : 1.05) - 8 * sp : cx + (i ? off : -off) - 8 * sp); }); if (boss) xs[9] = Math.round(W * .8 - 8 * bs);
       f.forEach((id, i) => { R("#2a120c", xs[i] + sp, gy + 1, 14 * sp, 2); drawIdle(c, id, xs[i] + 8 * sp, gy + 3, sp, t, { seed: i + 1, still, flash: (hitAt[i] ?? 0) > t }); });
       if (boss) {
         const big = !!bossArt(boss), s = big ? Math.max(1, Math.round(16 * bs / 24)) : bs, wide = (big ? 24 : 16) * s, hurt = (hitAt[9] ?? 0) > t, mid = xs[9] + 8 * bs;
         const lunge = still ? 0 : hurt ? 3 : shots.some(q => q.from === 9 && t - q.t < .22) ? -5 : 0; // it leans into an attack and flinches from a hit
-        R("#2a120c", mid - wide / 2 + s + lunge, gy + 1, wide - 2 * s, 2); drawIdle(c, boss, mid + lunge, gy + 3, s, t, { still, flash: hurt });
+        const since = t - entrance.t, up = still || since > .32 ? 0 : since < 0 ? H + 40 : Math.round(H * (1 - (since / .32) ** 2)); // it drops in from above
+        if (since > .32 && since < .8) { if (!landed) { landed = true; SFX.land(); } const k = (since - .32) / .48; if (!still) for (let i = 0; i < 8; i++) { const d = i - 3.5; R(i % 2 ? "#ffeed9" : "#d9c3a8", mid + d * (4 + 9 * k), gy - 1 - Math.round(7 * Math.sin(k * 3.14) * (1 - Math.abs(d) / 6)), 3, 3); } } else if (since < 0) landed = false;
+        R("#2a120c", mid - wide / 2 + s + lunge, gy + 1, wide - 2 * s, 2); drawIdle(c, boss, mid + lunge, gy + 3 - up, s, t, { still, flash: hurt });
         const age = t - feels.t;
-        if (feels.icon && age > 0 && age < 2.6) { const right = mid + wide / 2 + 20 < W; drawEmote(R, feels.icon, right ? mid + wide / 2 + 9 : mid - wide / 2 - 9, Math.max(22, gy - 22 + (still ? 0 : Math.round(Math.sin(t * 3)))), still ? 1 : age / .14); }
+        if (feels.icon && since > .4 && age > 0 && age < 2.6) { const right = mid + wide / 2 + 20 < W; drawEmote(R, feels.icon, right ? mid + wide / 2 + 9 : mid - wide / 2 - 9, Math.max(22, gy - 22 + (still ? 0 : Math.round(Math.sin(t * 3)))), still ? 1 : age / .14); }
       }
       for (let i = shots.length; i--;) {
         const s = shots[i], k = (t - s.t) / .5; if (k > 1) { hitAt[s.to] = t + .25; shots.splice(i, 1); continue; }
@@ -49,6 +51,6 @@ export function Scene({ px = 4, sprite = 2, ground = 22, fighters = [], boss, th
     };
     const loop = (ms: number) => { if (ms - last > 45) { last = ms; paint(ms / 1000); } id = requestAnimationFrame(loop); };
     id = requestAnimationFrame(loop); return () => cancelAnimationFrame(id);
-  }, [px, sprite, ground, who, boss, theme]);
+  }, [px, sprite, ground, who, boss, theme, spread]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

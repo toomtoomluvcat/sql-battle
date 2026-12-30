@@ -45,7 +45,7 @@ function handle(m: Msg) {
     case "gone": seat.set(null); d(G.gone()); if (waiting) { deliver(); break; } d(U.wipe()); d(U.set({ screen: "title", modal: null })); break;
     case "state": {
       const old = store.getState().game.match?.phase; d(G.match(m));
-      if (old && old !== m.phase) { if (m.phase === "rest") signal("flush"); d(U.set({ modal: null })); if (m.phase === "done") { signal("flush"); if (m.mode === "endless") keepBest(m.level, m.raid.past?.length ?? 0); (m.winner === m.seat || m.raid.won ? SFX.good : SFX.foe)(); } }
+      if (old && old !== m.phase) { if (m.phase === "rest") signal("flush"); d(U.set({ modal: null })); if (m.phase !== "battle") store.getState().ui.toasts.forEach(t => d(U.untoast(t.id))); if (m.phase === "done") { signal("flush"); if (m.mode === "endless") keepBest(m.level, m.raid.past?.length ?? 0); (m.winner === m.seat || m.raid.won || m.raid.past?.length ? SFX.good : SFX.foe)(); } }
       break;
     }
     case "quests": if (store.getState().game.questRound !== m.round) d(U.wipe()); d(G.quests(m)); break;

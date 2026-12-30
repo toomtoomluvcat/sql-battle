@@ -13,4 +13,6 @@ body:has(.hud.raid) .toasts.slim { top: 62px; }
 body:has(.lobby) .toasts { bottom: auto; top: 16px; left: 50%; transform: translateX(-50%); }
 .duel.trio { align-items: stretch; }
 .toasts.slim { top: 52px; .toast { min-height: 44px; padding: 3px 10px; font-size: 18px; grid-template-columns: 28px minmax(0, 1fr); } .sprite { width: 28px; height: 28px; } }
-@media (min-width: 900px) { body:has(.hud.raid) .toasts.slim { left: 47%; transform: none; width: min(380px, 27%); } }
+@media (min-width: 900px) { body:has(.hud.raid) .toasts.slim { left: 41%; transform: none; width: min(460px, 33%); } }
+body:has(.rest, .modal .board) .toasts { z-index: 39; }
+body:has(.intro) .toasts { visibility: hidden; }

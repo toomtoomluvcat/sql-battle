@@ -1,16 +1,14 @@
 import type { Ctx } from "./sprites";
+import { ROOMS, every, flick, pillar, torch } from "./rooms";
 type R = (f: string, x: number, y: number, w: number, h: number) => void;
 type Deco = (r: R, W: number, gy: number, g: number, t: number, c: Ctx) => void;
 /** sky runs top to bottom. field colours the page around the panels. */
 export type Theme = { name: string; field: string; sky: string[]; sun?: [string, string]; hill?: string; ground: [string, string, string]; deco: Deco };
-const every = (W: number, step: number, f: (x: number, i: number) => void) => { for (let i = 0, x = (W % step) / 2; x < W; x += step, i++) f(x, i); };
-const flick = (t: number, i: number) => (Math.floor(t * 4) + i) % 3 ? 0 : 1;
-const pillar = (r: R, x: number, gy: number, a: string, b: string, w = 10) => { r(a, x, 0, w, gy); r(b, x + w - 3, 0, 3, gy); r(a, x - 2, gy - 4, w + 4, 4); r(a, x - 2, 0, w + 4, 3); };
-const torch = (r: R, x: number, y: number, t: number, i: number) => { r("#6d3a22", x, y, 2, 6); r("#f08a2c", x - 1, y - 4 - flick(t, i), 4, 4 + flick(t, i)); r("#ffd166", x, y - 2, 2, 2); };
 const castle: Deco = (r, W, gy, g, t) => { for (const [f, k] of [[.08, 1.5], [.2, .95], [.8, 1.1], [.92, 1.7]]) {
   const h = Math.round(g * k), x = Math.round(W * f - 10), y = gy - h; r("#8a3a22", x, y, 20, h); r("#6d2b1a", x + 14, y, 6, h); for (let i = 0; i < 3; i++) r("#8a3a22", x - 1 + i * 8, y - 4, 5, 4);
   r("#5a2416", x + 8, gy - 8, 5, 8); for (let j = y + 6; j < gy - 12; j += 9) r((Math.floor(t * 1.5) + j) % 4 ? "#ffd166" : "#5a2416", x + 5, j, 3, 4); r("#2a120c", x + 9, y - 12, 1, 9); r("#a5182a", x + 10, y - 12, 6 + Math.floor(t * 3) % 2, 4); } };
 export const THEMES: Record<string, Theme> = {
+  ...ROOMS,
   castle: { name: "Castle gate", field: "#d97757", sky: ["#d97757", "#e08362", "#e98f6c", "#f29d76", "#f9ad82", "#ffc194"], sun: ["#ffeed9", "#ffd166"], hill: "#c9603f", ground: ["#5a2416", "#8a3a22", "#6d2b1a"], deco: castle },
   market: { name: "Market square", field: "#4f9a94", sky: ["#4f9a94", "#62a99f", "#7cbaa9", "#9bcab3", "#bddabd", "#dfe8c6"], sun: ["#fffbe0", "#f7e08a"], hill: "#5f9d86", ground: ["#7a5a3a", "#a47c50", "#694b30"], deco: (r, W, gy) => every(W, 64, (x, i) => {
     const y = gy - 24, a = ["#d94f3d", "#2c56c4", "#d99a2b"][i % 3]; r("#5a3a22", x + 4, y, 2, 24); r("#5a3a22", x + 38, y, 2, 24); for (let k = 0; k < 6; k++) r(k % 2 ? "#ffeed9" : a, x + 1 + k * 7, y - 6, 7, 8); r("#8a5f38", x + 2, gy - 9, 40, 9); r("#a47c50", x + 2, gy - 9, 40, 2); for (let k = 0; k < 4; k++) r(["#d94f3d", "#7fa63a", "#f6c453", "#e58fb0"][(k + i) % 4], x + 6 + k * 9, gy - 13, 5, 4); }) },

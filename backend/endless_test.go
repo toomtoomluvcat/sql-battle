@@ -23,11 +23,17 @@ func TestWildBosses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	rooms, _ := os.ReadFile("../frontend/lib/rooms.ts")
+	themes, places := append(themes, rooms...), map[string]bool{}
 	art, _ := os.ReadFile("../frontend/lib/bosses.ts")
 	if len(bosses) != 35 || len(bossQuests) != 60 {
 		t.Fatal(len(bosses), len(bossQuests))
 	}
 	for _, b := range bosses {
+		if places[b.Place] {
+			t.Error(b.ID, "needs a room of its own")
+		}
+		places[b.Place] = true
 		var lv []string
 		for _, q := range bossQuests {
 			if q.Boss == b.ID {

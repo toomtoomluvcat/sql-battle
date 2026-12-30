@@ -1,10 +1,12 @@
 /* Layout at desktop, laptop and phone sizes: nothing cut off, no sideways scroll, and a solo duel start. */
 import { launch, player, ok, finish, host, SHOTS, URL_ } from "./lib.mjs";
 const b = await launch();
+for (const [w, h] of [[1905, 950], [1280, 720], [390, 844]]) { const p = await player(b, "Front"); await p.setViewportSize({ width: w, height: h }); await p.goto(URL_); await p.waitForSelector(".scores tbody tr:nth-child(10)"); await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/front${w}.png`, fullPage: w < 600 });
+  ok(`${w}x${h} the front page shows ten places`, await p.locator(".scores tbody tr").count() === 10); ok(`${w}x${h} the front page fits`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && (innerWidth < 900 || document.documentElement.scrollHeight <= innerHeight && document.querySelector(".front").getBoundingClientRect().bottom < innerHeight))); await p.close(); }
 await Promise.all([[1360, 860], [1280, 720], [390, 844]].flatMap(([w, h]) => ["duel", "endless"].map(async mode => {
   const p = await player(b, `${mode}${w}`), tag = `${mode} ${w}x${h}`, phone = w < 600; await p.setViewportSize({ width: w, height: h });
   await host(p, { mode, level: "medium", hero: mode === "endless" ? "Thief" : "Wizard" }); const wide = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-  ok(tag + " lobby has no sideways scroll", await wide()); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/l-${mode}${w}-lobby.png`, fullPage: phone });
+  ok(tag + " lobby has no sideways scroll", await wide()); if (!phone) ok(tag + " lobby fits one screen", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelector("#ready").getBoundingClientRect().bottom < innerHeight && document.querySelector(".wrap").scrollHeight <= document.querySelector(".wrap").clientHeight + 1)); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/l-${mode}${w}-lobby.png`, fullPage: phone });
   ok(tag + " no toast about yourself", !await p.isVisible(".toast"));
   ok(tag + " can start alone", (await p.textContent("#ready")) === "Start alone"); await p.click("#ready"); await p.waitForSelector(".tip1"); await p.waitForTimeout(250); ok(tag + " one tip on the loading screen", await p.locator(".tip1").count() === 1); await p.screenshot({ path: `${SHOTS}/l-${mode}${w}-tips.png` }); await p.waitForSelector(".cm-content", { timeout: 12000 }); await p.waitForTimeout(500);
   ok(tag + " battle has no sideways scroll", await wide());

@@ -10,11 +10,12 @@ import (
 // In endless mode the bosses are random and never run out.
 // Every floor is harder than the one before it. The party rests, but does not heal fully.
 const (
-	floorHP, floorHit, floorPace = .08, .07, .02 // added per floor
-	fastest                      = .6            // the attack timer never gets shorter than this share
-	restHeal, wakeHeal           = .5, .4        // share of the HP that a rest gives back
-	tiring, leastDelay           = .02, .15      // the wizard's delay shrinks per floor, or a fast wizard would never be hit
-	squireMedium                 = 5             // the first floor where a Squire meets medium quests
+	floorHP, floorHit, floorPace = .08, .07, .02   // added per floor
+	fastest                      = .6              // the attack timer never gets shorter than this share
+	restHeal, wakeHeal           = .5, .4          // share of the HP that a rest gives back
+	tiring, leastDelay           = .02, .15        // the wizard's delay shrinks per floor, or a fast wizard would never be hit
+	introFor                     = 2 * time.Second // the card with the name of the boss
+	squireMedium                 = 5               // the first floor where a Squire meets medium quests
 )
 
 // delay is the share of the attack timer that a wizard adds with a clear.
@@ -54,7 +55,7 @@ func (r *Room) enterFloor(i int, start time.Time) {
 	r.raid.next = r.drawBoss()
 	r.raid.bossMax = int(math.Round(float64(r.raid.foe.HP)*partyHP[len(r.players)]/10) * 10)
 	r.raid.bossHP = r.raid.bossMax
-	r.raid.nextHit = start.Add(r.pace())
+	r.raid.nextHit = start.Add(introFor + r.pace())
 	for _, p := range r.players {
 		h := &p.hero
 		if h.maxHP == 0 { // left the raid

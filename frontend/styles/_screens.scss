@@ -30,3 +30,18 @@ main.title { position: relative; min-height: max(720px, 100dvh); align-items: ce
 .count .tip1 { font: 28px/1.25 $ui; color: $cream; @include outline(2px); max-width: 60ch; text-wrap: balance; min-height: 70px; margin: 44px auto 0; animation: open .2s steps(3); }
 .rooms { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; li { width: 44px; height: 44px; display: grid; place-items: center; background: $light; box-shadow: inset 0 0 0 4px $ink; .sprite { width: 32px; height: 32px; filter: brightness(0); opacity: .45; } &.now { background: $cream; .sprite { filter: none; opacity: 1; } } &.won { background: $gold; .sprite { filter: none; opacity: .55; } } }
   &.large { gap: 12px; margin-top: 24px; flex-wrap: wrap; li { width: 104px; height: 104px; .sprite { width: 80px; height: 80px; } } } }
+/* The waiting room fits one screen: party on top, five choices in a row, buttons, and the scene takes what is left. */
+@media (min-width: 900px) { .lobby { height: 100dvh; min-height: 600px; overflow: hidden;
+  .wrap { padding: clamp(12px, 2.6vh, 36px) 20px clamp(8px, 1.6vh, 20px); display: grid; gap: clamp(10px, 2vh, 24px); } .code { font-size: 30px; padding: 10px 14px; } .lead { margin-top: 4px; }
+  .duel { margin: 0; .box { display: flex; align-items: center; justify-content: center; gap: 18px; padding: clamp(6px, 1.4vh, 20px) 12px; text-align: left; } .sprite { width: clamp(72px, 12vh, 128px); height: clamp(72px, 12vh, 128px); margin: 0; } }
+  .choose { min-height: 76px; h3 { color: $cream; @include outline(3px); } } .looks { margin: 0; display: flex; button { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; } .sprite { margin: 0; } }
+  .choose + .tiers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } .tier { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; text-align: center; gap: 6px; padding: clamp(8px, 1.4vh, 18px) 10px; b { font-size: 14px; } }
+  .gap { margin-top: 0; } .row.gap .lead { flex: 1 1 260px; } .foot { flex: 1 1 0; min-height: 0; height: auto; } } }
+@include narrow { .choose { margin-top: 24px; h3 { color: $cream; @include outline(3px); } + .tiers { margin-top: 14px; } } }
+/* The front page fits one screen on a computer: title, menu on the left and the score board on the right. */
+.front { display: grid; gap: 22px; width: 100%; justify-items: center; .box { width: min(480px, 100%); } }
+main.title .scores { padding: 0; h2 { background: $ink; color: $gold; font-size: 18px; text-align: center; padding: 10px; } .board { margin: 0; padding: 10px 14px 12px; gap: 6px; > .row { justify-content: center; gap: 8px; } .tab { min-height: 34px; padding: 2px 12px; } .last { display: none; }
+  table { table-layout: fixed; } th { color: $rust; } th, td { padding: 2px 6px; border-bottom-width: 2px; line-height: 24px; } th:nth-child(1) { width: 58px; } th:nth-child(3) { width: 74px; } th:nth-child(4) { width: 66px; } .who { white-space: nowrap; min-height: 24px; > span { overflow: hidden; text-overflow: ellipsis; } .sprite { width: 24px; height: 24px; } } .free { color: $rust; opacity: .75; } } }
+@media (min-width: 900px) { main.title { height: 100dvh; min-height: 620px; overflow: hidden; justify-content: flex-start; gap: clamp(8px, 2.2vh, 26px); padding: clamp(14px, 4vh, 56px) 20px 0;
+  h1 { font-size: min(8vw, 12vh); line-height: 1.1; @include outline(4px, 8px); br { display: none; } } p { max-width: none; }
+  .front { grid-template-columns: minmax(0, 340px) minmax(0, 520px); justify-content: center; align-items: stretch; justify-items: stretch; gap: 26px; .box { width: 100%; } .menu { align-content: space-evenly; } } } }

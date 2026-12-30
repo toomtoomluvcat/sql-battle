@@ -17,14 +17,14 @@ const game = createSlice({ name: "game", initialState: g0, reducers: {
   solved: (s, a: PayloadAction<string[]>) => { s.solved = [...new Set([...s.solved, ...a.payload])]; },
   tried: (s, a: PayloadAction<{ slug: string; result: Result }>) => { s.tries[a.payload.slug] = a.payload.result; },
   help: (s, a: PayloadAction<{ slug: string; kind: "hint" | "solution"; text: string }>) => { s.help[a.payload.slug] = { ...s.help[a.payload.slug], [a.payload.kind]: a.payload.text }; },
-  gone: s => ({ ...g0, board: s.board, tale: s.tale, skins: s.skins, book: s.book, tries: s.tries, help: s.help, solved: s.solved, online: s.online, items: s.items, bosses: s.bosses, classes: s.classes, offset: s.offset }),
+  gone: s => ({ ...g0, board: s.board, mine: s.mine, tale: s.tale, skins: s.skins, book: s.book, tries: s.tries, help: s.help, solved: s.solved, online: s.online, items: s.items, bosses: s.bosses, classes: s.classes, offset: s.offset }),
 } });
 
-export type ModalKind = "rules" | "join" | "pause" | "forfeit" | "leave" | "merchant" | "board" | null;
+export type ModalKind = "rules" | "join" | "pause" | "forfeit" | "leave" | "merchant" | null;
 export type Toast = { id: number; art: string; title: string; text: string; tone: "me" | "foe" };
 export type Step = "name" | "game" | "level";
-type Ui = { pending: boolean; screen: "title" | "setup" | "practice"; slug: string; step: Step; flow: "create" | "join"; mode: Mode; modal: ModalKind; toasts: Toast[]; sound: boolean; q: number; name: string; avatar: string; level: string; code: string; text: Record<string, string> };
-const u0: Ui = { pending: false, screen: "title", slug: "", step: "name", flow: "create", mode: "duel", modal: null, toasts: [], sound: true, q: 0, name: "", avatar: "warrior", level: "mixed", code: "", text: {} };
+type Ui = { pending: boolean; screen: "title" | "setup" | "practice"; slug: string; step: Step; flow: "create" | "join"; mode: Mode; modal: ModalKind; toasts: Toast[]; sound: boolean; music: boolean; q: number; name: string; avatar: string; level: string; code: string; text: Record<string, string> };
+const u0: Ui = { pending: false, screen: "title", slug: "", step: "name", flow: "create", mode: "duel", modal: null, toasts: [], sound: true, music: true, q: 0, name: "", avatar: "warrior", level: "mixed", code: "", text: {} };
 let tid = 0;
 const ui = createSlice({ name: "ui", initialState: u0, reducers: {
   set: (s, a: PayloadAction<Partial<Omit<Ui, "toasts" | "text">>>) => { Object.assign(s, a.payload); },

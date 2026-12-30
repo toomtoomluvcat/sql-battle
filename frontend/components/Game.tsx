@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { U, store, useApp, useGo } from "@/store";
 import { connect } from "@/lib/socket";
 import { setSound } from "@/lib/fx";
+import { music, setMusic, soundOf, startMusic } from "@/lib/music";
 import { bindNav } from "@/lib/nav";
 import { Battle } from "./Battle";
 import { Sprite } from "./Bits";
@@ -21,6 +22,13 @@ function Shell() {
     return off;
   }, [go]);
   useEffect(() => { setSound(sound); }, [sound]);
+  const song = useApp(s => s.ui.music), boss = useApp(s => s.game.match?.mode === "story" ? s.game.tale?.boss.id : s.game.match?.raid.boss?.id), won = useApp(s => { const m = s.game.match; return !!m && (m.mode === "endless" ? !!m.raid.past?.length : m.mode === "story" ? m.raid.won : m.winner === m.seat); });
+  const hurry = useApp(s => { const m = s.game.match; if (!m || m.phase !== "battle" || m.mode === "duel") return false; const me = m.players[m.seat]; return m.raid.bossHp > 0 && m.raid.bossHp < m.raid.bossMax * .3 || me.hp > 0 && me.hp < me.maxHp * .3; });
+  const fight = phase === "battle" && (endless || tale && lastFight), tune = !phase ? (screen === "practice" ? "practice" : "title") : fight ? soundOf(boss ?? "") : phase === "battle" && !tale ? "duel" : phase === "rest" ? "rest" : phase === "done" ? (won ? "win" : "over") : "camp";
+  useEffect(() => startMusic(), []);
+  useEffect(() => { try { if (localStorage.getItem("music") === "off") go(U.set({ music: false })); } catch { /* private mode */ } }, [go]);
+  useEffect(() => { setMusic(song); try { if (song) localStorage.removeItem("music"); else localStorage.setItem("music", "off"); } catch { /* private mode */ } }, [song]);
+  useEffect(() => { music(tune, hurry); }, [tune, hurry]);
   return <><div className="app" inert={modal !== null}>{tale && (phase === "battle" && !lastFight || phase === "story") ? <Story /> : tale && phase === "done" ? <StoryEnd /> : phase === "battle" || phase === "rest" ? <Battle /> : phase === "done" ? (endless ? <EndlessResults /> : <Results />) : phase ? <Lobby /> : screen === "setup" ? <Setup /> : screen === "practice" ? <Practice /> : <Title />}</div>
     {phase && !online && <div className="lost" role="alert">Connection lost. Reconnecting</div>}
     <div className={"toasts" + (phase === "battle" || phase === "story" ? " slim" : "")} role="status">{(phase === "battle" || phase === "story" ? toasts.slice(-1) : toasts).map(t => <div key={t.id} className={"box toast " + t.tone}><Sprite id={t.art} /><div><b>{t.title}</b>{t.text && <><br />{t.text}</>}</div></div>)}</div><Modals /></>;

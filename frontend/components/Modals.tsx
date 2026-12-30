@@ -5,7 +5,6 @@ import { send } from "@/lib/socket";
 import { SFX } from "@/lib/fx";
 import { RULES } from "@/lib/tips";
 import { Sprite } from "./Bits";
-import { Board } from "./Board";
 type Opt = [string, (() => void | boolean)?];
 function Modal({ title, children, opts }: { title: string; children?: ReactNode; opts: Opt[] }) {
   const go = useGo(), ref = useRef<HTMLDivElement>(null);
@@ -32,13 +31,12 @@ function Merchant() {
     <div className="wares">{items.map(i => <div key={i.id}><Sprite id={i.id} /><p><b>{i.name}</b>, {i.cost} gold<br />{i.desc}</p></div>)}</div></Modal>;
 }
 export function Modals() {
-  const kind = useApp(s => s.ui.modal), level = useApp(s => s.game.match?.level ?? s.ui.level), sound = useApp(s => s.ui.sound), go = useGo(), mode = useApp(s => s.game.match?.mode ?? s.ui.mode), bossy = mode !== "duel", tale = mode === "story", rules = RULES[mode], swap = (modal: "rules" | "merchant" | "forfeit") => () => { go(U.set({ modal })); return false; };
+  const kind = useApp(s => s.ui.modal), sound = useApp(s => s.ui.sound), song = useApp(s => s.ui.music), go = useGo(), mode = useApp(s => s.game.match?.mode ?? s.ui.mode), bossy = mode !== "duel", tale = mode === "story", rules = RULES[mode], swap = (modal: "rules" | "merchant" | "forfeit") => () => { go(U.set({ modal })); return false; };
   switch (kind) {
     case "rules": return <Modal key="r" title={rules.title} opts={[["Got it"]]}><Rules of={rules} /></Modal>;
-    case "board": return <Modal key="b" title="Endless top 10" opts={[["Close"]]}><Board start={level} /></Modal>;
     case "join": return <Join key="j" />;
     case "merchant": return <Merchant key="m" />;
-    case "pause": return <Modal key="p" title={tale ? "Story menu" : "Battle menu"} opts={[[tale ? "Back to the story" : "Keep fighting"], [rules.title, swap("rules")], ...(bossy ? [] : [["What the items do", swap("merchant")] as Opt]), [`Sound: ${sound ? "on" : "off"}`, () => { go(U.set({ sound: !sound })); return false; }], [tale ? "Leave the story" : bossy ? "Leave the fight" : "Forfeit match", swap("forfeit")]]}><p>{tale ? "Nothing happens without you, except for votes that your friends finish." : "The clock keeps running while this is open."}</p></Modal>;
+    case "pause": return <Modal key="p" title={tale ? "Story menu" : "Battle menu"} opts={[[tale ? "Back to the story" : "Keep fighting"], [rules.title, swap("rules")], ...(bossy ? [] : [["What the items do", swap("merchant")] as Opt]), [`Music: ${song ? "on" : "off"}`, () => { go(U.set({ music: !song })); return false; }], [`Sounds: ${sound ? "on" : "off"}`, () => { go(U.set({ sound: !sound })); return false; }], [tale ? "Leave the story" : bossy ? "Leave the fight" : "Forfeit match", swap("forfeit")]]}><p>{tale ? "Nothing happens without you, except for votes that your friends finish." : "The clock keeps running while this is open."}</p></Modal>;
     case "forfeit": return <Modal key="f" title={tale ? "Leave the story?" : bossy ? "Leave the fight?" : "Forfeit this match?"} opts={[[tale ? "Stay" : "Keep fighting"], [bossy ? "Leave" : "Forfeit", () => { send(bossy ? "leave" : "forfeit"); }]]}><p>{bossy ? (tale ? "Your friends go on without you. Alone, the run ends here." : "Your friends fight on without you.") : "Your rival wins right away."}</p></Modal>;
     case "leave": return <Modal key="l" title="Leave this room?" opts={[["Stay"], ["Leave room", () => { send("leave"); }]]} />;
     default: return null;
