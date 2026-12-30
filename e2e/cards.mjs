@@ -2,7 +2,7 @@
 import { launch, player, ok, finish, host, join, strike, SHOTS } from "./lib.mjs";
 const [w, h] = (process.env.SIZE ?? "1360x860").split("x").map(Number), b = await launch(), a = await player(b, "Ann", { width: w, height: h }), c = await player(b, "Ben"), shot = n => a.screenshot({ path: `${SHOTS}/cards-${w}-${n}.png` });
 for (const p of [a, c]) await p.addInitScript(() => sessionStorage.setItem("choose", "1"));
-const room = await host(a, { mode: "endless", level: "easy", hero: "Thief" }); ok("the class shows its stats", /Dodge 30%/.test(await a.textContent(".tier[aria-checked=true]"))); await a.waitForTimeout(200); await shot("camp"); await join(c, room, "Warrior", true); await a.click("#ready:not(:disabled)");
+const room = await host(a, { mode: "endless", level: "easy", hero: "Thief", name: "E2E Ann" }); ok("the class shows its stats", /Dodge 30%/.test(await a.textContent(".tier[aria-checked=true]"))); await a.waitForTimeout(200); await shot("camp"); await join(c, room, "Warrior", true); await a.click("#ready:not(:disabled)");
 for (const p of [a, c]) await p.waitForSelector(".draft .card"); await a.waitForTimeout(700); ok("three cards each", await a.locator(".card").count() === 3 && await c.locator(".card").count() === 3); await shot("first");
 ok("no scrolling", await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth && (innerWidth < 701 || document.documentElement.scrollHeight <= innerHeight + 1)), await a.evaluate(() => document.documentElement.scrollHeight + " of " + innerHeight));
 const names = await a.locator(".card strong").allTextContents(); await a.reload(); await a.waitForSelector(".card"); ok("a refresh keeps the offer", (await a.locator(".card strong").allTextContents()).join() === names.join(), names.join(", "));
