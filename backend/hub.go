@@ -415,7 +415,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}()
-	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "skins": skins, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
+	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "skins": skins, "endless": true, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
 	tokens, last := 40.0, time.Now()
 	for {
 		_, b, err := ws.Read(ctx)

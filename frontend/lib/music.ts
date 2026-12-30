@@ -21,6 +21,7 @@ export type TuneId = keyof typeof TUNES;
 /** How each boss sounds. */
 const SOUND: [TuneId, string][] = [["playful", "gloop honey rollo chompers prism moonwing jack snaggle"], ["grim", "oneye brassbull skullkeep greyfang warden mossback hungry"], ["eerie", "peeper lumi gritwing noggin dutch frostine masks hollow longworm"], ["grand", "maestro mantis idol mogul brine twins demonking"], ["wild", "grumble shard rosamaw weaver ember"]];
 export const soundOf = (boss: string): TuneId => SOUND.find(([, l]) => l.split(" ").includes(boss))?.[0] ?? "grim";
+const GO = ["pointerdown", "pointerup", "click", "keydown"]; // a touch only counts once the finger is up
 const LEVEL = .045, AHEAD = .3;
 let on = true, want: TuneId | "" = "", fast = false, now: { id: TuneId; out: GainNode; step: number; at: number } | null = null, hiss: AudioBuffer | undefined;
 const num = (c: string) => parseInt(c, 15), hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -55,8 +56,8 @@ function tick() {
 /** Browsers only allow sound after a click or a key, so the first one starts the music. */
 export function startMusic() {
   const wake = () => { const a = audio(); if (a && a.state !== "running") void a.resume(); };
-  addEventListener("pointerdown", wake); addEventListener("keydown", wake); const timer = setInterval(tick, 60);
-  return () => { removeEventListener("pointerdown", wake); removeEventListener("keydown", wake); clearInterval(timer); };
+  GO.forEach(k => addEventListener(k, wake)); const timer = setInterval(tick, 60);
+  return () => { GO.forEach(k => removeEventListener(k, wake)); clearInterval(timer); };
 }
 export const setMusic = (v: boolean) => { on = v; };
 /** Picks the tune. hurry plays it faster, for the end of a fight. */

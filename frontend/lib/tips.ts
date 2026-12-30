@@ -56,6 +56,7 @@ export const RULES: Record<Mode, { title: string; lines: string[] }> = {
     "The party heals half between bosses, and fallen heroes wake up with less HP.",
     "A wrong result or an error costs no HP, only time.",
     "Fight alone or with up to two friends. Bosses get more HP for each friend.",
+    "The wizard's delay gets shorter with every boss, from 60% of the timer down to 15%.",
   ] },
   story: { title: "How the story works", lines: [
     "Your main quest is to reach the Demon King and beat him. It takes four days to get there.",

@@ -32,7 +32,7 @@ var classes = []Class{
 	{"warrior", "Warrior", 210, "Heavy blade", "Every clear hits the boss 40% harder."},
 	{"bishop", "Bishop", 180, "Healing hymn", "Every clear heals the party for 45 HP and raises one fallen ally."},
 	{"shieldbearer", "Shieldbearer", 270, "Shield wall", "Every clear gives the party a 22 HP shield."},
-	{"wizard", "Wizard", 200, "Frost hex", "Every clear delays the boss's next attack by 60% of its timer."},
+	{"wizard", "Wizard", 200, "Frost hex", "Every clear delays the boss's next attack by up to 60% of its timer."},
 	{"thief", "Thief", 190, "Quick hands", "Dodges every third boss attack. One clear in four strikes twice."},
 }
 

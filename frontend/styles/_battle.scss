@@ -64,7 +64,7 @@
 .floor { display: flex; align-items: center; gap: 12px; > b { font: 400 13px/1 $big; color: $cream; white-space: nowrap; @include outline(2px); } }
 .looks { margin-top: 14px; }
 .board { display: grid; gap: 12px; margin-top: 10px; table { width: 100%; } .who { display: flex; align-items: center; gap: 6px; .sprite { width: 32px; height: 32px; flex: none; } } .mine td { background: $gold; color: $ink; } }
-@include narrow { .board { .last { display: none; } td, th { padding: 6px; } } }
+@include narrow { .board { td, th { padding: 6px; } } }
 .pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; button:disabled { opacity: .45; } .tab { min-width: 44px; } }
 .board { th, td { padding: 6px 12px; } .who { white-space: normal; > span { min-width: 9ch; overflow-wrap: break-word; } } }
 .board .tab[aria-pressed="true"] { background: $ink; color: $gold; }

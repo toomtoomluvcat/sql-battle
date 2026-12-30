@@ -1,8 +1,10 @@
 /* Layout at desktop, laptop and phone sizes: nothing cut off, no sideways scroll, and a solo duel start. */
 import { launch, player, ok, finish, host, SHOTS, URL_ } from "./lib.mjs";
 const b = await launch();
-for (const [w, h] of [[1905, 950], [1280, 720], [390, 844]]) { const p = await player(b, "Front"); await p.setViewportSize({ width: w, height: h }); await p.goto(URL_); await p.waitForSelector(".scores tbody tr:nth-child(10)"); await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/front${w}.png`, fullPage: w < 600 });
+for (const [w, h] of [[1905, 950], [1280, 720], [1366, 640], [1024, 768], [390, 844]]) { const p = await player(b, "Front"); await p.setViewportSize({ width: w, height: h }); await p.goto(URL_); await p.waitForSelector(".scores tbody tr:nth-child(10)"); await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/front${w}.png`, fullPage: w < 600 });
   ok(`${w}x${h} the front page shows ten places`, await p.locator(".scores tbody tr").count() === 10); ok(`${w}x${h} the front page fits`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && (innerWidth < 900 || document.documentElement.scrollHeight <= innerHeight && document.querySelector(".front").getBoundingClientRect().bottom < innerHeight))); await p.close(); }
+await Promise.all(["duel", "endless", "story"].flatMap(mode => [[1366, 640], [1024, 768], [1280, 720]].map(async ([w, h]) => { const p = await player(b, "Camp"); await p.setViewportSize({ width: w, height: h }); await host(p, { mode }); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/camp-${mode}${w}.png` });
+  const m = await p.evaluate(() => ({ page: document.documentElement.scrollHeight - innerHeight, btn: Math.round(innerHeight - document.querySelector("#ready").getBoundingClientRect().bottom) })); ok(`${mode} ${w}x${h} camp fits one screen`, m.page <= 0 && m.btn > 0, JSON.stringify(m)); await p.close(); })));
 await Promise.all([[1360, 860], [1280, 720], [390, 844]].flatMap(([w, h]) => ["duel", "endless"].map(async mode => {
   const p = await player(b, `${mode}${w}`), tag = `${mode} ${w}x${h}`, phone = w < 600; await p.setViewportSize({ width: w, height: h });
   await host(p, { mode, level: "medium", hero: mode === "endless" ? "Thief" : "Wizard" }); const wide = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
