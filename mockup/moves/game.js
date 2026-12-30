@@ -75,13 +75,52 @@ const wide = (r        ) => r.length > 8 ? r : r + [...r].reverse().join("");
 function draw(c     , art          , x        , y        , s        , flash = false) {
   art.forEach((r, j) => [...wide(r)].forEach((ch, i) => { if (ch !== ".") { c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(x + i * s, y + j * s, s, s); } }));
 }
-/** A second look is saved as the character's id plus a 2, such as wizard2. */
-const baseOf = (id        ) => id.replace(/2$/, "");
-const hasSkin = (id        ) => !!ART[baseOf(id) + "2"];
+/** A skin is saved as the character's id plus a number, such as wizard2. See skins.ts. */
+const baseOf = (id        ) => id.replace(/\d+$/, "");
 /** The characters people can play. Everyone else is met in the story. */
 const HEROES                     = [["warrior", "Warrior"], ["bishop", "Bishop"], ["shieldbearer", "Shieldbearer"], ["wizard", "Wizard"], ["thief", "Thief"]];
 
-return { PAL, ART, ICON, wide, draw, baseOf, hasSkin, HEROES };
+return { PAL, ART, ICON, wide, draw, baseOf, HEROES };
+})();
+G.skins = (() => {
+/** Every look a player can wear. This is the only file of the website to change for a new skin, next to its drawing in ART (sprites.ts).
+ *
+ *  To add a skin:
+ *  1. Draw it in ART. Its id is the class plus a number: warrior3, thief2. New colours go into PAL.
+ *  2. Give it a line below. The type tells what it needs, and its fighting style brings all the ANIMATIONS along.
+ *  3. Add the id to `skins` in backend/raid.go, so the server accepts it.
+ *  4. Run `node e2e/skins.mjs`: it plays every animation of every look and says what is missing. `node mockup/moves/make.mjs` updates the preview page. */
+                                                                             
+                    
+                                                    
+                                                                                                                
+                                                                                         
+                                                                                                                             
+                                                                                                                                    
+                                                                                                              
+                                                 
+                                                
+                                                                             
+                                                             
+  
+const LOOKS                       = {
+  warrior: { label: "Classic", kind: "slash", tool: "sword", arm: "m" },
+  warrior2: { label: "Second skin", kind: "slash", tool: "sword", arm: "N" },
+  shieldbearer: { label: "Classic", kind: "bash", arm: "m" },
+  shieldbearer2: { label: "Second skin", kind: "thrust", held: 13, arm: "H", neck: 7 },
+  thief: { label: "Classic", kind: "dash", tool: "dagger", arm: "d" },
+  wizard: { label: "Classic", kind: "bolt", tool: "staff", arm: "u", col: ["#ffffff", "#93c4f0", "#2c56c4"], robe: true, wave: 14 },
+  wizard2: { label: "Second skin", kind: "bolt", held: 12, arm: "w", col: ["#ffffff", "#ff9aa8", "#c2383f"], bolts: 3, robe: true, wave: 14 },
+  bishop: { label: "Classic", kind: "prayer", tool: "cross", arm: "w", col: ["#ffffff", "#fff0b0", "#ffd166"], robe: true },
+  bishop2: { label: "Second skin", kind: "prayer", tool: "cross", arm: "A", col: ["#ffffff", "#e2f5b8", "#8fb36b"], robe: true, neck: 8, wave: 14 },
+};
+/** What every look has to be able to do. A new entry here fails to compile until moves.ts knows how to play it. */
+const ANIMATIONS = ["attack", "hit", "dodge", "fall", "hurt", "weak", "own", "look", "stretch", "think", "wave", "cheer", "sit", "sleep"]         ;
+                                                    
+/** One number out of every look that has it, as { id: number }. */
+const each = (k                          )                         => Object.fromEntries(Object.entries(LOOKS).flatMap(([id, l]) => l[k] === undefined ? [] : [[id, l[k]]]));
+
+return { LOOKS, ANIMATIONS, each };
 })();
 G.bosses = (() => {
 const { PAL } = G.sprites;
@@ -162,19 +201,20 @@ function bossArt(id        , f = 0, shut = false)                       {
 return { MOODS, NEW_BOSSES, bossArt };
 })();
 G.idle = (() => {
+const { each } = G.skins;
 const { ART, PAL, wide,          } = G.sprites;
 const { bossArt } = G.bosses;
 /** Idle animation for everyone. The four poses are rest, stretch, lean and squash, and feet stay on the ground.
  *  Endless bosses draw their own poses in bosses.ts. The older 16 by 16 drawings are bent here, row by row. */
 const W = 20, H = 19, OX = 2, OY = 3; // room around a 16 by 16 drawing
 /** Rows that make up the head, for drawings where it does not end at row 8. */
-const HEAD                         = { snaggle: 9, mossback: 8, ember: 9, dragon: 9, dragonking: 9, kraken: 9, orc: 9, golem: 7, bandit: 9, cook: 9, trickster: 9, scholar: 9, shieldbearer2: 7, bishop2: 8, king: 8 };
+const HEAD                         = { ...each("neck"), snaggle: 9, mossback: 8, ember: 9, dragon: 9, dragonking: 9, kraken: 9, orc: 9, golem: 7, bandit: 9, cook: 9, trickster: 9, scholar: 9, king: 8 };
 /** Wings, horns and claws on the outside flap: columns counted from the edge, first and last row. */
 const FLAP                                           = { ember: [4, 0, 9], dragon: [4, 1, 8], dragonking: [4, 0, 8], demon: [3, 0, 3], demonking: [3, 0, 4], guardian: [3, 0, 4], goblin: [2, 4, 6], cook: [2, 4, 6], elf: [2, 5, 7], darkelf: [2, 5, 7], orc: [2, 4, 6], trickster: [3, 0, 2], druid: [5, 0, 1], princess: [2, 9, 12], mogul: [2, 5, 7], snaggle: [2, 4, 7] };
 /** Loose cloth or limbs below this row wave from side to side. */
-const WAVE                         = { kraken: 10, courtesan: 14, princess: 14, necromancer: 14, druid: 14, king: 14, demonking: 13, hollow: 14, wizard: 14, scholar: 14, wizard2: 14, narrator: 14, bishop2: 14 };
+const WAVE                         = { ...each("wave"), kraken: 10, courtesan: 14, princess: 14, necromancer: 14, druid: 14, king: 14, demonking: 13, hollow: 14, scholar: 14, narrator: 14 };
 /** Things held upright, from this column on. They rise and fall as one piece. */
-const HELD                         = { wizard2: 12, shieldbearer2: 13 };
+const HELD = each("held");
                        
 const blank = ()       => Array.from({ length: H }, () => Array(W).fill("."));
 /** Eyes are dark dots with the same skin on both sides, or a glowing dot in a dark visor. */

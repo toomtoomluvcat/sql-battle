@@ -73,8 +73,7 @@ export const wide = (r: string) => r.length > 8 ? r : r + [...r].reverse().join(
 export function draw(c: Ctx, art: string[], x: number, y: number, s: number, flash = false) {
   art.forEach((r, j) => [...wide(r)].forEach((ch, i) => { if (ch !== ".") { c.fillStyle = flash ? "#fff" : PAL[ch]; c.fillRect(x + i * s, y + j * s, s, s); } }));
 }
-/** A second look is saved as the character's id plus a 2, such as wizard2. */
-export const baseOf = (id: string) => id.replace(/2$/, "");
-export const hasSkin = (id: string) => !!ART[baseOf(id) + "2"];
+/** A skin is saved as the character's id plus a number, such as wizard2. See skins.ts. */
+export const baseOf = (id: string) => id.replace(/\d+$/, "");
 /** The characters people can play. Everyone else is met in the story. */
 export const HEROES: [string, string][] = [["warrior", "Warrior"], ["bishop", "Bishop"], ["shieldbearer", "Shieldbearer"], ["wizard", "Wizard"], ["thief", "Thief"]];

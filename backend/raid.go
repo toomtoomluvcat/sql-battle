@@ -68,11 +68,11 @@ func classBy(id string) Class {
 	return classes[0]
 }
 
-// skins are second looks. Each one is the character's id plus a 2, and changes nothing but the drawing.
+// skins are second looks. Each one is the character's id plus a number, and changes nothing but the drawing. frontend/lib/skins.ts says how to add one.
 var skins = []string{"warrior2", "bishop2", "shieldbearer2", "wizard2"}
 
 func okLook(a string) bool        { return slices.Contains(avatars, a) || slices.Contains(skins, a) }
-func baseOf(avatar string) string { return strings.TrimSuffix(avatar, "2") }
+func baseOf(avatar string) string { return strings.TrimRight(avatar, "0123456789") }
 
 // lookOf returns the look a player asked for, if it belongs to their class.
 func lookOf(class, want string) string {

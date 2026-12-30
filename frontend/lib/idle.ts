@@ -1,16 +1,17 @@
+import { each } from "./skins";
 import { ART, PAL, wide, type Ctx } from "./sprites";
 import { bossArt } from "./bosses";
 /** Idle animation for everyone. The four poses are rest, stretch, lean and squash, and feet stay on the ground.
  *  Endless bosses draw their own poses in bosses.ts. The older 16 by 16 drawings are bent here, row by row. */
 const W = 20, H = 19, OX = 2, OY = 3; // room around a 16 by 16 drawing
 /** Rows that make up the head, for drawings where it does not end at row 8. */
-const HEAD: Record<string, number> = { snaggle: 9, mossback: 8, ember: 9, dragon: 9, dragonking: 9, kraken: 9, orc: 9, golem: 7, bandit: 9, cook: 9, trickster: 9, scholar: 9, shieldbearer2: 7, bishop2: 8, king: 8 };
+const HEAD: Record<string, number> = { ...each("neck"), snaggle: 9, mossback: 8, ember: 9, dragon: 9, dragonking: 9, kraken: 9, orc: 9, golem: 7, bandit: 9, cook: 9, trickster: 9, scholar: 9, king: 8 };
 /** Wings, horns and claws on the outside flap: columns counted from the edge, first and last row. */
 const FLAP: Record<string, [number, number, number]> = { ember: [4, 0, 9], dragon: [4, 1, 8], dragonking: [4, 0, 8], demon: [3, 0, 3], demonking: [3, 0, 4], guardian: [3, 0, 4], goblin: [2, 4, 6], cook: [2, 4, 6], elf: [2, 5, 7], darkelf: [2, 5, 7], orc: [2, 4, 6], trickster: [3, 0, 2], druid: [5, 0, 1], princess: [2, 9, 12], mogul: [2, 5, 7], snaggle: [2, 4, 7] };
 /** Loose cloth or limbs below this row wave from side to side. */
-const WAVE: Record<string, number> = { kraken: 10, courtesan: 14, princess: 14, necromancer: 14, druid: 14, king: 14, demonking: 13, hollow: 14, wizard: 14, scholar: 14, wizard2: 14, narrator: 14, bishop2: 14 };
+const WAVE: Record<string, number> = { ...each("wave"), kraken: 10, courtesan: 14, princess: 14, necromancer: 14, druid: 14, king: 14, demonking: 13, hollow: 14, scholar: 14, narrator: 14 };
 /** Things held upright, from this column on. They rise and fall as one piece. */
-const HELD: Record<string, number> = { wizard2: 12, shieldbearer2: 13 };
+const HELD = each("held");
 type Grid = string[][];
 const blank = (): Grid => Array.from({ length: H }, () => Array(W).fill("."));
 /** Eyes are dark dots with the same skin on both sides, or a glowing dot in a dark visor. */
