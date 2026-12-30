@@ -251,7 +251,7 @@ func (h *Hub) handle(c *Client, m inbound) {
 							p.conn.stop()
 						}
 						p.conn, c.room, c.p = c, r, p
-						if r.Phase != "lobby" && r.Phase != "story" {
+						if r.Phase != "lobby" && r.Phase != "story" && (r.Mode != "endless" || p.hero.quest.Slug != "") {
 							c.send(r.questMsg(p))
 							p.sendRuns()
 						}
@@ -307,6 +307,12 @@ func (h *Hub) handle(c *Client, m inbound) {
 		} else if okLook(m.Avatar) {
 			p.Avatar = m.Avatar
 		}
+	case "card":
+		r.pickCard(p, m.Q, now)
+	case "redraw":
+		r.redraw(p)
+	case "choose":
+		r.aim(p, m.Q)
 	case "vote":
 		if r.Mode == "story" && r.playing() {
 			if s := r.vote(p, m.Step, m.Q, now); s != "" {
@@ -415,7 +421,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}()
-	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "skins": skins, "endless": true, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
+	c.send(map[string]any{"t": "hello", "items": items, "bosses": bosses, "classes": classes, "skins": skins, "endless": true, "deck": deck, "now": ms(time.Now()), "ping": true, "story": storyIntro()})
 	tokens, last := 40.0, time.Now()
 	for {
 		_, b, err := ws.Read(ctx)

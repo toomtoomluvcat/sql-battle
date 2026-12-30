@@ -1,4 +1,4 @@
-/* The roguelike cards of endless mode: one table for the page, the simulation and, later, the game.
+/* The roguelike cards of endless mode: the table of the design page and its simulation. The game plays by backend/data/cards.json.
    e holds the numbers of one copy; more copies add up. Words in {} are taken from e, so the text can never disagree with the rules. A * after a number means magic makes it stronger. */
 const RARITY = { common: { name: "Common", w: 60 }, rare: { name: "Rare", w: 28 }, epic: { name: "Epic", w: 10 }, legendary: { name: "Legendary", w: 2 } };
 /** attack: damage of an easy clear in %. dodge: chance in %. luck: better cards. magic: strength of skills and of every number with a star, in %. */

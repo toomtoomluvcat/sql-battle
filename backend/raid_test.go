@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math/rand/v2"
 	"testing"
 	"time"
 )
@@ -11,6 +10,7 @@ func party(level string, cls ...string) *Room {
 	for _, c := range cls {
 		r.players = append(r.players, &Player{Token: c, Name: c, Class: c, Avatar: c, ready: true, conn: fakeConn()})
 	}
+	r.raid.bare = true
 	r.begin(t0.Add(-countdown))
 	r.raid.foe = Boss{ID: "dummy", Name: "Dummy", HP: 200, Hit: 14, Every: 22} // round numbers for the sums below
 	r.raid.bossMax = int(200*partyHP[len(cls)] + .5)
@@ -19,10 +19,18 @@ func party(level string, cls ...string) *Room {
 	return r
 }
 
+// never turns luck off: no dodges, no double strikes.
+func never() func() {
+	old := roll
+	roll = func(float64) bool { return false }
+	return func() { roll = old }
+}
+
 var good, wrong, typo = Verdict{Kind: "correct"}, Verdict{Kind: "wrong"}, Verdict{Kind: "error"}
 
 // Clock starts in 2027 so settleRaid uses the test's time.
 func TestFightRules(t *testing.T) {
+	defer never()()
 	r := party("mixed", "warrior")
 	a := r.players[0]
 	first := a.hero.quest.Slug
@@ -53,8 +61,7 @@ func TestFightRules(t *testing.T) {
 	}
 }
 func TestClassSkills(t *testing.T) {
-	thiefTwice = func(float64) bool { return true }
-	defer func() { thiefTwice = func(float64) bool { return rand.IntN(4) == 0 } }()
+	defer never()()
 	r := party("mixed", "bishop", "shieldbearer", "wizard")
 	b, s, w := r.players[0], r.players[1], r.players[2]
 	if r.raid.bossMax != 540 {
@@ -71,7 +78,7 @@ func TestClassSkills(t *testing.T) {
 	}
 	n := r.raid.nextHit
 	r.settle(w, 0, good, at(3))
-	if r.raid.nextHit.Sub(n) != time.Duration(float64(r.pace())*wizardDelay) {
+	if r.raid.nextHit.Sub(n) != time.Duration(float64(r.pace())*.6) {
 		t.Fatal("wizard")
 	}
 	r.tick(r.raid.nextHit)
@@ -80,10 +87,12 @@ func TestClassSkills(t *testing.T) {
 	}
 	r = party("mixed", "thief")
 	p := r.players[0]
-	for i, want := range []int{176, 162, 162, 148} {
-		if r.tick(r.raid.nextHit); p.hero.hp != want {
-			t.Fatal("dodges every third attack", i, p.hero.hp)
-		}
+	if r.tick(r.raid.nextHit); p.hero.hp != 176 {
+		t.Fatal(p.hero.hp)
+	}
+	roll = func(chance float64) bool { return chance >= 25 } // the thief dodges 30% and strikes twice in 25%
+	if r.tick(r.raid.nextHit); p.hero.hp != 176 {
+		t.Fatal("dodge", p.hero.hp)
 	}
 	r.settle(p, 0, good, at(3))
 	if r.Phase != "rest" {
@@ -91,6 +100,7 @@ func TestClassSkills(t *testing.T) {
 	}
 }
 func TestWipeAndLeave(t *testing.T) {
+	defer never()()
 	r := party("mixed", "warrior", "thief")
 	a, b := r.players[0], r.players[1]
 	r.remove(b)

@@ -8,7 +8,7 @@ import { MOODS, bossArt } from "@/lib/bosses";
 import type { Boss, Quest, Table } from "@/lib/types";
 import { THEMES, placeOf } from "@/lib/themes";
 import { logLine } from "@/lib/battleLog";
-import { bossTip } from "@/lib/tips";
+import { Cards, CardText } from "./Cards";
 import { boonText } from "@/lib/boons";
 import { spriteOf } from "@/lib/looks";
 import { Idle, Sprite, Tip, clock, left, useNow } from "./Bits";
@@ -67,17 +67,14 @@ function Logs() {
   if (!l.length) return <div className="empty">Nothing has happened yet</div>;
   return <ol className="logs" aria-label="Battle log, newest first">{l.map((x, i) => <li key={l.length - i} className={x.line!.tone}><time>{clock(Math.max(0, Math.floor((x.at - start) / 1000)))}</time><span>{x.line!.text}</span></li>)}</ol>;
 }
+/** Your skill, and the cards you took. Point at a card to read it. */
 function Skill() {
-  const m = useApp(s => s.game.match)!, classes = useApp(s => s.game.classes), me = m.players[m.seat], c = classes.find(x => x.id === me.class);
-  return <div className="belt"><Sprite id={me.avatar || me.class} className="big" /><p className="tip"><b>{c?.name}: {c?.skill}</b> {c?.desc}{m.story?.buff.skill ? ` Your friends make this skill ${m.story.buff.skill}% stronger.` : ""}</p></div>;
+  const m = useApp(s => s.game.match)!, classes = useApp(s => s.game.classes), deck = useApp(s => s.game.deck), [tip, setTip] = useState(""), me = m.players[m.seat], c = classes.find(x => x.id === me.class), card = deck.cards.find(x => x.id === tip && me.cards?.[x.id]);
+  return <div className="belt"><Sprite id={me.avatar || me.class} className="big" /><Cards hand={me} tip={setTip} /><p className="tip">{card ? <><b>{card.name}:</b> <CardText card={card} magic={me.magic} /></> : <><b>{c?.name}: {c?.skill}</b> {m.mode === "endless" ? c?.text ?? c?.desc : c?.desc}{m.story?.buff.skill ? ` Your friends make this skill ${m.story.buff.skill}% stronger.` : ""}</>}</p></div>;
 }
 function Buffs() {
   const tale = useApp(s => s.game.tale), helped = useApp(s => s.game.match!.story!.helped);
   return <ul className="buffs" aria-label="Buffs from your friends">{helped.filter(n => tale?.boons[n]?.fx.some(f => /^(power|skill|guard|slow|weaken)/.test(f))).map(n => <li key={n} title={`${tale?.boons[n]?.name}: ${boonText(tale, n)}`}><Sprite id={spriteOf(n)} /><span>{boonText(tale, n)}</span></li>)}</ul>;
-}
-function Rest({ now }: { now: number }) {
-  const m = useApp(s => s.game.match)!, { boss: done, next } = m.raid; if (!done || !next) return null;
-  return <div className="veil"><div className="box modal" role="status"><header><h3>{done.name} is defeated</h3></header><div className="body rest"><Idle id={next.id} /><div><p>The party rests and heals half.</p><h3>Boss {m.raid.room + 2}: {next.name}</h3><p>{next.intro}</p><Tip mode="endless" extra={[bossTip(next.name, m.raid.pace * next.every / done.every, next.hit)]} /><p><b>The door opens in {left(m.raid.restUntil, now)}</b></p></div></div></div></div>;
 }
 export function Hud({ now, theme }: { now: number; theme: string }) {
   const m = useApp(s => s.game.match)!, items = useApp(s => s.game.items);
@@ -107,11 +104,11 @@ export function Battle() {
   const fogBox = <div className="empty fogged"><p>Fog covers this page.<br />It lifts in {left(me.fogUntil, now)} seconds.</p></div>;
   return <main className="battle" style={{ "--field": THEMES[place].field } as CSSProperties}>{bossy ? <BossHud /> : <Hud now={now} theme={place} />}
     <div className="bar">{tale ? <Buffs /> : bossy ? <div className="floor"><b>Boss {m.raid.room + 1}</b><ol className="rooms" aria-label="The last bosses you beat">{(m.raid.past ?? []).slice(-4).map(x => <li key={x} className="won"><Sprite id={x} /></li>)}{boss && m.phase !== "rest" && <li className="now" aria-current="step" aria-label={boss.name}><Sprite id={boss.id} /></li>}</ol></div> : <div className="tabs"><button className="step" aria-label="Previous quest" onClick={() => pick(q - 1)}>&lt;</button><div className="qtabs" role="tablist" aria-label="Quests">{quests.map((x, i) => <button key={x.slug} role="tab" aria-selected={i === q} aria-label={`Quest ${i + 1}, ${x.title}`} className={"tab" + (me.got[i] ? " done" : "")} onClick={() => pick(i)}>Q{i + 1}</button>)}</div><button className="step" aria-label="Next quest" onClick={() => pick(q + 1)}>&gt;</button></div>}
-      <button className={"btn" + (frozen ? " ice" : "")} id="run" title="Ctrl + Enter" disabled={!!got || frozen || fallen || m.me.busy} onClick={run}>{fallen ? "Fallen" : got ? "Cleared" : frozen ? `Frozen ${left(me.curseUntil, now)}s` : m.me.busy ? "Running" : "Run query"}</button>
+      <button className={"btn" + (frozen ? " ice" : "")} id="run" title="Ctrl + Enter" disabled={!!got || frozen || fallen || m.me.busy || m.phase !== "battle"} onClick={run}>{fallen ? "Fallen" : got ? "Cleared" : frozen ? `Frozen ${left(me.curseUntil, now)}s` : m.me.busy ? "Running" : "Run query"}</button>
       <button className="btn alt" onClick={() => go(U.set({ modal: "pause" }))}>Menu</button></div>
     <div className="lc" ref={lc} style={{ "--c": cols + "%" } as CSSProperties}>
       <section className="pane"><div className="ph" role="tablist" aria-label="Quest details">{([["desc", "Description"], ["data", "Data"], ["runs", "Runs"], ["logs", "Logs"]] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)}>{t}</button>)}</div>
-        <div className="pb">{view === "desc" ? <><div className="row between"><h3>{bossy ? "" : `${q + 1}. `}{quest.title}</h3><b>{got ? "Cleared" : ""}</b></div><div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span><p>{bossy ? <><b>{Math.round((quest.level === "medium" ? 150 : 100) * (me.class === "warrior" ? 1 + .4 * (1 + (m.story?.buff.skill ?? 0) / 100) : 1) * (1 + (m.story?.buff.power ?? 0) / 100))}</b> damage</> : got ? <b>+{got} points</b> : <><b>{worth}</b> points now{m.me.courage && ", +10% for courage"}{m.me.blessed && ", next miss is free"}</>}</p></div>
+        <div className="pb">{view === "desc" ? <><div className="row between"><h3>{bossy ? "" : `${q + 1}. `}{quest.title}</h3><b>{got ? "Cleared" : ""}</b></div><div className="row tags"><span>{quest.level === "easy" ? "Easy" : "Medium"}</span><span>{quest.skill}</span><p>{bossy ? <><b>{Math.round((quest.level === "medium" ? 150 : 100) * (m.mode === "endless" ? (me.attack ?? 100) / 100 : me.class === "warrior" ? 1 + .4 * (1 + (m.story?.buff.skill ?? 0) / 100) : 1) * (1 + (m.story?.buff.power ?? 0) / 100))}</b> damage</> : got ? <b>+{got} points</b> : <><b>{worth}</b> points now{m.me.courage && ", +10% for courage"}{m.me.blessed && ", next miss is free"}</>}</p></div>
           <Brief quest={quest} />
           {m.me.hints[q] && <p className="hint"><b>The oracle whispers:</b> {m.me.hints[q]}</p>}
           <Tables quest={quest} />
@@ -127,5 +124,5 @@ export function Battle() {
           <div className={"pb out" + (out === "res" && res && res.kind !== "correct" ? " bad" : "")} aria-live="polite">{out === "exp" ? (fog ? fogBox : <Grid t={quest.expected} />) :
             !res ? <div className="empty">Run your query to see the result</div> : <><h3>{({ correct: "Correct", wrong: "Wrong result", error: "Error", fault: "Not counted" } as Record<string, string>)[res.kind]}{res.delta !== 0 && `, ${res.delta > 0 ? "+" : ""}${res.delta}${bossy ? " damage" : ""}`}</h3>{res.message && <p className="msg">{res.message}</p>}
               {got > 0 && me.got.includes(0) && <button className="btn" onClick={() => pick(me.got.indexOf(0))}>Next quest</button>}{res.table && (fog ? fogBox : <Grid t={res.table} />)}</>}</div></section></div></div>
-    {bossy ? <Skill /> : <Belt now={now} />}{m.phase === "rest" && <Rest now={now} />}</main>;
+    {bossy ? <Skill /> : <Belt now={now} />}</main>;
 }

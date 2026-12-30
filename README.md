@@ -6,6 +6,7 @@ An 8-bit SQL game: duels, an endless boss mode for one to three players, a story
 - `frontend/`: Next.js, Redux and SCSS, exported as static files.
 - `frontend/lib/tips.ts`: all tips and rules text. Add a line to a list and it shows up in the game.
 - `backend/data/`: the quests (`quests.json`, `boss_quests.json`, `story_quests.json`), the bosses (`bosses.json`) and the story (`story.json`).
+- `backend/data/cards.json`: the cards and hero stats of endless mode. The server plays by it and sends it to the website, so a new number is changed in one place. `backend/cards.go` holds the rules, and `frontend/lib/cardart.ts` draws the pictures. A new card needs a line in the file, a picture, and a rule if it does something new. `go test -run Deck .` tells you what is missing.
 - `frontend/lib/bosses.ts`: the drawings of the endless bosses, made of moving parts. `frontend/lib/idle.ts` moves everyone else.
 - `frontend/lib/rooms.ts`: one room for every boss. `frontend/lib/music.ts`: original tunes, played by the browser (no sound files).
 - `frontend/lib/taunts.ts`: when the boss makes fun of you, and with which bubbles.
@@ -19,7 +20,7 @@ An 8-bit SQL game: duels, an endless boss mode for one to three players, a story
 Run locally: `cd frontend && npx next build`, `cd backend && go build -o sql-battle .`, then `scripts/run.sh` and open http://localhost:3100.
 Deploy: push to `main`. GitHub Actions tests it, puts the website on GitHub Pages and publishes a server build. The server checks for a new build every two minutes and installs it when no match is running.
 First install on a server: set `DEPLOY_HOST=user@server` in `.env` and run `scripts/deploy.sh`. On the server, set `UPDATE_REPO=owner/repo` and `ALLOW_ORIGIN=owner.github.io` in `~/sql-battle/.env`, then run it again. The repo variable `WS_URL` holds the public `wss://` address of the server.
-Test: `cd backend && set -a && . ../.env && set +a && go test .`, and `node duel.mjs`, `endless.mjs`, `music.mjs`, `moves.mjs`, `story.mjs`, `practice.mjs`, `layout.mjs`, `editor.mjs`, `skins.mjs`, `tidy.mjs` in `e2e/`.
+Test: `cd backend && set -a && . ../.env && set +a && go test .`, and `node duel.mjs`, `endless.mjs`, `cards.mjs`, `music.mjs`, `moves.mjs`, `story.mjs`, `practice.mjs`, `layout.mjs`, `editor.mjs`, `skins.mjs`, `tidy.mjs` in `e2e/`.
 `items.mjs` and `MODE=lost node endless.mjs` need a server started with `TEST_FAST=1`.
 
 Needs Go, Node.js and PostgreSQL (`initdb` and `pg_ctl`). The first start creates a private database in `.pg/` and passwords in `.env`; neither is committed.

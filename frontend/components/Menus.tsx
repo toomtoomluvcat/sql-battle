@@ -2,7 +2,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { U, useApp, useGo } from "@/store";
 import { LEVELS } from "@/lib/types";
-import { RULES, bossTip } from "@/lib/tips";
+import { RULES } from "@/lib/tips";
 import { THEMES } from "@/lib/themes";
 import { say, send } from "@/lib/socket";
 import { SFX, shots } from "@/lib/fx";
@@ -36,5 +36,5 @@ export function Lobby() {
     {tale ? <Tiers label="Character" value={baseOf(me.avatar)} locked={me.ready} pick={look} list={HEROES.map(([id, name]) => ({ id, art: id, name, text: `${classes.find(c => c.id === id)?.hp ?? 200} HP, good at ${Object.keys(stats ?? {}).find(k => stats![k].includes(id)) ?? "luck"}. ${classes.find(c => c.id === id)?.desc ?? ""}` }))} /> : endless ? <Classes value={me.class} locked={me.ready} pick={c => send("pick", { class: c })} /> : <div className="box gapless"><Heroes value={baseOf(me.avatar)} locked={me.ready} pick={look} /></div>}
     <div className="row gap">{host ? <button className="btn" id="ready" data-first disabled={waiting.length > 0} onClick={() => send("start")}>{waiting.length ? `Waiting for ${waiting.map(p => p.name).join(" and ")}` : tale ? "Begin the story" : alone ? "Start alone" : "Start battle"}</button> : <button className="btn" id="ready" data-first disabled={me.ready} onClick={() => send("ready")}>{me.ready ? "Waiting for the host" : "Ready"}</button>}
       <button className="btn alt" onClick={() => go(U.set({ modal: "rules" }))}>{RULES[m.mode].title}</button><button className="btn alt" onClick={() => go(U.set({ modal: "leave" }))}>Leave room</button><p className="lead">{host ? (alone ? "Share the code to invite friends, or start on your own." : "You are the host. Starting locks your character too.") : "Ready locks your character. The host starts the game."}</p></div></div><Scene className="foot" theme={theme} />
-    {m.phase === "count" && <div className="count" role="status"><div>{n > 3 ? <b>Get ready</b> : n > 0 ? n : "FIGHT"}<Tip mode={m.mode} extra={m.raid.boss ? [bossTip(m.raid.boss.name, m.raid.pace, m.raid.boss.hit)] : []} /></div></div>}</main>;
+    {m.phase === "count" && <div className="count" role="status"><div>{n > 3 ? <b>Get ready</b> : n > 0 ? n : "FIGHT"}<Tip mode={m.mode} /></div></div>}</main>;
 }

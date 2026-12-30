@@ -11,6 +11,7 @@ import (
 // Every floor is harder than the one before it. The party rests, but does not heal fully.
 const (
 	floorHP, floorHit, floorPace = .08, .07, .02   // added per floor
+	floorMore                    = .004            // times the floor squared: deep bosses keep up with the cards
 	fastest                      = .6              // the attack timer never gets shorter than this share
 	restHeal, wakeHeal           = .5, .4          // share of the HP that a rest gives back
 	tiring, leastDelay           = .02, .15        // the wizard's delay shrinks per floor, or a fast wizard would never be hit
@@ -18,12 +19,11 @@ const (
 	squireMedium                 = 5               // the first floor where a Squire meets medium quests
 )
 
-// delay is the share of the attack timer that a wizard adds with a clear.
-func (r *Room) delay() float64 {
-	if r.Mode == "endless" {
-		return max(leastDelay, wizardDelay-tiring*float64(r.raid.room))
+// lookAhead keeps a few bosses waiting, for the cards that show or choose them.
+func (r *Room) lookAhead() {
+	for len(r.raid.ahead) < aheadSize {
+		r.raid.ahead = append(r.raid.ahead, r.drawBoss())
 	}
-	return wizardDelay
 }
 
 // drawBoss takes the next boss from a shuffled bag, so nobody comes back before everyone had a turn.
@@ -31,7 +31,7 @@ func (r *Room) drawBoss() Boss {
 	if len(r.raid.bag) == 0 {
 		r.raid.bag = slices.Clone(bosses)
 		rand.Shuffle(len(r.raid.bag), func(a, b int) { r.raid.bag[a], r.raid.bag[b] = r.raid.bag[b], r.raid.bag[a] })
-		if last := len(r.raid.bag) - 1; r.raid.bag[last].ID == r.raid.foe.ID {
+		if last := len(r.raid.bag) - 1; len(r.raid.ahead) > 0 && r.raid.bag[last].ID == r.raid.ahead[len(r.raid.ahead)-1].ID {
 			r.raid.bag[0], r.raid.bag[last] = r.raid.bag[last], r.raid.bag[0]
 		}
 	}
@@ -44,34 +44,52 @@ func (r *Room) drawBoss() Boss {
 // grow makes a boss as strong as its floor, counted from 0.
 func grow(b Boss, floor int) Boss {
 	n := float64(floor)
-	b.HP = int(math.Round(float64(b.HP) * (1 + floorHP*n)))
-	b.Hit = int(math.Round(float64(b.Hit) * (1 + floorHit*n)))
+	b.HP = int(math.Round(float64(b.HP) * (1 + floorHP*n + floorMore*n*n)))
+	b.Hit = int(math.Round(float64(b.Hit) * (1 + floorHit*n + floorMore*n*n)))
 	b.Every = int(math.Round(float64(b.Every) * max(fastest, 1-floorPace*n)))
 	return b
 }
 func (r *Room) enterFloor(i int, start time.Time) {
 	r.raid.room = i
-	r.raid.foe = grow(r.raid.next, i)
-	r.raid.next = r.drawBoss()
+	r.raid.foe = grow(r.raid.ahead[0], i)
+	r.raid.ahead = r.raid.ahead[1:]
+	r.lookAhead()
 	r.raid.bossMax = int(math.Round(float64(r.raid.foe.HP)*partyHP[len(r.players)]/10) * 10)
-	r.raid.bossHP = r.raid.bossMax
-	r.raid.nextHit = start.Add(introFor + r.pace())
+	r.raid.bossHP = max(10, r.raid.bossMax-r.raid.carry)
+	r.raid.nextHit = start.Add(introFor + r.pace() + time.Duration(r.best("late")*float64(time.Second)))
+	r.raid.regenAt, r.raid.carry = start.Add(regenStep), 0
+	aegis := 0.0
+	for _, p := range r.active() {
+		aegis = max(aegis, p.spell("aegis"))
+	}
+	if r.raid.bare && i > 0 {
+		r.wake()
+	}
 	for _, p := range r.players {
 		h := &p.hero
 		if h.maxHP == 0 { // left the raid
 			continue
 		}
-		if h.shield = 0; h.hp <= 0 {
-			h.hp = int(float64(h.maxHP) * wakeHeal)
-		} else {
-			h.hp = min(h.maxHP, h.hp+int(float64(h.maxHP)*restHeal))
-		}
+		h.shield = min(int(deck.Cap["shield"]), round(p.spell("start")+aegis))
+		h.struck, h.pardoned = false, false
 		for _, q := range bossQuests { // a boss that returns asks its own quests again
 			if q.Boss == r.raid.foe.ID {
 				delete(h.seen, q.Slug)
 			}
 		}
 		r.nextQuest(p)
+	}
+}
+
+// wake is the rest after a boss: the fallen get up, and everyone else heals.
+func (r *Room) wake() {
+	for _, p := range r.active() {
+		h := &p.hero
+		if h.hp <= 0 {
+			h.hp = int(float64(h.maxHP) * wakeHeal)
+		} else {
+			h.hp = min(h.maxHP, h.hp+int(float64(h.maxHP)*min(1, restHeal+p.sum("rest")/100)))
+		}
 	}
 }
 
@@ -112,11 +130,10 @@ func (r *Room) nextWild(p *Player) {
 	r.give(p, pool[rand.IntN(len(pool))])
 }
 
-// bossView is what players may know about the boss in front of them and the next one.
-func (r *Room) bossView() (now, next *Boss) {
+// bossView is the boss in front of the party. What comes next is a secret, unless a card shows it.
+func (r *Room) bossView() *Boss {
 	if r.Mode != "endless" || r.raid.foe.ID == "" {
-		return
+		return nil
 	}
-	b, n := r.raid.foe, grow(r.raid.next, r.raid.room+1)
-	return &b, &n
+	return &r.raid.foe
 }

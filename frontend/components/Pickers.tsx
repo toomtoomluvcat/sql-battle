@@ -19,5 +19,5 @@ export function Tiers({ label, value, pick, next, locked = false, list }: { lock
 }
 export function Classes({ value, pick, locked }: { value: string; pick: (id: string) => void; locked: boolean }) {
   const classes = useApp(s => s.game.classes);
-  return <Tiers label="Class" value={value} pick={pick} locked={locked} list={classes.map(c => ({ id: c.id, art: c.id, name: c.name, text: `${c.hp} HP. ${c.desc}` }))} />;
+  return <Tiers label="Class" value={value} pick={pick} locked={locked} list={classes.map(c => ({ id: c.id, art: c.id, name: c.name, text: c.attack ? <><span className="stats">{([["HP", c.hp], ["Attack", `${c.attack}%`], ["Dodge", `${c.dodge}%`], ["Luck", c.luck], ["Magic", `${c.magic}%`]] as const).map(([k, v]) => <i key={k}>{k} <b>{v}</b></i>)}</span>{c.text}</> : `${c.hp} HP. ${c.desc}` }))} />;
 }

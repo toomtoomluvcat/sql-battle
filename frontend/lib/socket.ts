@@ -46,7 +46,7 @@ function handle(m: Msg) {
     case "gone": seat.set(null); d(G.gone()); if (waiting) { deliver(); break; } d(U.wipe()); d(U.set({ screen: "title", modal: null })); break;
     case "state": {
       const old = store.getState().game.match?.phase; d(G.match(m));
-      if (old && old !== m.phase) { if (m.phase === "rest") signal("flush"); d(U.set({ modal: null })); if (m.phase !== "battle") store.getState().ui.toasts.forEach(t => d(U.untoast(t.id))); if (m.phase === "done") { signal("flush"); if (m.mode === "endless") keepBest(m.level, m.raid.past?.length ?? 0); (m.winner === m.seat || m.raid.won || m.raid.past?.length ? SFX.good : SFX.foe)(); } }
+      if (old && old !== m.phase) { if (m.phase === "rest") signal("flush"); if (m.phase === "draft") SFX.open(); d(U.set({ modal: null })); if (m.phase !== "battle") store.getState().ui.toasts.forEach(t => d(U.untoast(t.id))); if (m.phase === "done") { signal("flush"); if (m.mode === "endless") keepBest(m.level, m.raid.past?.length ?? 0); (m.winner === m.seat || m.raid.won || m.raid.past?.length ? SFX.good : SFX.foe)(); } }
       break;
     }
     case "quests": if (store.getState().game.questRound !== m.round) d(U.wipe()); d(G.quests(m)); break;
@@ -64,6 +64,7 @@ function handle(m: Msg) {
     case "event": d(G.event(m)); event(m);
   }
 }
+const cardName = (id?: string) => store.getState().game.deck.cards.find(c => c.id === id)?.name ?? "";
 const n = (v?: number) => (v && v > 0 ? "+" : "") + (v ?? 0) + " points";
 function event(e: Ev) {
   const s = store.getState().game, me = e.seat === s.match?.seat, tone = me ? "me" : "foe", who = me ? "You" : e.name;
@@ -71,9 +72,12 @@ function event(e: Ev) {
   switch (e.kind) {
     case "strike": act(e.seat, "attack"); busy(); taunt("strike", 1); SFX.good(); if (me) burst(innerWidth * .7, innerHeight * .45, 30); pops.push({ n: e.delta ?? 0, big: !!e.first, t: performance.now() / 1000 + (/^(wizard|bishop)/.test(e.avatar) ? .95 : .68) }); break;
     case "bosshit": taunt("bosshit", .4); e.targets?.forEach(x => { shoot(9, x); act(x, "hit"); }); SFX.bad(); break;
+    case "spark": pops.push({ n: e.delta ?? 0, big: false, t: performance.now() / 1000 + .1 }); break;
+    case "rise": act(e.seat, "cheer"); SFX.open(); say(e.avatar, me ? "You rise again" : `${e.name} rises again`, cardName(e.card), tone); break;
+    case "spared": shoot(9, e.seat); act(e.seat, "dodge"); say(e.avatar, me ? "The boss spares you" : `The boss spares ${e.name}`, cardName(e.card), tone); break;
     case "failed": busy(); taunt("wrong"); if (me) SFX.bad(); break;
     case "storysolve": SFX.good(); burst(innerWidth * .5, innerHeight * .45, 30); say(e.avatar, `${who} solved ${e.quest}`, "", tone); break;
-    case "dodge": shoot(9, e.seat); act(e.seat, "dodge"); taunt("dodge", .2); say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "Quick hands", tone); break;
+    case "dodge": shoot(9, e.seat); act(e.seat, "dodge"); taunt("dodge", .2); say(e.avatar, me ? "You dodge the boss" : `${e.name} dodged the boss`, "", tone); break;
     case "down": act(e.seat, "fall"); taunt("down", .4); SFX.foe(); say(e.avatar, me ? "You have fallen" : `${e.name} has fallen`, "A bishop can raise them. Or you wake when the boss is beaten.", "foe"); break;
     case "raise": s.match?.players.forEach((p, i) => { if (p.name === e.who) act(i, "cheer"); }); taunt("raise", .4); SFX.open(); say(e.avatar, `${who} raised ${e.who}`, "Healing hymn", tone); break;
     case "bossdown": s.match?.players.forEach((_, i) => act(i, "cheer", 1.5)); feel("tear"); SFX.good(); break;

@@ -1,11 +1,11 @@
 import { configureStore, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
-import type { BoardRow, Boss, Class, Ev, Game, Item, Match, Mode, Quest, Result, Run, StoryIntro } from "@/lib/types";
+import type { BoardRow, Boss, Class, Deck, Ev, Game, Item, Match, Mode, Quest, Result, Run, StoryIntro } from "@/lib/types";
 
-const g0: Game = { board: {}, mine: 0, tale: null, skins: [], endless: false, online: false, items: [], bosses: [], classes: [], offset: 0, match: null, quests: [], questRound: 0, runs: [], last: [], answers: [], log: [], book: [], tries: {}, help: {}, solved: [] };
+const g0: Game = { deck: { rarity: [], cards: [] }, board: {}, mine: 0, tale: null, skins: [], endless: false, online: false, items: [], bosses: [], classes: [], offset: 0, match: null, quests: [], questRound: 0, runs: [], last: [], answers: [], log: [], book: [], tries: {}, help: {}, solved: [] };
 const game = createSlice({ name: "game", initialState: g0, reducers: {
   online: (s, a: PayloadAction<boolean>) => { s.online = a.payload; },
-  hello: (s, a: PayloadAction<{ items: Item[]; bosses: Boss[]; classes: Class[]; now: number; story?: StoryIntro; skins?: string[]; endless?: boolean }>) => { s.skins = a.payload.skins ?? []; s.endless = !!a.payload.endless; s.tale = a.payload.story ?? null; s.items = a.payload.items; s.bosses = a.payload.bosses; s.classes = a.payload.classes; s.offset = a.payload.now - Date.now(); },
+  hello: (s, a: PayloadAction<{ items: Item[]; bosses: Boss[]; classes: Class[]; now: number; story?: StoryIntro; skins?: string[]; endless?: boolean; deck?: Deck }>) => { s.deck = a.payload.deck ?? g0.deck; s.skins = a.payload.skins ?? []; s.endless = !!a.payload.endless; s.tale = a.payload.story ?? null; s.items = a.payload.items; s.bosses = a.payload.bosses; s.classes = a.payload.classes; s.offset = a.payload.now - Date.now(); },
   match: (s, a: PayloadAction<Match>) => { s.match = a.payload; s.offset = a.payload.now - Date.now(); },
   quests: (s, a: PayloadAction<{ round: number; quests: Quest[] }>) => { s.quests = a.payload.quests; s.questRound = a.payload.round; s.answers = []; },
   runs: (s, a: PayloadAction<{ runs: Game["runs"]; last: Game["last"] }>) => { s.runs = a.payload.runs; s.last = a.payload.last; },
@@ -17,7 +17,7 @@ const game = createSlice({ name: "game", initialState: g0, reducers: {
   solved: (s, a: PayloadAction<string[]>) => { s.solved = [...new Set([...s.solved, ...a.payload])]; },
   tried: (s, a: PayloadAction<{ slug: string; result: Result }>) => { s.tries[a.payload.slug] = a.payload.result; },
   help: (s, a: PayloadAction<{ slug: string; kind: "hint" | "solution"; text: string }>) => { s.help[a.payload.slug] = { ...s.help[a.payload.slug], [a.payload.kind]: a.payload.text }; },
-  gone: s => ({ ...g0, board: s.board, mine: s.mine, tale: s.tale, skins: s.skins, endless: s.endless, book: s.book, tries: s.tries, help: s.help, solved: s.solved, online: s.online, items: s.items, bosses: s.bosses, classes: s.classes, offset: s.offset }),
+  gone: s => ({ ...g0, deck: s.deck, board: s.board, mine: s.mine, tale: s.tale, skins: s.skins, endless: s.endless, book: s.book, tries: s.tries, help: s.help, solved: s.solved, online: s.online, items: s.items, bosses: s.bosses, classes: s.classes, offset: s.offset }),
 } });
 
 export type ModalKind = "rules" | "join" | "pause" | "forfeit" | "leave" | "merchant" | null;

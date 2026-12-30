@@ -343,7 +343,7 @@ func (r *Room) tick(now time.Time) {
 	r.broadcast(now)
 }
 func (r *Room) playing() bool {
-	return r.Phase == "battle" || r.Phase == "count" || r.Phase == "rest" || r.Phase == "story"
+	return r.Phase == "battle" || r.Phase == "count" || r.Phase == "rest" || r.Phase == "draft" || r.Phase == "story"
 }
 
 // quit ends a duel. In a raid the others fight on, and the boss keeps its HP.
@@ -357,7 +357,9 @@ func (r *Room) quit(p *Player) {
 		return
 	}
 	p.hero.hp, p.hero.maxHP = 0, 0
-	r.checkWipe()
+	if !r.checkWipe() && r.Phase == "draft" && !slices.ContainsFunc(r.active(), func(x *Player) bool { return x.hero.picked == "" && x.conn != nil }) {
+		r.raid.draftEnd = time.Now().Add(draftOver)
+	}
 }
 func (r *Room) remove(p *Player) {
 	i := r.seat(p)
@@ -390,8 +392,14 @@ func (r *Room) broadcast(now time.Time) {
 			"score": p.score, "misses": p.misses, "lost": p.lost, "got": p.got, "q": p.q, "lines": p.lines, "curse": curse, "curseUntil": ms(p.curseUntil),
 			"hp": p.hero.hp, "maxHp": p.hero.maxHP, "armor": p.hero.shield, "damage": p.hero.damage, "healed": p.hero.healed, "clears": p.hero.clears, "fogUntil": ms(p.fogUntil), "shield": now.Before(p.shieldUntil), "graceUntil": ms(p.graceUntil)}
 	}
+	if r.Mode == "endless" {
+		for i, p := range r.players {
+			pub[i]["cards"], pub[i]["spent"], pub[i]["picked"] = p.hero.cards, p.hero.spent, p.hero.picked
+			pub[i]["attack"], pub[i]["dodge"], pub[i]["luck"], pub[i]["magic"] = p.attack(), p.dodge(), p.luck(), p.magic()
+		}
+	}
 	tale := r.storyView(now)
-	foe, next := r.bossView()
+	foe := r.bossView()
 	for i, p := range r.players {
 		if p.conn == nil {
 			continue
@@ -409,9 +417,9 @@ func (r *Room) broadcast(now time.Time) {
 			}
 		}
 		p.conn.send(map[string]any{"t": "state", "code": r.Code, "mode": r.Mode, "level": r.Level, "phase": r.Phase, "round": r.round, "now": ms(now), "startAt": ms(r.startAt), "peaceUntil": ms(r.startAt.Add(peace)), "endAt": ms(r.endAt),
-			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "restUntil": ms(r.raid.restUntil), "won": r.raid.won, "boss": foe, "next": next, "past": r.raid.past},
+			"seat": i, "host": r.seat(r.host()), "players": pub, "first": r.first, "raid": map[string]any{"room": r.raid.room, "bossHp": r.raid.bossHP, "bossMax": r.raid.bossMax, "nextHit": ms(r.raid.nextHit), "pace": r.pace().Seconds(), "draftUntil": ms(r.raid.draftEnd), "won": r.raid.won, "boss": foe, "past": r.raid.past},
 			"story": tale, "winner": r.winner, "reason": r.reason, "size": r.size(),
-			"me": map[string]any{"gold": int(p.gold), "cool": cool, "nextUse": ms(p.nextUse), "blessed": p.blessed, "courage": p.courage, "shieldUntil": ms(p.shieldUntil), "hints": hints, "busy": p.busy}})
+			"me": map[string]any{"gold": int(p.gold), "cool": cool, "nextUse": ms(p.nextUse), "blessed": p.blessed, "courage": p.courage, "shieldUntil": ms(p.shieldUntil), "hints": hints, "busy": p.busy, "offer": p.hero.offer, "choice": p.hero.choice, "ahead": r.aheadView(p)}})
 	}
 }
 func (r *Room) event(kind string, by *Player, extra map[string]any) {

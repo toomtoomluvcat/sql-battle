@@ -6,8 +6,9 @@ const read = f => JSON.parse(fs.readFileSync(new URL("../backend/data/" + f, imp
 export const answers = Object.fromEntries([...read("quests.json"), ...read("boss_quests.json"), ...read("story_quests.json")].map(q => [q.title, q.sql]));
 let bad = 0; export const ok = (n, c, x = "") => { console.log(c ? "ok  " : "FAIL", n, x); if (!c) bad++; };
 export const finish = async b => { await b.close(); console.log(bad ? `${bad} FAILED` : "ALL OK"); process.exit(bad ? 1 : 0); };
+/** A browser of its own. It takes the first card of every draft, unless a test sets "choose". */
 export async function player(b, name, size = { width: 1360, height: 860 }) {
-  const c = await b.newContext({ viewport: size }), p = await c.newPage(); p.setDefaultTimeout(15000); p.errs = []; p.sent = []; p.on("websocket", w => { p.sent.push("open"); w.on("close", () => p.sent.push("closed")); w.on("framereceived", f => { if (String(f.payload).includes('"bossdown"') && String(f.payload).includes('"t":"event"')) p.bosses = (p.bosses ?? 0) + 1; }); w.on("framesent", f => p.sent.push(String(f.payload).slice(0, 80))); });
+  const c = await b.newContext({ viewport: size }), p = await c.newPage(); p.setDefaultTimeout(15000); await p.addInitScript(() => { setInterval(() => { if (!sessionStorage.getItem("choose")) document.querySelector(".draft .card:not(:disabled)")?.click(); }, 400); }); p.errs = []; p.sent = []; p.on("websocket", w => { p.sent.push("open"); w.on("close", () => p.sent.push("closed")); w.on("framereceived", f => { if (String(f.payload).includes('"bossdown"') && String(f.payload).includes('"t":"event"')) p.bosses = (p.bosses ?? 0) + 1; }); w.on("framesent", f => p.sent.push(String(f.payload).slice(0, 80))); });
   p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => m.type() === "error" && p.errs.push(m.text())); p.name = name; return p;
 }
 export const code = p => p.evaluate(() => document.querySelector(".cm-content").innerText.replace(/\n$/, ""));
@@ -20,4 +21,4 @@ export async function host(p, { mode = "duel", level = "mixed", hero, name = "" 
 export async function join(p, room, hero, raid) { await p.goto(`${URL_}/?room=${room}`); await p.fill("#name", p.name); await p.click("#next"); await p.waitForSelector(".duel"); if (hero) await p.click(`${raid ? ".tier" : ".heroes button"}:has-text("${hero}")`); await p.waitForTimeout(150); await p.click("#ready"); }
 export async function pair(a, c) { await join(c, await host(a)); await a.click("#ready:not(:disabled)"); await a.waitForSelector(".cm-content"); await c.waitForSelector(".cm-content"); }
 /* Raid: solve whatever quest is on screen. */
-export async function strike(p) { const t = await title(p); await write(p, answers[t]); await p.waitForTimeout(720); if (await p.isVisible(".veil")) return; await p.click("#run", { timeout: 2000 }); await p.waitForFunction(t => !document.querySelector(".pb h3") || document.querySelector(".pb h3").textContent !== t || document.querySelector(".veil"), t); }
+export async function strike(p) { const t = await title(p); await write(p, answers[t]); await p.waitForTimeout(720); if (await p.isVisible(".veil, .draft")) return; await p.click("#run", { timeout: 2000 }); await p.waitForFunction(t => !document.querySelector(".pb h3") || document.querySelector(".pb h3").textContent !== t || document.querySelector(".veil, .draft"), t); }

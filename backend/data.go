@@ -57,6 +57,8 @@ func init() {
 	load("boss_quests.json", &bossQuests)
 	load("bosses.json", &bosses)
 	load("story.json", &book)
+	load("cards.json", &deck)
+	dealClasses()
 	load("schema.json", &schema)
 	load("world.json", &world)
 	load("trial.json", &trial)

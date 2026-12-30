@@ -25,21 +25,27 @@ type Class struct {
 	Name  string `json:"name"`
 	HP    int    `json:"hp"`
 	Skill string `json:"skill"`
-	Desc  string `json:"desc"`
+	Desc  string `json:"desc"` // the skill in story mode
+	// The rest comes from data/cards.json and counts in endless mode.
+	Text   string  `json:"text"`
+	Attack float64 `json:"attack"`
+	Dodge  float64 `json:"dodge"`
+	Luck   float64 `json:"luck"`
+	Magic  float64 `json:"magic"`
 }
 
 var classes = []Class{
-	{"warrior", "Warrior", 210, "Heavy blade", "Every clear hits the boss 40% harder."},
-	{"bishop", "Bishop", 180, "Healing hymn", "Every clear heals the party for 45 HP and raises one fallen ally."},
-	{"shieldbearer", "Shieldbearer", 270, "Shield wall", "Every clear gives the party a 22 HP shield."},
-	{"wizard", "Wizard", 200, "Frost hex", "Every clear delays the boss's next attack by up to 60% of its timer."},
-	{"thief", "Thief", 190, "Quick hands", "Dodges every third boss attack. One clear in four strikes twice."},
+	{ID: "warrior", Name: "Warrior", Skill: "Heavy blade", Desc: "Every clear hits the boss 40% harder."},
+	{ID: "bishop", Name: "Bishop", Skill: "Healing hymn", Desc: "Every clear heals the party for 45 HP and raises one fallen ally."},
+	{ID: "shieldbearer", Name: "Shieldbearer", Skill: "Shield wall", Desc: "Every clear gives the party a 22 HP shield."},
+	{ID: "wizard", Name: "Wizard", Skill: "Frost hex", Desc: "Every clear delays the boss's next attack by up to 60% of its timer."},
+	{ID: "thief", Name: "Thief", Skill: "Quick hands", Desc: "Dodges every third boss attack. One clear in four strikes twice."},
 }
 
 const (
 	raidSize    = 3
-	restFor     = 10 * time.Second
-	wizardDelay = .6 // share of the boss's attack timer
+	restFor     = 2200 * time.Millisecond // a moment to see the boss fall
+	wizardDelay = .6                      // share of the boss's attack timer
 )
 
 var (
@@ -90,20 +96,30 @@ type Hero struct {
 	hint                                      bool
 	attacks                                   int // boss attacks aimed at this hero, for the dodge
 	seen                                      map[string]bool
+	// Cards, in endless mode only.
+	cards            map[string]int
+	offer, spent     []string
+	picked           string // the card taken in this draft
+	choice           int    // the boss that a compass points at
+	struck, pardoned bool   // in this room
 }
 type Raid struct {
 	room, bossHP, bossMax int
 	nextHit, restUntil    time.Time
 	won                   bool
 	questNo               int
-	foe, next             Boss
+	foe                   Boss
+	ahead                 []Boss // the next rooms, nearest first
+	draftEnd, regenAt     time.Time
+	carry                 int      // damage left over for the next boss
+	bare                  bool     // without cards, for the tests
 	bag                   []Boss   // endless bosses still to come
 	past                  []string // endless bosses beaten, oldest first
 }
 
 func (r *Room) beginEndless(now time.Time) {
 	r.round++
-	r.raid = Raid{}
+	r.raid = Raid{bare: r.raid.bare}
 	r.winner, r.reason = -1, ""
 	for _, p := range r.players {
 		p.reset()
@@ -111,11 +127,13 @@ func (r *Room) beginEndless(now time.Time) {
 		p.hero = Hero{hp: c.HP, maxHP: c.HP, seen: map[string]bool{}}
 	}
 	r.Phase, r.startAt, r.lastTick = "count", now.Add(countdown), now
-	r.raid.next = r.drawBoss()
-	r.enterFloor(0, r.startAt)
+	r.lookAhead()
+	if r.raid.bare {
+		r.enterFloor(0, r.startAt)
+	}
 }
 func (r *Room) pace() time.Duration {
-	return time.Duration(float64(r.boss().Every) * raidPace[r.Level] * (1 + r.boon("slow")) * float64(time.Second))
+	return time.Duration(float64(r.boss().Every) * raidPace[r.Level] * (1 + r.boon("slow") + r.slowed()) * float64(time.Second))
 }
 
 // nextQuest gives a hero a quest that they have not seen and no ally is holding.
@@ -171,7 +189,7 @@ func (r *Room) hurt(p *Player, d int) {
 	s := min(h.shield, d)
 	h.shield -= s
 	h.hp = max(0, h.hp-(d-s))
-	if h.hp == 0 {
+	if h.hp == 0 && !r.rises(p) {
 		h.shield = 0
 		r.event("down", p, nil)
 	}
@@ -213,8 +231,13 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 	if h.quest.Level == "medium" {
 		d = 150
 	}
-	twice := false
-	switch p.Class {
+	twice, fx := false, []string{}
+	class := p.Class
+	if r.Mode == "endless" {
+		d, fx = r.blow(p, now)
+		class, twice = "", slices.Contains(fx, "twice") || slices.Contains(fx, "gambler")
+	}
+	switch class { // the skills of story mode
 	case "warrior":
 		d = int(math.Round(float64(d) * (1 + .4*skill)))
 	case "thief":
@@ -222,7 +245,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 			d *= 2
 		}
 	case "wizard":
-		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * r.delay() * skill))
+		r.raid.nextHit = r.raid.nextHit.Add(time.Duration(float64(r.pace()) * wizardDelay * skill))
 	case "shieldbearer":
 		for _, x := range r.players {
 			if !x.down() {
@@ -251,7 +274,7 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 	r.raid.bossHP -= dealt
 	h.damage += dealt
 	h.clears++
-	r.event("strike", p, map[string]any{"delta": d, "first": twice, "quest": h.quest.Title})
+	r.event("strike", p, map[string]any{"delta": d, "first": twice, "fx": fx, "quest": h.quest.Title})
 	if r.raid.bossHP > 0 {
 		r.nextQuest(p)
 		return
@@ -267,19 +290,41 @@ func (r *Room) settleRaid(p *Player, v Verdict, at time.Time) {
 func (r *Room) tickRaid(now time.Time) {
 	switch r.Phase {
 	case "count":
-		if !now.Before(r.startAt) {
+		if now.Before(r.startAt) {
+			return
+		}
+		if r.Mode == "endless" && !r.raid.bare {
+			r.beginDraft(now)
+		} else {
 			r.Phase = "battle"
+		}
+	case "draft":
+		if !now.Before(r.raid.draftEnd) {
+			r.endDraft(now)
 		}
 	case "rest":
 		if !now.Before(r.raid.restUntil) {
-			r.Phase = "battle"
-			r.enterFloor(r.raid.room+1, now)
+			r.raid.room++
+			if r.raid.bare {
+				r.Phase = "battle"
+				r.enterFloor(r.raid.room, now)
+			} else {
+				r.wake()
+				r.beginDraft(now)
+			}
 		}
 	case "battle":
+		if r.Mode == "endless" {
+			r.regen(now)
+		}
 		if now.Before(r.raid.nextHit) {
 			return
 		}
 		r.raid.nextHit = now.Add(r.pace())
+		if r.Mode == "endless" {
+			r.bossAttacks()
+			return
+		}
 		d := r.boss().Hit
 		var hit []*Player
 		seats := []int{}

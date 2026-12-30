@@ -13,10 +13,13 @@ func endless(level string, cls ...string) *Room {
 	for _, c := range cls {
 		r.players = append(r.players, &Player{Token: c, Name: c, Class: c, Avatar: c, ready: true, conn: fakeConn()})
 	}
+	r.raid.bare = !withCards
 	r.begin(t0.Add(-countdown))
 	r.tick(t0)
 	return r
 }
+
+var withCards bool // most rules are easier to test with an empty hand
 
 func TestWildBosses(t *testing.T) {
 	themes, err := os.ReadFile("../frontend/lib/themes.ts")
@@ -49,6 +52,7 @@ func TestWildBosses(t *testing.T) {
 	}
 }
 func TestEndlessRules(t *testing.T) {
+	defer never()()
 	r := endless("mixed", "warrior")
 	a, met, s := r.players[0], map[string]bool{}, 1
 	for floor := range 35 {
@@ -76,10 +80,10 @@ func TestEndlessRules(t *testing.T) {
 		if r.Phase != "rest" || len(r.raid.past) != floor+1 {
 			t.Fatal(r.Phase, r.raid.past)
 		}
-		_, next := r.bossView()
+		next := grow(r.raid.ahead[0], floor+1)
 		r.tick(at(s + 11))
 		s += 12
-		if now, _ := r.bossView(); now.ID != next.ID || now.HP != next.HP || a.hero.hp != a.hero.maxHP/5+a.hero.maxHP/2 {
+		if now := r.bossView(); now.ID != next.ID || now.HP != next.HP || a.hero.hp != a.hero.maxHP/5+a.hero.maxHP/2 {
 			t.Fatal("the next boss is the one that was announced, and a rest heals half", now, next, a.hero.hp)
 		}
 	}
@@ -99,9 +103,6 @@ func TestEndlessRules(t *testing.T) {
 	}
 	if r.players[0].hero.quest.Slug == r.players[1].hero.quest.Slug {
 		t.Error("two heroes hold the same quest")
-	}
-	if r.raid.room = 40; r.delay() != leastDelay {
-		t.Error("the wizard's delay runs out")
 	}
 	if n := depth(t, "mixed", 12, .05, "wizard"); n < 10 {
 		t.Error("an expert should get far", n)
@@ -170,6 +171,8 @@ func depth(t *testing.T, level string, secs, miss float64, cls ...string) int {
 	return 999
 }
 func TestEndlessBalance(t *testing.T) {
+	withCards = true
+	defer func() { withCards = false }()
 	mid := func(level string, secs, miss float64, cls ...string) int {
 		var l []int
 		for range 41 {

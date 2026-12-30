@@ -22,6 +22,10 @@ export const TIPS: Record<"all" | Mode, string[]> = {
   endless: [
     "Every boss asks two quests of its own first. After that it takes them from the whole quest book.",
     "You heal only half between bosses, so a bishop or a shield goes a long way.",
+    "Take the same card again and its copies add up.",
+    "Luck brings better cards. A thief starts with the most.",
+    "Card numbers with a purple diamond grow with magic.",
+    "Point at a card at the bottom of the fight to read it again.",
     "A boss does not come back until you have met all the others.",
     "Watch the speech bubbles. A boss that sweats or cries is almost beaten.",
     "A failed query costs no HP, so test your ideas. Only the clock is against you.",
@@ -35,9 +39,6 @@ export const TIPS: Record<"all" | Mode, string[]> = {
   ],
 };
 
-/** The boss attack timer is not shown in battle, so this line tells players what to expect. */
-export const bossTip = (name: string, seconds: number, hit: number) => `${name} attacks everyone every ${Math.round(seconds)} seconds for ${hit} HP.`;
-
 /** The full rules, opened from the waiting room and the battle menu. */
 export const RULES: Record<Mode, { title: string; lines: string[] }> = {
   duel: { title: "How scoring works", lines: [
@@ -50,13 +51,15 @@ export const RULES: Record<Mode, { title: string; lines: string[] }> = {
   ] },
   endless: { title: "How endless works", lines: [
     "A random boss waits in every room. There is no last one: see how many you can beat before the party falls.",
-    "Each quest you clear is one strike: 100 damage for easy, 150 for medium.",
+    "Each quest you clear is one strike: 100 damage for easy, 150 for medium, times your attack.",
+    "Before every boss you choose one of three cards. You keep it until the run ends, and copies of the same card add up.",
+    "The boss waits while you choose, for 25 seconds at most. After that you get one of the three by chance.",
+    "Attack is the damage of a clear, dodge the chance that a boss misses you, luck brings rarer cards, and magic makes skills stronger.",
     "Every boss is stronger than the one before. It has more HP, hits harder and attacks more often.",
     "The top 10 of each difficulty keeps the best run of every party. If two are equal, the faster one wins.",
     "The party heals half between bosses, and fallen heroes wake up with less HP.",
     "A wrong result or an error costs no HP, only time.",
     "Fight alone or with up to two friends. Bosses get more HP for each friend.",
-    "The wizard's delay gets shorter with every boss, from 60% of the timer down to 15%.",
   ] },
   story: { title: "How the story works", lines: [
     "Your main quest is to reach the Demon King and beat him. It takes four days to get there.",
